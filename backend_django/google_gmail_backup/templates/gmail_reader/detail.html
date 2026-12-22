@@ -7,6 +7,7 @@
 <div class="head">
   {% for name, value in headers %}<div><b>{{ name }}</b> {{ value }}</div>{% endfor %}
   <div><b>Date</b> {{ message.date|date:"M j, Y g:i A"|default:"No date" }}{% if gone %} <span class="tag">removed from Gmail</span>{% endif %}</div>
+  {% if labels %}<div><b>Labels</b> {% for name in labels %}<span class="tag">{{ name }}</span> {% endfor %}</div>{% endif %}
 </div>
 {% if attachments %}<ul class="files" aria-label="Attachments">
   {% for a in attachments %}<li><a href="{% url 'mail_attachment' message.pk a.part_id %}">{{ a.filename }} <small>({{ a.size|filesizeformat }}{% if a.inline %}, in the text{% endif %})</small></a></li>{% endfor %}

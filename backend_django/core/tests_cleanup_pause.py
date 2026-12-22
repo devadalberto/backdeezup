@@ -11,8 +11,9 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.utils import timezone
+from googleapiclient.errors import HttpError
 
-from google_gmail_backup import services_gmail, services_rules
+from google_gmail_backup import restore, services_gmail, services_rules
 from google_gmail_backup.models import CleanupAuditLog, CleanupRule, GmailMessage, ProtectedSender
 from google_media_backup import services_google
 from google_media_backup.models import DriveAsset
@@ -29,6 +30,9 @@ def google(settings):
     messages = svc.users.return_value.messages.return_value
     messages.list.return_value.execute.return_value = {"messages": [{"id": "g1"}]}
     messages.insert.return_value.execute.return_value = {"id": "new"}
+    messages.get.return_value.execute.return_value = {"id": "g1", "labelIds": []}
+    svc.users.return_value.getProfile.return_value.execute.return_value = {
+        "emailAddress": "me@test.com", "historyId": "1"}
     svc.users.return_value.labels.return_value.list.return_value.execute.return_value = {"labels": []}
     svc.users.return_value.labels.return_value.create.return_value.execute.return_value = {"id": "L1"}
     with patch.object(services_gmail, "gmail_service", return_value=svc), \
@@ -46,6 +50,11 @@ def _mutations(svc):
     if svc.users.return_value.labels.return_value.create.called:
         called.add("labels.create")
     return called
+
+
+def _gone_from_gmail(svc):
+    svc.users.return_value.messages.return_value.get.return_value.execute.side_effect = HttpError(
+        MagicMock(status=404, reason="Not Found"), b"{}")
 
 
 @pytest.fixture
@@ -96,7 +105,7 @@ LOW_LEVEL = {
     "delete": lambda svc, msg: services_gmail.delete_message_permanent("g1"),
     "batchDelete": lambda svc, msg: services_gmail.batch_delete_messages(svc, ["g1"]),
     "modify": lambda svc, msg: services_gmail.modify_labels("g1", add_labels=["STARRED"]),
-    "insert": lambda svc, msg: services_gmail.restore_to_gmail(msg),
+    "insert": lambda svc, msg: restore.restore_to_gmail(msg),
     "labels.create": lambda svc, msg: services_rules._get_or_create_label(svc, "Family"),
     "update": lambda svc, msg: services_google.trash_or_delete("d1"),
     "delete ": lambda svc, msg: services_google.trash_or_delete("d1", mode="hard"),
@@ -111,6 +120,8 @@ def test_low_level_refuses_only_while_paused(name, google, message, settings):
     assert _mutations(google) == set()
 
     settings.CLEANUP_PAUSED = False
+    if name == "insert":
+        _gone_from_gmail(google)
     LOW_LEVEL[name](google, message)
     assert _mutations(google) == {name.strip()}
 
@@ -278,6 +289,7 @@ def test_admin_actions(model, action, pk_filter, before, after, method, google, 
     model_admin = admin.site._registry[model]
     qs = model.objects.filter(**pk_filter)
     qs.update(state=before)
+    pk = qs.get().pk  # a restore changes gmail_id
 
     settings.CLEANUP_PAUSED = True
     with patch.object(model_admin, "message_user") as message_user:
@@ -288,9 +300,11 @@ def test_admin_actions(model, action, pk_filter, before, after, method, google, 
     assert qs.all().get().state == before
 
     settings.CLEANUP_PAUSED = False
+    if method == "insert":
+        _gone_from_gmail(google)
     with patch.object(model_admin, "message_user"):
         getattr(model_admin, action)(None, qs.all())
-    assert qs.all().get().state == after
+    assert model.objects.get(pk=pk).state == after
     assert _mutations(google) == ({method} if method else set())
 
 

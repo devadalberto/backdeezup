@@ -29,6 +29,10 @@ class GmailSyncState(models.Model):
     total_messages      = models.IntegerField(default=0)
     created_at          = models.DateTimeField(auto_now_add=True)
     updated_at          = models.DateTimeField(auto_now=True)
+    labels_synced_at    = models.DateTimeField(
+        blank=True, null=True,
+        help_text="When every message's labels were last compared with Gmail. Empty = due at the next sync.",
+    )
     last_error          = models.TextField(blank=True, default="")
     last_error_at       = models.DateTimeField(blank=True, null=True)
     token_path = models.CharField(
@@ -149,6 +153,27 @@ class GmailMessage(models.Model):
                 name="gmail_message_id_not_empty",
             ),
         ]
+
+
+# ── Gmail Label ───────────────────────────────────────────────────────────────
+
+class GmailLabel(models.Model):
+    """The name behind a label id in GmailMessage.labels. Nested labels are "Parent/Child"."""
+
+    account_email = models.EmailField()
+    label_id      = models.CharField(max_length=255)
+    name          = models.CharField(max_length=500)
+    is_user       = models.BooleanField(default=False, help_text="Made by the user, not by Gmail")
+    deleted_at    = models.DateTimeField(blank=True, null=True, help_text="When it was found missing from Gmail")
+
+    def __str__(self) -> str:
+        return self.name
+
+    class Meta:
+        unique_together     = [("account_email", "label_id")]
+        verbose_name        = "Gmail Label"
+        verbose_name_plural = "Gmail Labels"
+        ordering            = ["name"]
 
 
 # ── Gmail Message Text ────────────────────────────────────────────────────────

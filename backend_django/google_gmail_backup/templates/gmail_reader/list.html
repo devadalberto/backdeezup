@@ -5,8 +5,9 @@
 <h1>Mail</h1>
 <form class="filters" method="get">
   <input type="search" name="q" value="{{ q }}" placeholder="Search text, people, subjects, file names" title="Use &quot;quotes&quot; for an exact phrase, -word to leave a word out, or between words for either" aria-label="Search">
-  <select name="folder" aria-label="Folder"><option value="">All mail</option>
-    {% for value, label in folders %}<option value="{{ value }}"{% if folder == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="folder" aria-label="Folder or label"><option value="">All mail</option>
+    {% for value, label in folders %}<option value="{{ value }}"{% if folder == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    {% if own_labels %}<optgroup label="Your labels">{% for l in own_labels %}<option value="{{ l.label_id }}"{% if folder == l.label_id %} selected{% endif %}>{{ l.name }}{% if l.deleted_at %} (deleted in Gmail){% endif %}</option>{% endfor %}</optgroup>{% endif %}</select>
   <select name="year" aria-label="Year"><option value="">All years</option>
     {% for y in years %}<option value="{{ y }}"{% if year == y|stringformat:"d" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
   <select name="gone" aria-label="Still in Gmail"><option value="">In Gmail or not</option>
@@ -23,6 +24,7 @@
     <td><a href="{% url 'mail_detail' m.pk %}">{{ m.subject|default:"(no subject)" }}</a>
       {% if m.state in gone_states %}<span class="tag">removed from Gmail</span>{% endif %}
       {% if m.has_attachments %}<span class="tag">files</span>{% endif %}
+      {% for name in m.own_labels %}<span class="tag">{{ name }}</span> {% endfor %}
       <small>{{ m.preview|truncatechars:120 }}</small></td>
     <td class="when">{{ m.date|date:"M j, Y"|default:"No date" }}</td>
   </tr>{% empty %}<tr><td>Nothing matches.</td></tr>{% endfor %}

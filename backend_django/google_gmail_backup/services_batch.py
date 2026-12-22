@@ -208,7 +208,7 @@ def trash_batch(batch_id: int, confirm_count: int, second_copy: str, actor_label
             done.append(msg.gmail_id)
             run.affected_gmail_ids, run.affected_count = done, len(done)
             run.save(update_fields=["affected_gmail_ids", "affected_count"])
-            msg.metadata_snapshot = msg.metadata_snapshot or snapshot_from_message(msg)
+            msg.metadata_snapshot = snapshot_from_message(msg)
             msg.state = GmailMessage.STATE_TRASHED
             msg.deleted_at = timezone.now()
             msg.deletion_source = "reviewed_batch"

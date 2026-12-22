@@ -51,6 +51,7 @@ def make_sync_state(history_id="12345"):
     return GmailSyncState.objects.create(
         email="me@test.com",
         last_history_id=history_id,
+        labels_synced_at=timezone.now(),
     )
 
 

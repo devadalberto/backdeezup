@@ -189,6 +189,23 @@ Search covers the message text, sender, recipients, subject and attachment names
 python manage.py index_mail_text
 ```
 
+### Labels
+
+Sync follows label changes made in Gmail and only reads. Filtering by a label includes the labels nested under it. A renamed label shows its new name. A label deleted in Gmail stays on the saved messages that had it, marked "deleted in Gmail". The first sync also compares every saved message with Gmail once; to repeat that, run `python manage.py gmail_pipeline labels`.
+
+### Putting mail back into Gmail
+
+In the admin, under Gmail Messages, select messages and choose "Restore selected to Gmail". This changes your Gmail account, so it is refused while `CLEANUP_PAUSED` is on.
+
+- Still in Gmail: left alone.
+- In Gmail's trash: taken out, with the labels it had.
+- Gmail has the same mail with different delivery headers, such as a mailing list's copy: not uploaded.
+- Gone: uploaded again with its original date and labels, and only into the inbox if it was there. Labels deleted since are made again.
+
+If the connection drops during an upload, the message may be in Gmail anyway. A second try checks for it first, and may ask you to wait 10 minutes. Mail saved from another Google account is refused.
+
+The date comes from the message's own `Date` header. If that is missing or invalid, Gmail uses the current time. Mail removed before label sync existed gets the labels known when it was saved.
+
 ## Mail from the command line
 
 `scripts/mail` finds the running container (local Podman setup, else docker compose) and runs `python manage.py mail` in it. It only reads, and never contacts Gmail.
@@ -200,6 +217,8 @@ scripts/mail search -- invoice -acme
 scripts/mail read MESSAGE_ID --json
 scripts/mail export invoice --year 2024 > invoices.mbox
 scripts/mail export invoice --format zip > invoices.zip
+scripts/mail search --label Work/Jobs --json
+scripts/mail labels
 scripts/mail status --json
 ```
 

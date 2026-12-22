@@ -7,6 +7,7 @@ Usage:
     docker compose exec web python manage.py gmail_pipeline download --limit 250
     docker compose exec web python manage.py gmail_pipeline verify --limit 250
     docker compose exec web python manage.py gmail_pipeline all --limit 250
+    docker compose exec web python manage.py gmail_pipeline labels
 """
 from django.core.management.base import BaseCommand
 
@@ -15,7 +16,7 @@ class Command(BaseCommand):
     help = "Run Gmail pipeline steps directly (bypasses HTTP auth)"
 
     def add_arguments(self, parser):
-        parser.add_argument("step", choices=["discover", "download", "verify", "all"])
+        parser.add_argument("step", choices=["discover", "download", "verify", "labels", "all"])
         parser.add_argument("--limit", type=int, default=250)
         parser.add_argument("--max-pages", type=int, default=20)
         parser.add_argument("--page-size", type=int, default=500)
@@ -32,6 +33,23 @@ class Command(BaseCommand):
             self._download(limit, workers=options["workers"])
         if step in ("verify", "all"):
             self._verify(limit)
+        if step == "labels":
+            self._labels()
+
+    def _labels(self):
+        """Compare the labels of every saved message with Gmail. Sync does this once by itself."""
+        from google_gmail_backup.labels import catch_up
+        from google_gmail_backup.models import GmailSyncState
+        from google_gmail_backup.services_gmail import get_authenticated_email
+
+        account_email = get_authenticated_email()
+        if not account_email:
+            self.stdout.write(self.style.ERROR("Not authenticated. Run: make auth"))
+            return
+        GmailSyncState.objects.get_or_create(email=account_email)
+        result = catch_up(account_email)
+        self.stdout.write(self.style.SUCCESS(
+            f"Compared {result['checked']} messages and {result['labels']} labels; corrected {result['changed']}"))
 
     def _discover(self, max_pages, page_size, q=""):
         from google_gmail_backup.services_gmail import get_authenticated_email

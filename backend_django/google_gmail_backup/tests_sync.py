@@ -26,6 +26,7 @@ class Gmail:
         users = svc.users.return_value
         users.getProfile.side_effect = lambda **k: self._reply(
             "profile", {"emailAddress": ME, "historyId": self.history_id})
+        users.labels.return_value.list.side_effect = lambda **k: self._reply("labels", {"labels": []})
         users.messages.return_value.list.side_effect = self._list
         users.history.return_value.list.side_effect = self._history
         return svc

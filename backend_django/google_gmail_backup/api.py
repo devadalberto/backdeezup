@@ -26,9 +26,8 @@ from .services_gmail import (
     sha256_bytes,
     trash_message,
     modify_labels,
-    list_history,
 )
-from .sync import full_sync
+from .sync import full_sync, incremental_sync
 
 log = logging.getLogger(__name__)
 
@@ -145,76 +144,13 @@ def gmail_incremental(request):
     if not state.last_history_id:
         return _queue_full_sync(run_id)
 
-    added = 0
-    deleted = 0
-    errors = 0
-
     try:
-        history_records, new_history_id = list_history(
-            state.last_history_id,
-            history_types=["messageAdded", "messageDeleted", "labelAdded", "labelRemoved"],
-        )
+        result = incremental_sync(state)
     except HttpError as e:
         if e.resp.status == 404:
             return _queue_full_sync(run_id)
         raise
-
-    for record in history_records:
-        for msg_added in record.get("messagesAdded", []):
-            msg_id = msg_added["message"]["id"]
-            if GmailMessage.objects.filter(gmail_id=msg_id).exists():
-                continue
-            try:
-                msg = get_message_metadata(msg_id)
-                if not msg:
-                    errors += 1
-                    continue
-                headers = extract_headers(msg)
-                date = parse_date(headers["date"])
-                GmailMessage.objects.create(
-                    gmail_id=msg_id,
-                    thread_id=msg.get("threadId", ""),
-                    history_id=msg.get("historyId"),
-                    subject=headers["subject"],
-                    from_address=headers["from"],
-                    to_address=headers["to"],
-                    date=date,
-                    snippet=msg.get("snippet", ""),
-                    labels=msg.get("labelIds", []),
-                    size_estimate=msg.get("sizeEstimate", 0),
-                    has_attachments=has_attachments(msg),
-                    state=GmailMessage.STATE_DISCOVERED,
-                    account_email=account_email,
-                )
-                added += 1
-            except Exception:
-                errors += 1
-
-        for msg_deleted in record.get("messagesDeleted", []):
-            msg_id = msg_deleted["message"]["id"]
-            GmailMessage.objects.filter(gmail_id=msg_id).update(
-                state=GmailMessage.STATE_DELETED
-            )
-            deleted += 1
-
-        for label_change in record.get("labelsAdded", []) + record.get("labelsRemoved", []):
-            msg_id = label_change["message"]["id"]
-            new_labels = label_change["message"].get("labelIds", [])
-            GmailMessage.objects.filter(gmail_id=msg_id).update(labels=new_labels)
-
-    if new_history_id:
-        state.last_history_id = new_history_id
-    state.last_incremental_at = timezone.now()
-    state.total_messages = GmailMessage.objects.filter(account_email=account_email).count()
-    state.save()
-
-    return {
-        "added": added,
-        "deleted": deleted,
-        "errors": errors,
-        "run_id": run_id,
-        "sync_type": "incremental",
-    }
+    return {**result, "errors": 0, "run_id": run_id, "sync_type": "incremental"}
 
 
 # ── Download (.eml) ───────────────────────────────────────────────────────────
