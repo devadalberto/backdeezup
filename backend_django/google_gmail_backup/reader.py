@@ -267,6 +267,19 @@ def body(msg) -> tuple[str, int]:
     return "\n".join(out), blocked
 
 
+def plain_text(msg) -> str:
+    """The words a reader would see, for searching. Links and hidden markup are left out."""
+    out = []
+    for kind, text in _chunks(msg):
+        if kind == "html":
+            soup = BeautifulSoup(text, "html.parser")
+            for el in soup.find_all(sorted(DROP_WITH_CONTENT)):
+                el.decompose()
+            text = soup.get_text(" ")
+        out.append(text)
+    return re.sub(r"[ \t\r\f\v\xa0]+", " ", "\n".join(out)).strip()
+
+
 def index_attachments(message) -> int:
     """Record the attachment list of a message just saved. Never raises: the backup matters more.
 

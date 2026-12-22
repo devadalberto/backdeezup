@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Gmail sync could skip new mail for good. It read only the first 500 changes since the last
+  sync, so a burst such as bulk labeling hid later messages. It also moved on without looking when
+  Gmail's change history had expired (about a week offline). All changes are now read, and an
+  expired history triggers a full listing before the position moves. New installs, which never got
+  a position, now sync too. To find mail skipped earlier:
+  `python manage.py gmail_pipeline discover --max-pages 10000`, then download as usual.
+
 ### Added
+- Full-text search at `/mail/`: message text, headers and attachment names, with `"exact phrase"`,
+  `-word` and `OR` on PostgreSQL. After migrating, run `python manage.py index_mail_text` once for
+  mail saved earlier; new mail is indexed as it is saved.
+- `manage.py mail` (`scripts/mail`): search, read, export (mbox or zip) and status from the
+  command line, with JSON output. Read-only, and never contacts Gmail.
 - Read-only mail reader at `/mail/` (staff only): search, filters, sanitized HTML with
   no scripts or remote images, attachment list and downloads. `index_mail_attachments`
   lists the attachments of mail saved earlier; new mail is listed as it is saved.

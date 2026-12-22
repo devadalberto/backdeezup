@@ -108,9 +108,13 @@ def get_attachment_data(msg_id: str, attachment_id: str) -> Optional[bytes]:
 
 def list_history(start_history_id: str, history_types=None):
     """
-    Returns (history_records, new_history_id) or raises Exception on 404.
-    Caller must catch 404 and fall back to full sync.
+    Returns (every history record since start_history_id, new_history_id) or raises on 404.
+    Caller must catch 404 (history expired) and fall back to sync.full_sync().
     history_types: list of 'messageAdded', 'messageDeleted', 'labelAdded', 'labelRemoved'
+
+    Gmail returns at most 500 records a page, and every page reports the mailbox's *current*
+    historyId. All pages must be read before that id is stored, or the rest is skipped for good.
+    The first page's id is returned, so changes made while paging are read again next time.
     """
     svc = gmail_service()
     if not svc:
@@ -118,8 +122,14 @@ def list_history(start_history_id: str, history_types=None):
     params = dict(userId="me", startHistoryId=start_history_id, maxResults=500)
     if history_types:
         params["historyTypes"] = history_types
-    res = svc.users().history().list(**params).execute()
-    return (res.get("history", []), res.get("historyId"))
+    records, new_history_id = [], None
+    while True:
+        res = svc.users().history().list(**params).execute()
+        records += res.get("history", [])
+        new_history_id = new_history_id or res.get("historyId")
+        if not res.get("nextPageToken"):
+            return (records, new_history_id)
+        params["pageToken"] = res["nextPageToken"]
 
 
 # ── Cleanup actions ───────────────────────────────────────────────────────────

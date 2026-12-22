@@ -4,7 +4,7 @@
 {% block content %}
 <h1>Mail</h1>
 <form class="filters" method="get">
-  <input type="search" name="q" value="{{ q }}" placeholder="Sender, recipient, subject or preview" aria-label="Search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search text, people, subjects, file names" title="Use &quot;quotes&quot; for an exact phrase, -word to leave a word out, or between words for either" aria-label="Search">
   <select name="folder" aria-label="Folder"><option value="">All mail</option>
     {% for value, label in folders %}<option value="{{ value }}"{% if folder == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
   <select name="year" aria-label="Year"><option value="">All years</option>

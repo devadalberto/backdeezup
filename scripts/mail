@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Search, read and export saved mail: runs `manage.py mail` in the running container.
+#   scripts/mail search "gas bill" --after 2024-01-01 --json
+#   scripts/mail export invoice --year 2024 > invoices.mbox
+# Uses the local Podman setup when it is running (BDZ_PREFIX), otherwise docker compose.
+set -euo pipefail
+
+web="${BDZ_PREFIX:-backdeezup-dev}-web"
+if command -v podman >/dev/null && [ "$(podman inspect -f '{{.State.Running}}' "$web" 2>/dev/null)" = true ]; then
+  exec podman exec "$web" python manage.py mail "$@"
+fi
+command -v docker >/dev/null || { echo "STOPPED: $web is not running; start it with: make start" >&2; exit 1; }
+cd "$(dirname "$0")/.."
+exec docker compose exec -T web python manage.py mail "$@"

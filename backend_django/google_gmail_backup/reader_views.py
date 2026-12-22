@@ -3,23 +3,17 @@ from html import unescape
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
-from django.db.models import F, Q, TextField
-from django.db.models.functions import Cast
+from django.db.models import F, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_safe
 
 from . import reader
-from .models import GmailAttachment, GmailMessage
+from .models import GmailAttachment
+from .search import FOLDERS, GONE, find, saved
 
 PAGE_SIZE = 50
-FOLDERS = [
-    ("INBOX", "Inbox"), ("SENT", "Sent"), ("STARRED", "Starred"), ("IMPORTANT", "Important"),
-    ("CATEGORY_PERSONAL", "Personal"), ("CATEGORY_UPDATES", "Updates"),
-    ("CATEGORY_PROMOTIONS", "Promotions"), ("CATEGORY_SOCIAL", "Social"), ("SPAM", "Spam"),
-]
-GONE = [GmailMessage.State.TRASHED, GmailMessage.State.DELETED, GmailMessage.State.SOFT_DELETED]
 BODY_CSP = (
     "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src data:; "
     "style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
@@ -30,10 +24,6 @@ img{{max-width:100%;height:auto}} .text{{white-space:pre-wrap}}
 </style></head><body>{}</body></html>"""
 
 
-def _saved():
-    return GmailMessage.objects.exclude(raw_path="")
-
-
 def _query(request):
     params = request.GET.copy()
     params.pop("page", None)
@@ -41,7 +31,7 @@ def _query(request):
 
 
 def _open(message_id):
-    message = get_object_or_404(_saved(), pk=message_id)
+    message = get_object_or_404(saved(), pk=message_id)
     path = reader.safe_eml_path(message.raw_path)
     if not path:
         raise Http404("The saved file for this message is missing")
@@ -60,26 +50,16 @@ def _private(response):
 def mail_list(request):
     q, folder, year, gone, attached = (
         request.GET.get(k, "").strip().replace("\x00", "") for k in ("q", "folder", "year", "gone", "attached"))
-    qs = _saved()
-    for word in q.split()[:8]:
-        qs = qs.filter(Q(subject__icontains=word) | Q(from_address__icontains=word)
-                       | Q(to_address__icontains=word) | Q(snippet__icontains=word))
-    if folder in dict(FOLDERS):
-        qs = qs.annotate(label_text=Cast("labels", TextField())).filter(label_text__contains=f'"{folder}"')
-    if year.isdecimal() and 1900 < int(year) < 3000:
-        qs = qs.filter(date__year=int(year))
-    if gone == "yes":
-        qs = qs.filter(state__in=GONE)
-    elif gone == "no":
-        qs = qs.exclude(state__in=GONE)
-    if attached:
-        qs = qs.filter(has_attachments=True)
+    qs = find(
+        q, folder=folder if folder in dict(FOLDERS) else "",
+        year=int(year) if year.isdecimal() and 1900 < int(year) < 3000 else None,
+        gone={"yes": True, "no": False}.get(gone), attached=bool(attached))
     page = Paginator(qs.order_by(F("date").desc(nulls_last=True), "-pk"), PAGE_SIZE).get_page(request.GET.get("page"))
     for m in page:
         m.preview = unescape(m.snippet)  # Gmail sends previews already HTML-escaped
     return _private(render(request, "gmail_reader/list.html", {
         "page_obj": page, "q": q, "folder": folder, "year": year, "gone": gone, "attached": attached,
-        "folders": FOLDERS, "years": [d.year for d in _saved().dates("date", "year", order="DESC")],
+        "folders": FOLDERS, "years": [d.year for d in saved().dates("date", "year", order="DESC")],
         "gone_states": GONE, "query": _query(request),
     }))
 
@@ -89,7 +69,7 @@ def mail_list(request):
 def mail_detail(request, message_id):
     message, msg = _open(message_id)
     _, blocked = reader.body(msg)
-    others = _saved().filter(thread_id=message.thread_id, account_email=message.account_email) \
+    others = saved().filter(thread_id=message.thread_id, account_email=message.account_email) \
         .exclude(pk=message.pk).order_by("date")[:100] if message.thread_id else []
     for m in others:
         m.preview = unescape(m.snippet)

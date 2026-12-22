@@ -14,9 +14,9 @@ from google_media_backup.services_google import CleanupPaused, ensure_not_paused
 
 from .models import CleanupRule, GmailMessage, GmailSyncState
 from .reader import index_attachments
+from .search import index_message
 from .services_gmail import (
     get_authenticated_email,
-    list_message_ids,
     get_message_metadata,
     get_message_raw,
     extract_headers,
@@ -28,6 +28,7 @@ from .services_gmail import (
     modify_labels,
     list_history,
 )
+from .sync import full_sync
 
 log = logging.getLogger(__name__)
 
@@ -118,60 +119,35 @@ def gmail_discover(request, q: str = "", max_pages: int = 20, page_size: int = 5
     if not account_email:
         return {"error": "Not authenticated."}
 
-    discovered = 0
-    page_token = None
-    pages = 0
+    result = full_sync(account_email, q=q, max_pages=max_pages, page_size=page_size)
+    return {"discovered": result["discovered"], "run_id": run_id, "sync_type": "full"}
 
-    while pages < max_pages:
-        ids, page_token = list_message_ids(
-            page_token=page_token, q_filter=q, max_results=min(page_size, 500)
-        )
-        # Single query for entire page — avoids N+1 exists() per message ID
-        page_ids = [m["id"] for m in ids]
-        existing = set(
-            GmailMessage.objects.filter(gmail_id__in=page_ids).values_list("gmail_id", flat=True)
-        )
-        new_ids = [mid for mid in page_ids if mid not in existing]
-        if new_ids:
-            GmailMessage.objects.bulk_create([
-                GmailMessage(
-                    gmail_id=mid,
-                    thread_id="",
-                    account_email=account_email,
-                    state=GmailMessage.STATE_DISCOVERED,
-                )
-                for mid in new_ids
-            ], ignore_conflicts=True)
-            discovered += len(new_ids)
-        pages += 1
-        if not page_token:
-            break
 
-    state, _ = GmailSyncState.objects.get_or_create(email=account_email)
-    state.last_full_sync_at = timezone.now()
-    state.total_messages = GmailMessage.objects.filter(account_email=account_email).count()
-    state.save()
+def _queue_full_sync(run_id):
+    """Listing a whole mailbox outlasts a web request, so the worker does it."""
+    from .tasks import task_gmail_incremental_sync
 
-    return {"discovered": discovered, "run_id": run_id, "sync_type": "full"}
+    task_gmail_incremental_sync.delay()
+    return {"added": 0, "deleted": 0, "errors": 0, "run_id": run_id, "sync_type": "full", "queued": True}
 
 
 @gmail_api.post("/sync/incremental")
 def gmail_incremental(request):
     """
-    Incremental sync using historyId. Falls back to full discover on 404.
+    Incremental sync using historyId. With no usable historyId, queues a full listing instead.
     """
     account_email = get_authenticated_email()
     if not account_email:
         return {"error": "Not authenticated."}
 
     state, _ = GmailSyncState.objects.get_or_create(email=account_email)
+    run_id = str(uuid.uuid4())
     if not state.last_history_id:
-        return {"error": "No historyId stored. Run POST /gmail/sync/discover first."}
+        return _queue_full_sync(run_id)
 
     added = 0
     deleted = 0
     errors = 0
-    run_id = str(uuid.uuid4())
 
     try:
         history_records, new_history_id = list_history(
@@ -180,10 +156,7 @@ def gmail_incremental(request):
         )
     except HttpError as e:
         if e.resp.status == 404:
-            return {
-                "error": "historyId expired (>7 days). Run POST /gmail/sync/discover for full sync.",
-                "run_id": run_id,
-            }
+            return _queue_full_sync(run_id)
         raise
 
     for record in history_records:
@@ -299,6 +272,7 @@ def gmail_download(request, limit: int = 20):
                 "raw_path", "sha256", "downloaded_at", "state", "error",
             ])
             index_attachments(msg)
+            index_message(msg)
             downloaded += 1
         except Exception as e:
             # Phase 54: mirror gmail_pipeline.py's Phase 51 fix -- a confirmed-
