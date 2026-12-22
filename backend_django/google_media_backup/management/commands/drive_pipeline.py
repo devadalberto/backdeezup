@@ -278,8 +278,8 @@ class Command(BaseCommand):
             qs = qs.filter(drive_id__startswith="photos:")
         elif source == "drive":
             qs = qs.exclude(drive_id__startswith="photos:")
-        qs = qs.order_by("discovered_at")[:limit]
-        count = qs.update(state="DELETE_PENDING")
+        ids = list(qs.order_by("discovered_at").values_list("id", flat=True)[:limit])
+        count = DriveAsset.objects.filter(id__in=ids).update(state="DELETE_PENDING")
         self.stdout.write(self.style.SUCCESS(f"Marked {count} assets for deletion."))
 
     def _commit_delete(self, limit, source):

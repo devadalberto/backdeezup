@@ -1,8 +1,10 @@
 import os
 import uuid
 import datetime as dt
+from datetime import timedelta
 from typing import List, Optional
 from ninja import NinjaAPI, Schema, Query
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.conf import settings
 from .models import DriveAsset, MediaItem, RunLog
@@ -182,7 +184,7 @@ def sync_download(request, limit: int = 20):
         final = deterministic_path(a.name, hint, kind=kind)
         if download_file(a.drive_id, tmp, size_hint=a.size_bytes) and os.path.exists(tmp):
             os.replace(tmp, final)
-            a.download_path = final; a.downloaded_at = timezone.now(); a.state='DOWNLOADED'; a.error=None
+            a.download_path = final; a.downloaded_at = timezone.now(); a.state='DOWNLOADED'; a.error=""
             a.save(update_fields=['download_path','downloaded_at','state','error']); count += 1
         else:
             a.error="Download failed"; a.last_attempt_at=timezone.now(); a.save(update_fields=['error','last_attempt_at'])
@@ -200,7 +202,7 @@ def sync_import(request, limit: int = 20):
         imported_path = copy_into_media(a.download_path, digest, ext)
         rel_upload = os.path.relpath(imported_path, settings.MEDIA_ROOT)
         media, _ = MediaItem.objects.get_or_create(sha256=digest, defaults={"file": rel_upload})
-        a.media_item = media; a.imported_at = timezone.now(); a.state='IMPORTED'; a.error=None
+        a.media_item = media; a.imported_at = timezone.now(); a.state='IMPORTED'; a.error=""
         a.save(update_fields=['media_item','imported_at','state','error']); imported += 1
     return {"imported": imported}
 
@@ -212,16 +214,18 @@ def sync_verify(request, limit: int = 50):
     for a in qs:
         ok_a = bool(a.download_path and os.path.exists(a.download_path))
         ok_b = bool(a.media_item_id and a.media_item is not None)
-        if ok_a and ok_b: a.state='VERIFIED'; a.error=None; verified += 1
+        if ok_a and ok_b: a.state='VERIFIED'; a.error=""; verified += 1
         else: a.error="Verification failed"
         a.save(update_fields=['state','error'])
     return {"verified": verified}
 
+# Google Photos items are stored as "photos:<id>" or "takeout:<id>". They aren't Drive files, so
+# Drive can't delete them; both delete steps leave them out.
 @api.post("/sync/mark-delete")
 def sync_mark_delete(request, limit: int = 100):
     ensure_not_paused()
     ids = list(
-        DriveAsset.objects.filter(state="VERIFIED").order_by("id").values_list("id", flat=True)[:limit]
+        DriveAsset.objects.filter(state="VERIFIED").exclude(drive_id__contains=":").order_by("id").values_list("id", flat=True)[:limit]
     )
     updated = DriveAsset.objects.filter(id__in=ids).update(state="DELETE_PENDING")
     return {"queued_for_delete": updated}
@@ -230,12 +234,16 @@ def sync_mark_delete(request, limit: int = 100):
 def sync_commit_delete(request, force: bool = False, limit: int = 50):
     ensure_not_paused()
     mode = 'hard' if (force or (os.getenv('DRIVE_DELETE_MODE','trash')=='hard')) else 'trash'
-    min_days = int(os.getenv('MIN_RETENTION_DAYS','3')); now = timezone.now(); done = 0
-    for a in DriveAsset.objects.filter(state='DELETE_PENDING')[:limit]:
-        t0 = a.imported_at or a.discovered_at
-        if (now - t0).days < min_days: continue
+    cutoff = timezone.now() - timedelta(days=int(os.getenv('MIN_RETENTION_DAYS','3'))); done = 0
+    # Apply the retention period before the limit, so files that are too new can't use up the batch.
+    # Files that failed before go last, so they can't block the rest either.
+    pending = (
+        DriveAsset.objects.filter(state='DELETE_PENDING').exclude(drive_id__contains=':')
+        .annotate(since=Coalesce('imported_at', 'discovered_at')).filter(since__lte=cutoff)
+    )
+    for a in pending.order_by('error', 'id')[:limit]:
         if trash_or_delete(a.drive_id, mode=mode):
-            a.state='DELETED'; a.error=None; a.save(update_fields=['state','error']); done += 1
+            a.state='DELETED'; a.error=""; a.save(update_fields=['state','error']); done += 1
         else:
             a.error=f"Delete failed ({mode})"; a.save(update_fields=['error'])
     return {"deleted": done, "mode": mode}

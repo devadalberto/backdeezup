@@ -344,7 +344,8 @@ jobs:
 
   # ── 7. playwright ─────────────────────────────────────────────────────────
   playwright:
-    runs-on: ubuntu-latest
+    # Pinned: the locked Playwright has no browser build for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     needs: [compose-smoke]
     steps:
       - uses: actions/checkout@v4

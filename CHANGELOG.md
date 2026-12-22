@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rule-creation path in this app. Never auto-creates or auto-enables anything.
 
 ### Fixed
+- Drive "Commit Delete" stopped with an error after the first file; it now works through the
+  whole batch, and files that are too new or failed before no longer hold up the others. Google
+  Photos items, which Drive can't delete, are left out. `drive_pipeline mark-delete` works again.
+- On a new install the web container kept restarting until the database was migrated, which also
+  killed `make migrate` (and the compose check in CI). It now starts and says what to run.
 - **Phase 69** — cleanup rules' dry-run preview counted only `state=VERIFIED` +
   age, completely ignoring the rule's actual conditions (sender/subject/
   category/label) and its compiled `gmail_query` — meaning the preview shown
