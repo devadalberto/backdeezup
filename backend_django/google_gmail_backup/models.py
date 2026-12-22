@@ -127,6 +127,9 @@ class GmailMessage(models.Model):
         else:
             addr = addr.strip().lower()
         self.from_email_normalized = addr[:320]
+        fields = kwargs.get("update_fields")
+        if fields is not None and "from_address" in fields:
+            kwargs["update_fields"] = {*fields, "from_email_normalized"}
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
@@ -383,7 +386,7 @@ class CleanupAuditLog(models.Model):
     affected_gmail_ids    = models.JSONField(
         default=list,
         validators=[_validate_list_of_strings],
-        help_text="First 100 affected Gmail message IDs",
+        help_text="Affected Gmail message IDs: all of them for real trash runs, the first 100 otherwise",
     )
     affected_ids_truncated = models.BooleanField(
         default=False,
