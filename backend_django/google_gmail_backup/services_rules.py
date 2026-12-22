@@ -131,6 +131,7 @@ def apply_rule(rule: CleanupRule, dry_run: bool = True, actor_label: str = "syst
         status="RUNNING",
     )
 
+    all_trashed = []  # kept outside the transaction: Gmail changes are not rolled back
     try:
         protected = _protected_emails()
         cutoff = timezone.now() - timedelta(days=rule.min_age_days)
@@ -173,7 +174,8 @@ def apply_rule(rule: CleanupRule, dry_run: bool = True, actor_label: str = "syst
             # Exclude protected senders — use indexed from_email_normalized (O(1) vs ILIKE O(n))
             if rule.respect_protected_senders and protected:
                 normalized = {e.lower() for e in protected}
-                qs = qs.exclude(from_email_normalized__in=normalized)
+                # A blank sender can't be compared with the list, so it is left alone too.
+                qs = qs.exclude(from_email_normalized__in=normalized | {""})
             if rule.never_delete_with_attachments:
                 qs = qs.exclude(has_attachments=True)
             if dry_run:
@@ -217,6 +219,7 @@ def apply_rule(rule: CleanupRule, dry_run: bool = True, actor_label: str = "syst
                             msg.save(update_fields=["metadata_snapshot"])
                         if trash_message(msg.gmail_id):
                             trashed_ids.append(msg.gmail_id)
+                            all_trashed.append(msg.gmail_id)
                             executed += 1
                     if trashed_ids:
                         GmailMessage.objects.filter(gmail_id__in=trashed_ids).update(
@@ -248,6 +251,7 @@ def apply_rule(rule: CleanupRule, dry_run: bool = True, actor_label: str = "syst
                     break  # last batch processed
 
             audit.affected_count = executed
+            audit.affected_gmail_ids = all_trashed  # what undo restores
             audit.sample_subjects = sample_subjects
             audit.status = "OK"
             audit.finished_at = timezone.now()
@@ -265,6 +269,8 @@ def apply_rule(rule: CleanupRule, dry_run: bool = True, actor_label: str = "syst
     except Exception as e:
         audit.status = "ERROR"
         audit.error_text = str(e)
+        audit.affected_gmail_ids = all_trashed
+        audit.affected_count = len(all_trashed)
         audit.finished_at = timezone.now()
         audit.save()
         log.error("Rule '%s' failed: %s", rule.name, e)
@@ -391,8 +397,8 @@ def undo_audit_log(audit: CleanupAuditLog, actor_label: str = "api") -> dict:
     Only Trash actions inside Gmail's retention window are restorable. Permanent
     deletes, dry runs, and non-Trash actions are reported as not applicable rather
     than attempted. Failures are reported per message id -- one bad id never aborts
-    the rest of the batch. Only the (up to 100) ids stored on the audit row can be
-    restored; runs with affected_ids_truncated=True will only partially undo.
+    the rest of the batch. Only the ids stored on the audit row can be restored; older
+    runs that stored none or were truncated undo nothing or only part.
     Raises CleanupPaused while CLEANUP_PAUSED is on.
     """
     ensure_not_paused()

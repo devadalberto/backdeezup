@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mail saved earlier; new mail is indexed as it is saved.
 - `manage.py mail` (`scripts/mail`): search, read, export (mbox or zip) and status from the
   command line, with JSON output. Read-only, and never contacts Gmail.
+- `gmail_batch` command: prepare a list of at most 100 emails, review it, move exactly that list
+  to Gmail's trash, and undo it. It skips sent, starred, important, labelled and protected mail
+  and mail with attachments, and checks two saved copies of each email right before trashing it.
+  `--all-from DOMAIN` takes everything from one sender, also when it is important or labelled.
 - Read-only mail reader at `/mail/` (staff only): search, filters, sanitized HTML with
   no scripts or remote images, attachment list and downloads. `index_mail_attachments`
   lists the attachments of mail saved earlier; new mail is listed as it is saved.
@@ -43,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rule-creation path in this app. Never auto-creates or auto-enables anything.
 
 ### Fixed
+- Protected senders were missed for newly downloaded mail, because the sender field the cleanup
+  rules compare was left blank. Existing rows are filled in by a migration, and rules now leave
+  mail with an unknown sender alone.
+- Undo restored nothing after a cleanup rule had run, because the run didn't store its emails.
 - Drive "Commit Delete" stopped with an error after the first file; it now works through the
   whole batch, and files that are too new or failed before no longer hold up the others. Google
   Photos items, which Drive can't delete, are left out. `drive_pipeline mark-delete` works again.
