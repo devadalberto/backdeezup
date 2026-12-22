@@ -3,6 +3,7 @@ DJ    := backend_django/manage.py
 
 .PHONY: help \
         preflight \
+        start stop status \
         build up down restart caddy-up caddy-down logs ps check-services compose-check config-ref config-ref-check fix-perms \
         migrate superuser shell check fix-user-migration gmail-empty-trash gmail-empty-trash-dry \
         gen-certs \
@@ -43,6 +44,11 @@ help:
 	@echo ""
 	@echo "  Pre-flight"
 	@echo "    make preflight          Check all prerequisites before deploying"
+	@echo ""
+	@echo "  Local Podman setup (existing containers, no docker compose)"
+	@echo "    make start              Start everything; refuses if a job that deletes data is on"
+	@echo "    make stop               Stop everything, letting a running download finish"
+	@echo "    make status             What is running, which jobs are on, mail counts"
 	@echo ""
 	@echo "  Docker (production)"
 	@echo "    make build              Build Docker image"
@@ -108,6 +114,10 @@ help:
 # ── Docker ────────────────────────────────────────────────────────────────────
 build:
 	docker compose build
+
+# ── Local Podman setup ────────────────────────────────────────────────────────
+start stop status:
+	@bash scripts/local-podman.sh $@
 
 up:
 	@docker volume create backdeezup_media >/dev/null   # external volume (docker-compose.yml) -- Compose never creates it for you; safe to re-run
