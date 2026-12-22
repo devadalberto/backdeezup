@@ -14,6 +14,8 @@ from .services_google import (
     list_photos_items,
     download_file,
     trash_or_delete,
+    CleanupPaused,
+    ensure_not_paused,
 )
 from decouple import config
 
@@ -27,6 +29,12 @@ api = NinjaAPI(
     auth=django_auth,
     openapi_extra={"servers": [{"url": "/"}]},
 )
+
+
+@api.exception_handler(CleanupPaused)
+def cleanup_paused_handler(request, exc):
+    """CLEANUP_PAUSED refused a call that would change the live account."""
+    return api.create_response(request, {"error": str(exc)}, status=423)
 
 class AssetOut(Schema):
     id: int; drive_id: str; name: str; mime_type: str; state: str
@@ -211,6 +219,7 @@ def sync_verify(request, limit: int = 50):
 
 @api.post("/sync/mark-delete")
 def sync_mark_delete(request, limit: int = 100):
+    ensure_not_paused()
     ids = list(
         DriveAsset.objects.filter(state="VERIFIED").order_by("id").values_list("id", flat=True)[:limit]
     )
@@ -219,6 +228,7 @@ def sync_mark_delete(request, limit: int = 100):
 
 @api.post("/sync/commit-delete")
 def sync_commit_delete(request, force: bool = False, limit: int = 50):
+    ensure_not_paused()
     mode = 'hard' if (force or (os.getenv('DRIVE_DELETE_MODE','trash')=='hard')) else 'trash'
     min_days = int(os.getenv('MIN_RETENTION_DAYS','3')); now = timezone.now(); done = 0
     for a in DriveAsset.objects.filter(state='DELETE_PENDING')[:limit]:

@@ -31,6 +31,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         from google_gmail_backup.models import CleanupRule
         from google_gmail_backup.services_rules import apply_rule
+        from google_media_backup.services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
 
         execute = options["execute"]
         confirmed = options["confirm"]
@@ -42,6 +43,10 @@ class Command(BaseCommand):
                 "ERROR: --execute requires --confirm. "
                 "Review the dry-run output first, then add --confirm."
             ))
+            return
+
+        if execute and is_cleanup_paused():
+            self.stdout.write(self.style.ERROR(CLEANUP_PAUSED_MESSAGE))
             return
 
         if rule_id:

@@ -1,0 +1,21 @@
+{% extends "media_vault/base.html" %}
+{% block title %}Mail attachments{% endblock %}
+{% block extra_css %}{% include "gmail_reader/_style.html" %}{% endblock %}
+{% block content %}
+<h1>Mail attachments</h1>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="File name, sender or subject" aria-label="Search">
+  <button>Show</button>
+  <span>{{ page_obj.paginator.count }} file{{ page_obj.paginator.count|pluralize }}</span>
+  <a href="{% url 'mail_list' %}">All mail</a>
+</form>
+<table class="mail">
+  {% for a in page_obj %}<tr>
+    <td><a href="{% url 'mail_attachment' a.message_id a.attachment_id %}">{{ a.filename }}</a></td>
+    <td class="size">{{ a.size|filesizeformat }}</td>
+    <td><a href="{% url 'mail_detail' a.message_id %}">{{ a.message.subject|default:"(no subject)" }}</a> <small>{{ a.message.from_address }}</small></td>
+    <td class="when">{{ a.message.date|date:"M j, Y"|default:"No date" }}</td>
+  </tr>{% empty %}<tr><td>Nothing matches.</td></tr>{% endfor %}
+</table>
+{% include "gmail_reader/_pager.html" %}
+{% endblock %}

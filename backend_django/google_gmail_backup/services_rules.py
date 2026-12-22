@@ -11,6 +11,8 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import Max
 
+from google_media_backup.services_google import ensure_not_paused, is_cleanup_paused
+
 from .schemas import snapshot_from_message
 from django.utils import timezone
 
@@ -24,11 +26,6 @@ from .services_gmail import (
 )
 
 log = logging.getLogger(__name__)
-
-
-def is_cleanup_paused() -> bool:
-    """Phase 34 global pause switch. Only gates REAL runs — dry runs are harmless."""
-    return bool(getattr(settings, "CLEANUP_PAUSED", False))
 
 
 def dry_run_confirmation_error(rule: CleanupRule, confirm_count) -> str | None:
@@ -89,6 +86,7 @@ def _get_or_create_label(svc, label_name: str) -> str:
     for label in labels:
         if label["name"].lower() == label_name.lower():
             return label["id"]
+    ensure_not_paused()
     new_label = svc.users().labels().create(
         userId="me",
         body={"name": label_name, "labelListVisibility": "labelShow",
@@ -277,7 +275,9 @@ def apply_protected_sender_rules() -> CleanupAuditLog:
     """
     Special rule: star + label + keep in inbox messages from protected senders.
     Always runs for real (no dry_run) since it's protective, not destructive.
+    Still changes the live mailbox, so CLEANUP_PAUSED blocks it.
     """
+    ensure_not_paused()
     svc = gmail_service()
     if not svc:
         raise RuntimeError("Not authenticated")
@@ -393,7 +393,9 @@ def undo_audit_log(audit: CleanupAuditLog, actor_label: str = "api") -> dict:
     than attempted. Failures are reported per message id -- one bad id never aborts
     the rest of the batch. Only the (up to 100) ids stored on the audit row can be
     restored; runs with affected_ids_truncated=True will only partially undo.
+    Raises CleanupPaused while CLEANUP_PAUSED is on.
     """
+    ensure_not_paused()
     if audit.dry_run:
         return {"restored": 0, "failed": [], "skipped": True, "reason": "Dry run made no changes -- nothing to undo."}
     if audit.undone_at:

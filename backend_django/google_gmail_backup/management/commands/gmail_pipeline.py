@@ -78,6 +78,7 @@ class Command(BaseCommand):
         from django import db
         from googleapiclient.errors import HttpError
         from google_gmail_backup.models import GmailMessage
+        from google_gmail_backup.reader import index_attachments
         from google_gmail_backup.services_gmail import (
             get_message_metadata, get_message_raw, extract_headers,
             has_attachments, parse_date, ensure_eml_path, sha256_bytes,
@@ -147,6 +148,7 @@ class Command(BaseCommand):
                     "snippet", "labels", "size_estimate", "has_attachments",
                     "raw_path", "sha256", "downloaded_at", "state", "error",
                 ])
+                index_attachments(msg)
                 return True
             except Exception as exc:
                 # Phase 51: a confirmed-permanent 404 (Gmail itself says the message

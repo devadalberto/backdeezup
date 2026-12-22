@@ -185,6 +185,10 @@ def task_gmail_incremental_sync(self):
 @shared_task(bind=True, max_retries=2, default_retry_delay=60, name="google_gmail_backup.tasks.task_apply_protected_senders")
 def task_apply_protected_senders(self):
     """Star + label messages from protected senders."""
+    from google_media_backup.services_google import is_cleanup_paused
+    if is_cleanup_paused():
+        log.info("task_apply_protected_senders: cleanup paused (CLEANUP_PAUSED), skipping")
+        return {"skipped": True, "reason": "paused"}
     if not _acquire_lock("apply_protected_senders"):
         log.info("task_apply_protected_senders: already queued/running, skipping duplicate")
         return {"skipped": True, "reason": "duplicate"}

@@ -35,6 +35,10 @@ class DriveAssetAdmin(admin.ModelAdmin):
 
     @admin.action(description="Mark selected as DELETE_PENDING (only if VERIFIED)")
     def action_mark_delete(self, request, queryset):
+        from .services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
+        if is_cleanup_paused():
+            self.message_user(request, CLEANUP_PAUSED_MESSAGE, level="error")
+            return
         updated = queryset.filter(state="VERIFIED").update(state="DELETE_PENDING")
         self.message_user(request, f"Marked {updated} item(s) as DELETE_PENDING.")
 

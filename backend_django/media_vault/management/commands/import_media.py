@@ -12,16 +12,22 @@ Usage:
     make import-media ARGS="--source gmail"
     make import-media ARGS="--dry-run"
 
+    make import-media ARGS="--backfill"   # fill missing dates/checksums on items already in the vault
+
 Safe to run multiple times — skips files already imported (by source_id).
-Cross-source deduplication: skips files with duplicate SHA-256 across sources.
+Cross-source deduplication: skips files with the same content as a vault item.
+The backed-up original is never moved or deleted: the vault gets a hard link to it
+(no extra disk space), or a copy where the storage cannot hard link.
 """
 import mimetypes
 import os
 
-from django.core.management.base import BaseCommand
 from django.core.files import File
+from django.core.management.base import BaseCommand
 from django.db import transaction
+
 from google_media_backup.utils import sha256_file
+from media_vault.dates import taken_at_from_file
 
 
 IMAGE_MIMES = {
@@ -56,278 +62,175 @@ DOC_MIMES = {
 
 def _guess_mime(path: str, fallback: str = "") -> str:
     mime, _ = mimetypes.guess_type(path)
+    if mime == "application/octet-stream":  # .bin says nothing; trust what Google recorded
+        mime = fallback or mime
     return mime or fallback
 
 
+def _document_name(title, path, mime=""):
+    """Readable download name: the original title with a sensible extension."""
+    path_ext = os.path.splitext(path)[1]
+    if path_ext in ("", ".bin"):
+        path_ext = mimetypes.guess_extension(mime) or path_ext
+    stem, ext = os.path.splitext(title.replace("/", "_").strip())
+    if not 1 < len(ext) <= 11 or " " in ext:  # "Report v1.2 final" has no real extension
+        stem, ext = stem + ext, path_ext
+    return (stem[:60] or "document") + ext
+
+
+def _attach_file(obj, path, name=""):
+    """Point obj.file at a hard link of path inside the vault; copy if linking fails."""
+    storage, field = obj.file.storage, obj.file.field
+    basename = name or os.path.basename(path)
+    try:
+        name = storage.get_available_name(field.generate_filename(obj, basename), max_length=field.max_length)
+        target = storage.path(name)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        os.link(path, target)
+    except (OSError, NotImplementedError):
+        with open(path, "rb") as f:
+            obj.file.save(basename, File(f), save=False)
+    else:
+        obj.file = name
+
+
 class Command(BaseCommand):
-    help = "Import backed-up Drive/Gmail media into the Wagtail Media Vault (idempotent)"
+    help = "Import backed-up Drive/Photos/Gmail files into the Wagtail Media Vault (idempotent)"
 
     def add_arguments(self, parser):
         parser.add_argument("--source", choices=["drive", "gmail", "all"], default="all")
-        parser.add_argument("--limit", type=int, default=0, help="Max items per source (0=all)")
+        parser.add_argument("--limit", type=int, default=0, help="Max new items per source (0=all)")
         parser.add_argument("--dry-run", action="store_true", help="Show what would be imported without writing")
+        parser.add_argument("--backfill", action="store_true",
+                            help="Only fill missing dates, sizes and checksums on existing vault items")
 
     def handle(self, *args, **options):
-        source = options["source"]
-        limit = options["limit"]
-        dry_run = options["dry_run"]
-
-        if dry_run:
+        if options["backfill"]:
+            self._backfill(options["dry_run"])
+            return
+        if options["dry_run"]:
             self.stdout.write(self.style.WARNING("DRY RUN — no files will be written"))
-
-        imported_images = imported_media = imported_documents = skipped = errors = 0
-
-        if source in ("drive", "all"):
-            i, m, d, s, e = self._import_drive(limit, dry_run)
-            imported_images += i; imported_media += m; imported_documents += d; skipped += s; errors += e
-
-        if source in ("gmail", "all"):
-            i, m, d, s, e = self._import_gmail(limit, dry_run)
-            imported_images += i; imported_media += m; imported_documents += d; skipped += s; errors += e
-
+        c = self.run_import(options["source"], options["limit"], options["dry_run"])
         self.stdout.write(self.style.SUCCESS(
-            f"\nDone. images={imported_images} videos/audio={imported_media} "
-            f"documents={imported_documents} skipped={skipped} errors={errors}"
+            f"\nDone. images={c['image']} videos/audio={c['media']} "
+            f"documents={c['document']} skipped={c['skipped']} errors={c['errors']}"
         ))
 
-    def _import_drive(self, limit, dry_run):
+    def run_import(self, source="all", limit=0, dry_run=False):
+        """Returns counts: image, media, document, skipped, errors."""
+        counts = dict.fromkeys(("image", "media", "document", "skipped", "errors"), 0)
+        for name, items in (("drive", self._drive_items), ("gmail", self._gmail_items)):
+            if source not in (name, "all"):
+                continue
+            added = 0
+            for item in items():
+                if limit and added >= limit:
+                    break
+                result = self._import_one(dry_run=dry_run, **item)
+                counts[result] += 1
+                added += result in ("image", "media", "document")
+        return counts
+
+    # ── What to import ────────────────────────────────────────────────────────
+
+    def _drive_items(self):
         from google_media_backup.models import DriveAsset
-        from media_vault.models import VaultImage, VaultMedia
 
-        qs = DriveAsset.objects.filter(
-            state="VERIFIED",
-            download_path__isnull=False,
-        ).exclude(download_path="").order_by("imported_at")
-
-        if limit:
-            qs = qs[:limit]
-
-        images = media_items = documents = skipped = errors = 0
-
-        for asset in qs:
-            if not asset.download_path or not os.path.exists(asset.download_path):
-                self.stdout.write(f"  SKIP (file missing): {asset.name}")
-                skipped += 1
-                continue
-
-            mime = _guess_mime(asset.download_path, asset.mime_type)
-
-            if mime in IMAGE_MIMES:
-                if VaultImage.objects.filter(source_id=asset.drive_id, source_type="drive").exists():
-                    skipped += 1
-                    continue
-
-                # Cross-source deduplication: check SHA-256
-                file_sha = sha256_file(asset.download_path)
-                if VaultImage.objects.filter(sha256=file_sha).exists():
-                    skipped += 1
-                    continue
-
-                if dry_run:
-                    self.stdout.write(f"  [DRY] image: {asset.name} ({mime})")
-                    images += 1
-                    continue
-                try:
-                    with transaction.atomic():
-                        with open(asset.download_path, "rb") as f:
-                            img = VaultImage(
-                                title=asset.name[:255],
-                                source_type="drive",
-                                source_id=asset.drive_id,
-                                source_email="",
-                                sha256=file_sha,
-                            )
-                            img.file.save(os.path.basename(asset.download_path), File(f), save=False)
-                            img.save()
-                    images += 1
-                    self.stdout.write(f"  image: {asset.name}")
-                except Exception as exc:
-                    self.stdout.write(self.style.ERROR(f"  ERROR image {asset.name}: {exc}"))
-                    errors += 1
-
-            elif mime in VIDEO_MIMES | AUDIO_MIMES:
-                if VaultMedia.objects.filter(source_id=asset.drive_id, source_type="drive").exists():
-                    skipped += 1
-                    continue
-
-                # Cross-source deduplication: check SHA-256
-                file_sha = sha256_file(asset.download_path)
-                if VaultMedia.objects.filter(sha256=file_sha).exists():
-                    skipped += 1
-                    continue
-
-                media_type = "video" if mime in VIDEO_MIMES else "audio"
-                if dry_run:
-                    self.stdout.write(f"  [DRY] {media_type}: {asset.name} ({mime})")
-                    media_items += 1
-                    continue
-                try:
-                    with transaction.atomic():
-                        with open(asset.download_path, "rb") as f:
-                            vm = VaultMedia(
-                                title=asset.name[:255],
-                                type=media_type,
-                                source_type="drive",
-                                source_id=asset.drive_id,
-                                sha256=file_sha,
-                            )
-                            vm.file.save(os.path.basename(asset.download_path), File(f), save=False)
-                            vm.save()
-                    media_items += 1
-                    self.stdout.write(f"  {media_type}: {asset.name}")
-                except Exception as exc:
-                    self.stdout.write(self.style.ERROR(f"  ERROR media {asset.name}: {exc}"))
-                    errors += 1
-
-            elif mime in DOC_MIMES:
-                from media_vault.models import VaultDocument
-                if VaultDocument.objects.filter(source_id=asset.drive_id, source_type="drive").exists():
-                    skipped += 1
-                    continue
-                if dry_run:
-                    self.stdout.write(f"  [DRY] document: {asset.name} ({mime})")
-                    documents += 1
-                    continue
-                try:
-                    with transaction.atomic():
-                        with open(asset.download_path, "rb") as f:
-                            doc = VaultDocument(
-                                title=asset.name[:255],
-                                source_type="drive",
-                                source_id=asset.drive_id,
-                            )
-                            doc.file.save(os.path.basename(asset.download_path), File(f), save=False)
-                            doc.save()
-                    # Remove original download to avoid double-storage
-                    # Wagtail now owns the canonical copy in media/documents/
-                    try:
-                        os.unlink(asset.download_path)
-                        asset.download_path = ""
-                        asset.save(update_fields=["download_path"])
-                    except OSError:
-                        pass
-                    documents += 1
-                    self.stdout.write(f"  document: {asset.name}")
-                except Exception as exc:
-                    self.stdout.write(self.style.ERROR(f"  ERROR document {asset.name}: {exc}"))
-                    errors += 1
+        qs = DriveAsset.objects.filter(state="VERIFIED").exclude(download_path="").order_by("id")
+        vault_ids = self._vault_source_ids()
+        # Content already in the vault under another Drive/Photos id
+        vault_md5s = set(
+            qs.filter(drive_id__in=vault_ids).exclude(md5_checksum="").values_list("md5_checksum", flat=True)
+        )
+        for asset in qs.iterator():
+            if asset.drive_id not in vault_ids and asset.md5_checksum in vault_md5s:
+                path = ""  # duplicate: counted as skipped
             else:
-                skipped += 1
+                path = asset.download_path
+            if asset.md5_checksum:
+                vault_md5s.add(asset.md5_checksum)
+            from_photos = asset.drive_id.startswith(("photos:", "takeout:"))
+            yield dict(path=path, title=asset.name, mime=asset.mime_type, source_id=asset.drive_id,
+                       source_type="photos" if from_photos else "drive")
 
-        return images, media_items, documents, skipped, errors
-
-    def _import_gmail(self, limit, dry_run):
+    def _gmail_items(self):
         from google_gmail_backup.models import GmailAttachment
+
+        qs = GmailAttachment.objects.exclude(local_path="").select_related("message").order_by("id")
+        for att in qs.iterator():
+            yield dict(path=att.local_path, title=att.filename or f"Gmail attachment {att.id}",
+                       mime=att.mime_type, source_id=f"gmail_att_{att.id}", source_type="gmail",
+                       source_email=att.message.account_email)
+
+    @staticmethod
+    def _vault_source_ids():
+        from media_vault.models import VaultDocument, VaultImage, VaultMedia
+
+        ids = set()
+        for model in (VaultImage, VaultMedia, VaultDocument):
+            ids.update(model.objects.exclude(source_id="").values_list("source_id", flat=True))
+        return ids
+
+    # ── One file ──────────────────────────────────────────────────────────────
+
+    def _import_one(self, path, title, mime, source_id, source_type, source_email="", dry_run=False):
+        from media_vault.models import VaultDocument, VaultImage, VaultMedia
+
+        if not path or not os.path.exists(path):
+            return "skipped"
+        mime = _guess_mime(path, mime)
+        if mime in IMAGE_MIMES:
+            kind, model = "image", VaultImage
+        elif mime in VIDEO_MIMES | AUDIO_MIMES:
+            kind, model = "media", VaultMedia
+        else:  # anything else is kept as a document, so no backed-up file is invisible
+            kind, model = "document", VaultDocument
+        if model.objects.filter(source_id=source_id).exists():
+            return "skipped"
+
+        fields = dict(title=title[:255], source_type=source_type, source_id=source_id)
+        if kind != "document":
+            sha = sha256_file(path)
+            if model.objects.filter(sha256=sha).exists():
+                return "skipped"
+            fields.update(sha256=sha, source_email=source_email, taken_at=taken_at_from_file(path))
+        if kind == "media":
+            fields["type"] = "video" if mime in VIDEO_MIMES else "audio"
+        if dry_run:
+            self.stdout.write(f"  [DRY] {kind}: {title} ({mime})")
+            return kind
+        obj = model(**fields)
+        try:
+            with transaction.atomic():
+                _attach_file(obj, path, _document_name(title, path, mime) if kind == "document" else "")
+                if kind != "media":
+                    obj.file_size = os.path.getsize(path)
+                obj.save()
+        except Exception as exc:
+            if obj.file and not obj.pk:
+                obj.file.delete(save=False)  # the vault's link only; the original stays
+            self.stdout.write(self.style.ERROR(f"  ERROR {kind} {title}: {exc}"))
+            return "errors"
+        self.stdout.write(f"  {kind}: {title}")
+        return kind
+
+    def _backfill(self, dry_run):
         from media_vault.models import VaultImage, VaultMedia
 
-        qs = GmailAttachment.objects.filter(
-            local_path__isnull=False,
-        ).exclude(local_path="").order_by("id")
-
-        if limit:
-            qs = qs[:limit]
-
-        images = media_items = documents = skipped = errors = 0
-
-        for att in qs:
-            if not att.local_path or not os.path.exists(att.local_path):
-                skipped += 1
-                continue
-
-            mime = _guess_mime(att.local_path, att.mime_type)
-            source_id = f"gmail_att_{att.id}"
-
-            if mime in IMAGE_MIMES:
-                if VaultImage.objects.filter(source_id=source_id, source_type="gmail").exists():
-                    skipped += 1
+        for model in (VaultImage, VaultMedia):
+            dated = hashed = 0
+            for obj in model.objects.all().iterator():
+                changes = {}
+                if not os.path.exists(obj.file.path):
                     continue
-
-                # Cross-source deduplication: check SHA-256
-                file_sha = sha256_file(att.local_path)
-                if VaultImage.objects.filter(sha256=file_sha).exists():
-                    skipped += 1
-                    continue
-
-                if dry_run:
-                    self.stdout.write(f"  [DRY] gmail image: {att.filename} ({mime})")
-                    images += 1
-                    continue
-                try:
-                    with transaction.atomic():
-                        with open(att.local_path, "rb") as f:
-                            img = VaultImage(
-                                title=att.filename[:255] or f"Gmail attachment {att.id}",
-                                source_type="gmail",
-                                source_id=source_id,
-                                source_email=att.message.account_email,
-                                sha256=file_sha,
-                            )
-                            img.file.save(os.path.basename(att.local_path), File(f), save=False)
-                            img.save()
-                    images += 1
-                except Exception as exc:
-                    self.stdout.write(self.style.ERROR(f"  ERROR gmail image {att.filename}: {exc}"))
-                    errors += 1
-
-            elif mime in VIDEO_MIMES | AUDIO_MIMES:
-                if VaultMedia.objects.filter(source_id=source_id, source_type="gmail").exists():
-                    skipped += 1
-                    continue
-
-                # Cross-source deduplication: check SHA-256
-                file_sha = sha256_file(att.local_path)
-                if VaultMedia.objects.filter(sha256=file_sha).exists():
-                    skipped += 1
-                    continue
-
-                media_type = "video" if mime in VIDEO_MIMES else "audio"
-                if dry_run:
-                    self.stdout.write(f"  [DRY] gmail {media_type}: {att.filename} ({mime})")
-                    media_items += 1
-                    continue
-                try:
-                    with transaction.atomic():
-                        with open(att.local_path, "rb") as f:
-                            vm = VaultMedia(
-                                title=att.filename[:255] or f"Gmail media {att.id}",
-                                type=media_type,
-                                source_type="gmail",
-                                source_id=source_id,
-                                source_email=att.message.account_email,
-                                sha256=file_sha,
-                            )
-                            vm.file.save(os.path.basename(att.local_path), File(f), save=False)
-                            vm.save()
-                    media_items += 1
-                except Exception as exc:
-                    self.stdout.write(self.style.ERROR(f"  ERROR gmail media {att.filename}: {exc}"))
-                    errors += 1
-
-            elif mime in DOC_MIMES:
-                from media_vault.models import VaultDocument
-                if VaultDocument.objects.filter(source_id=source_id, source_type="gmail").exists():
-                    skipped += 1
-                    continue
-                if dry_run:
-                    self.stdout.write(f"  [DRY] gmail document: {att.filename} ({mime})")
-                    documents += 1
-                    continue
-                try:
-                    with transaction.atomic():
-                        with open(att.local_path, "rb") as f:
-                            doc = VaultDocument(
-                                title=att.filename[:255] or f"Gmail document {att.id}",
-                                source_type="gmail",
-                                source_id=source_id,
-                            )
-                            doc.file.save(os.path.basename(att.local_path), File(f), save=False)
-                            doc.save()
-                    documents += 1
-                    self.stdout.write(f"  gmail document: {att.filename}")
-                except Exception as exc:
-                    self.stdout.write(self.style.ERROR(f"  ERROR gmail document {att.filename}: {exc}"))
-                    errors += 1
-            else:
-                skipped += 1
-
-        return images, media_items, documents, skipped, errors
+                if not obj.taken_at:
+                    taken = taken_at_from_file(obj.file.path)
+                    if taken:
+                        changes["taken_at"] = taken
+                        dated += 1
+                if not obj.sha256:
+                    changes["sha256"] = sha256_file(obj.file.path)
+                    hashed += 1
+                if changes and not dry_run:
+                    model.objects.filter(pk=obj.pk).update(**changes)
+            self.stdout.write(f"{model.__name__}: dates added {dated}, checksums added {hashed}")

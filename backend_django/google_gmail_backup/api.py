@@ -10,7 +10,10 @@ from ninja import NinjaAPI, Schema, Query
 from ninja.security import django_auth
 from googleapiclient.errors import HttpError
 
+from google_media_backup.services_google import CleanupPaused, ensure_not_paused
+
 from .models import CleanupRule, GmailMessage, GmailSyncState
+from .reader import index_attachments
 from .services_gmail import (
     get_authenticated_email,
     list_message_ids,
@@ -44,6 +47,12 @@ def ratelimited_handler(request, exc):
         {"error": "Rate limit exceeded. Please wait before trying again."},
         status=429,
     )
+
+
+@gmail_api.exception_handler(CleanupPaused)
+def cleanup_paused_handler(request, exc):
+    """CLEANUP_PAUSED refused a call that would change the live account."""
+    return gmail_api.create_response(request, {"error": str(exc)}, status=423)
 
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
@@ -289,6 +298,7 @@ def gmail_download(request, limit: int = 20):
                 "date", "snippet", "labels", "size_estimate", "has_attachments",
                 "raw_path", "sha256", "downloaded_at", "state", "error",
             ])
+            index_attachments(msg)
             downloaded += 1
         except Exception as e:
             # Phase 54: mirror gmail_pipeline.py's Phase 51 fix -- a confirmed-
@@ -467,6 +477,7 @@ def rule_execute(request, rule_id: int, confirm_count: int = None):
     """Phase 34: refuses without a dry run < 24h old whose count matches confirm_count."""
     from .models import CleanupRule
     from .services_rules import apply_rule, dry_run_confirmation_error
+    ensure_not_paused()
     rule = CleanupRule.objects.get(id=rule_id)
     error = dry_run_confirmation_error(rule, confirm_count)
     if error:
@@ -484,6 +495,8 @@ def rule_execute(request, rule_id: int, confirm_count: int = None):
 @ratelimit(key="user", rate="3/h", block=True)
 def rules_run_all(request, dry_run: bool = True):
     from .services_rules import run_all_enabled_rules
+    if not dry_run:
+        ensure_not_paused()
     results = run_all_enabled_rules(dry_run=dry_run, actor_label="api")
     return [
         {"rule": a.rule_name, "affected": a.affected_count, "status": a.status}
@@ -664,7 +677,10 @@ def gmail_empty_trash(request, skip_backup_check: bool = False, dry_run: bool = 
     """
     from django.db.models import Sum
     from .models import CleanupAuditLog, GmailSyncState
-    from .services_gmail import gmail_service
+    from .services_gmail import batch_delete_messages, gmail_service
+
+    if not dry_run:
+        ensure_not_paused()
 
     svc = gmail_service()
     if not svc:
@@ -723,7 +739,7 @@ def gmail_empty_trash(request, skip_backup_check: bool = False, dry_run: bool = 
     chunks = [trash_ids[i:i + BATCH_SIZE] for i in range(0, len(trash_ids), BATCH_SIZE)]
     for chunk in chunks:
         try:
-            svc.users().messages().batchDelete(userId="me", body={"ids": chunk}).execute()
+            batch_delete_messages(svc, chunk)
             deleted += len(chunk)
         except Exception as exc:
             last_error = str(exc)

@@ -61,6 +61,12 @@ class LimitableIndexView(SnippetIndexView):
             pass
         return DEFAULT_LIMIT
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["limit_choices"] = LIMIT_CHOICES
+        context["current_limit"] = self.get_paginate_by(None)
+        return context
+
 
 # ── SnippetViewSets for review workflow ───────────────────────────────────────
 
@@ -68,9 +74,9 @@ class VaultImageViewSet(SnippetViewSet):
     model = VaultImage
     icon = "image"
     menu_label = "Images"
-    list_display = ["title", "source_type", "keep", "imported_at"]
+    list_display = ["title", "source_type", "taken_at", "keep", "imported_at"]
     list_filter = ["keep", "source_type"]
-    search_fields = ["title", "source_id"]
+    search_fields = ["title"]
     ordering = ["-imported_at"]
     index_view_class = LimitableIndexView
 
@@ -79,9 +85,9 @@ class VaultMediaViewSet(SnippetViewSet):
     model = VaultMedia
     icon = "media"
     menu_label = "Videos & Audio"
-    list_display = ["title", "type", "keep", "imported_at"]
+    list_display = ["title", "type", "taken_at", "keep", "imported_at"]
     list_filter = ["keep", "type", "source_type"]
-    search_fields = ["title", "source_id"]
+    search_fields = ["title"]
     ordering = ["-imported_at"]
 
 
@@ -91,7 +97,7 @@ class VaultDocumentViewSet(SnippetViewSet):
     menu_label = "Documents"
     list_display = ["title", "source_type", "keep"]
     list_filter = ["keep", "source_type"]
-    search_fields = ["title", "source_id"]
+    search_fields = ["title"]
 
 
 class MediaDecisionViewSet(SnippetViewSet):

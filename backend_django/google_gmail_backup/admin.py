@@ -40,6 +40,10 @@ class GmailMessageAdmin(admin.ModelAdmin):
 
     @admin.action(description="Trash selected in Gmail (requires gmail.modify scope)")
     def action_trash(self, request, queryset):
+        from google_media_backup.services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
+        if is_cleanup_paused():
+            self.message_user(request, CLEANUP_PAUSED_MESSAGE, level="error")
+            return
         from .services_gmail import trash_message
         trashed = 0
         for msg in queryset:
@@ -91,6 +95,10 @@ class GmailMessageAdmin(admin.ModelAdmin):
 
     @admin.action(description="Restore selected to Gmail inbox (re-upload .eml)")
     def action_restore_to_gmail(self, request, queryset):
+        from google_media_backup.services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
+        if is_cleanup_paused():
+            self.message_user(request, CLEANUP_PAUSED_MESSAGE, level="error")
+            return
         from .services_gmail import restore_to_gmail
         ok = failed = 0
         for msg in queryset.filter(state=GmailMessage.STATE_SOFT_DELETED):

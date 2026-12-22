@@ -41,6 +41,9 @@ from google_media_backup.admin_views import reports_view, ops_console
 
 # Admin custom pages — Gmail
 from google_gmail_backup.admin_views import gmail_dashboard, gmail_ops, gmail_rule_builder
+from google_gmail_backup.reader_views import (
+    attachment_list, mail_attachment, mail_body, mail_detail, mail_list,
+)
 from google_gmail_backup.htmx_views import htmx_audit_log, htmx_cleanup_status, htmx_gmail_progress
 
 # Gmail API
@@ -48,7 +51,7 @@ from google_gmail_backup.api import gmail_api
 
 # Media Vault API + views
 from media_vault.api import vault_api
-from media_vault.views import review_view, vault_ops
+from media_vault.views import document_by_id, gallery_view, review_view, stream_view, vault_ops
 
 urlpatterns = [
     # Landing page
@@ -92,6 +95,16 @@ urlpatterns = [
     path("htmx/gmail/audit-log/", htmx_audit_log, name="htmx_audit_log"),
     path("htmx/gmail/progress/", htmx_gmail_progress, name="htmx_gmail_progress"),
 
+    # Saved mail, read-only (staff only)
+    path("mail/", mail_list, name="mail_list"),
+    path("mail/attachments/", attachment_list, name="mail_attachments"),
+    path("mail/<int:message_id>/", mail_detail, name="mail_detail"),
+    path("mail/<int:message_id>/body/", mail_body, name="mail_body"),
+    path("mail/<int:message_id>/attachments/<slug:part_id>/", mail_attachment, name="mail_attachment"),
+
+    # Media Vault ops (must precede the admin catch-all)
+    path("admin/vault/ops/", vault_ops, name="vault_ops"),
+
     # Django admin
     path("admin/", admin.site.urls),
 
@@ -104,7 +117,9 @@ urlpatterns = [
     # Media Vault API + review UI + ops
     path("api/vault/", vault_api.urls),
     path("vault/review/", review_view, name="vault_review"),
-    path("admin/vault/ops/", vault_ops, name="vault_ops"),
+    path("vault/gallery/", gallery_view, name="vault_gallery"),
+    path("vault/stream/<int:media_id>/", stream_view, name="vault_stream"),
+    path("documents/<int:document_id>/", document_by_id, name="vault_document"),
 ]
 
 if HAS_QUERY_PAGE:
@@ -140,4 +155,10 @@ urlpatterns += [
 
 # Media files — dev only. In production nginx serves MEDIA_ROOT directly.
 if settings.DEBUG:
+    from django.contrib.admin.views.decorators import staff_member_required
+    from django.views.static import serve
+
+    # Saved mail is private even on a dev machine; everything else in MEDIA_ROOT stays open.
+    urlpatterns += [path("media/gmail/<path:path>", staff_member_required(serve),
+                         {"document_root": f"{settings.MEDIA_ROOT}/gmail"})]
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

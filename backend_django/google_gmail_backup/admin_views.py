@@ -2,6 +2,8 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Q, Sum
 from django.shortcuts import render
 
+from google_media_backup.services_google import is_cleanup_paused
+
 from .models import CleanupRule, GmailMessage, GmailSyncState
 
 
@@ -61,5 +63,6 @@ def gmail_ops(request):
         "rules": rules,
         "audit_log": audit_log,
         "protected_senders": protected_senders,
+        "cleanup_paused": is_cleanup_paused(),
     }
     return render(request, "admin/gmail/ops.html", ctx)

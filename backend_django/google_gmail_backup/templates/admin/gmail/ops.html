@@ -163,6 +163,10 @@ li { margin: 3px 0; }
   </div>
 </div>
 
+{% if cleanup_paused %}
+<div class="card" style="border-color:var(--gy);color:var(--gy)">Cleanup is paused (CLEANUP_PAUSED). Buttons that change live Gmail are disabled.</div>
+{% endif %}
+
 <!-- Accounts status -->
 <div class="card">
   <b>Accounts</b>
@@ -199,7 +203,7 @@ li { margin: 3px 0; }
   <b>Protected Senders</b>&nbsp;
   <span style="font-size:12px;color:var(--gd)">— starred + labeled, never trashed by any cleanup rule</span>
   <div class="row" style="margin-top:10px">
-    <button class="btn btn-primary" onclick="call('gmail/protected-senders/apply', 'POST', this)">
+    <button class="btn btn-primary" onclick="call('gmail/protected-senders/apply', 'POST', this)"{% if cleanup_paused %} disabled{% endif %}>
       Apply Protected Sender Rules (star + label all family emails)
     </button>
     <a class="btn btn-sm" href="/admin/google_gmail_backup/protectedsender/" style="margin-left:8px">Manage</a>
@@ -221,7 +225,7 @@ li { margin: 3px 0; }
     <button class="btn btn-warn" onclick="call('gmail/rules/run-all?dry_run=true', 'POST', this)">
       Dry-run All Enabled Rules
     </button>
-    <button class="btn btn-danger"
+    <button class="btn btn-danger"{% if cleanup_paused %} disabled{% endif %}
       onclick="confirmAction('Run ALL enabled rules for real?', 'This will trash/label/archive matching emails.', () => call(\'gmail/rules/run-all?dry_run=false\', \'POST\', null))">
       Execute All Enabled Rules
     </button>
@@ -267,7 +271,7 @@ li { margin: 3px 0; }
       <td>
         <button class="btn btn-sm btn-warn" onclick="call('gmail/rules/{{ rule.id }}/dry-run', 'POST', this)">Dry-run</button>
         <button class="btn btn-sm btn-danger" style="margin-left:4px"
-          onclick="execRule({{ rule.id }}, '{{ rule.name|escapejs }}', '{{ rule.action }}', {{ rule.last_dry_run_count }}, this)">Execute</button>
+          onclick="execRule({{ rule.id }}, '{{ rule.name|escapejs }}', '{{ rule.action }}', {{ rule.last_dry_run_count }}, this)"{% if cleanup_paused %} disabled{% endif %}>Execute</button>
       </td>
     </tr>
     {% empty %}
@@ -285,10 +289,10 @@ li { margin: 3px 0; }
     <button class="btn btn-warn" onclick="dryRunTrash(this)">
       &#9654; Dry-run (count trash only)
     </button>
-    <button class="btn btn-danger" onclick="emptyTrash(false, this)">
+    <button class="btn btn-danger" onclick="emptyTrash(false, this)"{% if cleanup_paused %} disabled{% endif %}>
       &#9888; Execute — Empty Trash (&#8805;90% guard)
     </button>
-    <button class="btn btn-danger" style="border-color:#ff6600;color:#ff6600" onclick="emptyTrash(true, this)">
+    <button class="btn btn-danger" style="border-color:#ff6600;color:#ff6600" onclick="emptyTrash(true, this)"{% if cleanup_paused %} disabled{% endif %}>
       &#9888; Force Empty Trash (skip guard)
     </button>
   </div>
@@ -364,7 +368,7 @@ li { margin: 3px 0; }
       <td>{% if entry.finished_at %}{{ entry.started_at|timesince:entry.finished_at }}{% else %}—{% endif %}</td>
       <td>
         {% if entry.action == "trash" and not entry.dry_run and not entry.undone_at %}
-        <button class="btn btn-sm btn-warn" onclick="undoAuditLog({{ entry.id }}, this)">Undo</button>
+        <button class="btn btn-sm btn-warn" onclick="undoAuditLog({{ entry.id }}, this)"{% if cleanup_paused %} disabled{% endif %}>Undo</button>
         {% elif entry.undone_at %}<span style="color:var(--gd);font-size:11px">undone</span>
         {% else %}—{% endif %}
       </td>
@@ -482,7 +486,7 @@ async function refreshAudit() {
       <td>${new Date(e.started_at).toLocaleString()}</td>
       <td>—</td>
       <td>${e.action === 'trash' && !e.dry_run && !e.undone_at
-        ? '<button class="btn btn-sm btn-warn" onclick="undoAuditLog(' + e.id + ', this)">Undo</button>'
+        ? '<button class="btn btn-sm btn-warn" onclick="undoAuditLog(' + e.id + ', this)"{% if cleanup_paused %} disabled{% endif %}>Undo</button>'
         : e.undone_at ? '<span style="color:var(--gd);font-size:11px">undone</span>' : '—'}</td>
     </tr>`).join('');
 }

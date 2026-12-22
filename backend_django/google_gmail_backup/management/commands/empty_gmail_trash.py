@@ -34,12 +34,17 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         from google_gmail_backup.models import CleanupAuditLog, GmailMessage, GmailSyncState
-        from google_gmail_backup.services_gmail import gmail_service
+        from google_gmail_backup.services_gmail import batch_delete_messages, gmail_service
+        from google_media_backup.services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
         from django.utils import timezone
         from django.db.models import Sum
 
         confirmed = options["confirm"]
         skip_check = options["skip_backup_check"]
+
+        if confirmed and is_cleanup_paused():
+            self.stdout.write(self.style.ERROR(CLEANUP_PAUSED_MESSAGE))
+            return
 
         svc = gmail_service()
         if not svc:
@@ -122,10 +127,7 @@ class Command(BaseCommand):
                   file=self.stderr, dynamic_ncols=True) as pbar:
             for chunk in pbar:
                 try:
-                    svc.users().messages().batchDelete(
-                        userId="me",
-                        body={"ids": chunk},
-                    ).execute()
+                    batch_delete_messages(svc, chunk)
                     deleted += len(chunk)
                     pbar.set_postfix(deleted=deleted)
                 except Exception as exc:

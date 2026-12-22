@@ -101,6 +101,7 @@ class MediaGalleryPage(Page):
     General media gallery — mix of images, videos, and text.
     Most common page type for browsing backed-up media.
     """
+    template = "media_vault/media_vault_mediagallerypage.html"
     intro = models.TextField(blank=True, default="")
     body = StreamField(VAULT_STREAM_BLOCKS, use_json_field=True, blank=True)
 
@@ -123,6 +124,7 @@ class PhotoReviewPage(Page):
     Photo-only review page — scroll through images and mark keep/delete.
     Optimised for bulk triage of Drive/Photos media.
     """
+    template = "media_vault/media_vault_photoreviewpage.html"
     source_filter = models.CharField(
         max_length=20,
         choices=[("all", "All sources"), ("drive", "Drive only"), ("gmail", "Gmail only")],
@@ -146,6 +148,7 @@ class VideoReviewPage(Page):
     """
     Video-only review page — watch and mark keep/delete.
     """
+    template = "media_vault/media_vault_videoreviewpage.html"
     body = StreamField(
         [("video_gallery", VideoGalleryBlock()), ("video", VideoBlock())],
         use_json_field=True, blank=True,
@@ -163,6 +166,7 @@ class VaultHomePage(Page):
     """
     Landing page for the media vault — links to sub-pages, shows summary stats.
     """
+    template = "media_vault/media_vault_vaulthomepage.html"
     intro   = models.TextField(blank=True, default="")
     tagline = models.CharField(max_length=200, blank=True, default="Your Google media, organized.")
 

@@ -28,7 +28,13 @@ class Command(BaseCommand):
                             help="Filter by source: all, photos, drive")
 
     def handle(self, *args, **options):
+        from google_media_backup.services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
+
         step = options["step"]
+        if step in ("mark-delete", "commit-delete") and is_cleanup_paused():
+            self.stdout.write(self.style.ERROR(CLEANUP_PAUSED_MESSAGE))
+            return
+
         if step == "discover":
             self._discover(options["max_pages"], options["page_size"], media_only=True)
         elif step == "discover-files":

@@ -1,0 +1,31 @@
+{% extends "media_vault/base.html" %}
+{% block title %}Mail{% endblock %}
+{% block extra_css %}{% include "gmail_reader/_style.html" %}{% endblock %}
+{% block content %}
+<h1>Mail</h1>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Sender, recipient, subject or preview" aria-label="Search">
+  <select name="folder" aria-label="Folder"><option value="">All mail</option>
+    {% for value, label in folders %}<option value="{{ value }}"{% if folder == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="year" aria-label="Year"><option value="">All years</option>
+    {% for y in years %}<option value="{{ y }}"{% if year == y|stringformat:"d" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  <select name="gone" aria-label="Still in Gmail"><option value="">In Gmail or not</option>
+    <option value="no"{% if gone == "no" %} selected{% endif %}>Not removed from Gmail</option>
+    <option value="yes"{% if gone == "yes" %} selected{% endif %}>Removed from Gmail</option></select>
+  <label><input type="checkbox" name="attached" value="1"{% if attached %} checked{% endif %}> Has attachments</label>
+  <button>Show</button>
+  <span>{{ page_obj.paginator.count }} message{{ page_obj.paginator.count|pluralize }}</span>
+  <a href="{% url 'mail_attachments' %}">All attachments</a>
+</form>
+<table class="mail">
+  {% for m in page_obj %}<tr>
+    <td class="who" title="{{ m.from_address }}">{{ m.from_address }}</td>
+    <td><a href="{% url 'mail_detail' m.pk %}">{{ m.subject|default:"(no subject)" }}</a>
+      {% if m.state in gone_states %}<span class="tag">removed from Gmail</span>{% endif %}
+      {% if m.has_attachments %}<span class="tag">files</span>{% endif %}
+      <small>{{ m.preview|truncatechars:120 }}</small></td>
+    <td class="when">{{ m.date|date:"M j, Y"|default:"No date" }}</td>
+  </tr>{% empty %}<tr><td>Nothing matches.</td></tr>{% endfor %}
+</table>
+{% include "gmail_reader/_pager.html" %}
+{% endblock %}

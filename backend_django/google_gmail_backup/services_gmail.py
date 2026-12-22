@@ -9,7 +9,7 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
-from google_media_backup.services_google import _load_creds, _save_creds
+from google_media_backup.services_google import _load_creds, _save_creds, ensure_not_paused
 
 log = logging.getLogger(__name__)
 
@@ -126,6 +126,7 @@ def list_history(start_history_id: str, history_types=None):
 
 def trash_message(msg_id: str, user_id: str = "me") -> bool:
     """Move a single message to Gmail trash. Logs errors instead of silently returning False."""
+    ensure_not_paused()
     svc = gmail_service()
     if not svc:
         return False
@@ -153,6 +154,7 @@ def untrash_message(msg_id: str, user_id: str = "me") -> bool:
     Only works within Gmail's trash retention window (~30 days) -- after that, or for
     permanently deleted messages, Gmail returns 404 and this returns False.
     """
+    ensure_not_paused()
     svc = gmail_service()
     if not svc:
         return False
@@ -172,6 +174,7 @@ def untrash_message(msg_id: str, user_id: str = "me") -> bool:
 
 def batch_trash_messages(msg_ids: list, user_id: str = "me") -> int:
     """Trash multiple messages using Gmail batchModify. Returns count of successful trashes."""
+    ensure_not_paused()
     if not msg_ids:
         return 0
     svc = gmail_service()
@@ -198,6 +201,7 @@ def batch_trash_messages(msg_ids: list, user_id: str = "me") -> int:
 
 def delete_message_permanent(msg_id: str, user_id: str = "me") -> bool:
     """Permanently delete a message. Requires https://mail.google.com/ scope."""
+    ensure_not_paused()
     svc = gmail_service()
     if not svc:
         return False
@@ -217,7 +221,14 @@ def delete_message_permanent(msg_id: str, user_id: str = "me") -> bool:
         return False
 
 
+def batch_delete_messages(svc, msg_ids: list, user_id: str = "me") -> None:
+    """Permanently delete up to 1000 messages in one call. Raises on failure."""
+    ensure_not_paused()
+    svc.users().messages().batchDelete(userId=user_id, body={"ids": msg_ids}).execute()
+
+
 def modify_labels(msg_id: str, add_labels=None, remove_labels=None, user_id: str = "me") -> bool:
+    ensure_not_paused()
     svc = gmail_service()
     if not svc:
         return False
@@ -239,6 +250,7 @@ def modify_labels(msg_id: str, add_labels=None, remove_labels=None, user_id: str
 
 def batch_modify_labels(msg_ids: list, add_labels=None, remove_labels=None, user_id: str = "me") -> bool:
     """Apply label changes to multiple messages in one API call — O(1) instead of O(n)."""
+    ensure_not_paused()
     if not msg_ids:
         return True
     svc = gmail_service()
@@ -345,6 +357,7 @@ def restore_to_gmail(gmail_message) -> tuple[bool, str]:
     Note: Gmail inserts as a NEW message with a new ID — original thread context is lost.
     Only works if raw_path exists on disk.
     """
+    ensure_not_paused()
     import io
     from googleapiclient.http import MediaIoBaseUpload
 

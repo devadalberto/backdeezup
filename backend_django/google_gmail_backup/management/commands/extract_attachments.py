@@ -182,7 +182,7 @@ class Command(BaseCommand):
         if not reimport:
             # Skip messages already fully processed
             already_done = set(
-                GmailAttachment.objects.filter(local_path__isnull=False)
+                GmailAttachment.objects.exclude(local_path="")
                 .values_list("message_id", flat=True).distinct()
             )
             qs = qs.exclude(id__in=already_done)
@@ -307,7 +307,7 @@ class Command(BaseCommand):
             from django.db.models import Count
             self.stdout.write("\nBy MIME type:")
             for row in (GmailAttachment.objects
-                        .filter(local_path__isnull=False)
+                        .exclude(local_path="")
                         .values("mime_type")
                         .annotate(n=Count("id"))
                         .order_by("-n")):

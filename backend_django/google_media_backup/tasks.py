@@ -113,7 +113,11 @@ def task_drive_commit_delete(limit=50, source="all"):
     from decouple import config
     from django.utils import timezone
     from .models import DriveAsset
-    from .services_google import trash_or_delete
+    from .services_google import is_cleanup_paused, trash_or_delete
+
+    if is_cleanup_paused():
+        log.info("task_drive_commit_delete: cleanup paused (CLEANUP_PAUSED), skipping")
+        return {"skipped": True, "reason": "paused"}
 
     min_days = int(config("MIN_RETENTION_DAYS", default="3"))
     mode = config("DRIVE_DELETE_MODE", default="trash")

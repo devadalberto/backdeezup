@@ -6,6 +6,12 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 os.environ["DATABASE_URL"] = ""
 
 
+@pytest.fixture(autouse=True)
+def _cleanup_not_paused(settings):
+    """The developer's .env may set CLEANUP_PAUSED=1; tests opt in to the pause explicitly."""
+    settings.CLEANUP_PAUSED = False
+
+
 @pytest.fixture
 def mock_drive_service():
     with patch("google_media_backup.services_google.drive_service") as mock:

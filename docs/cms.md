@@ -170,3 +170,13 @@ Available schemas:
 7. Click **Publish**
 
 The page is immediately live at `/vault/<slug>/`.
+
+## Reading saved mail
+
+`/mail/` lists every saved message (staff only) with search, folder, year and attachment filters; `/mail/attachments/` searches attachments by file name. It reads the `.eml` files on disk and never contacts Gmail. Message HTML is reduced to an allowlist and shown in a sandboxed frame: no scripts, and remote images are not loaded. Attachments are always downloads.
+
+New messages are added to the attachment list as they are saved. For mail saved before this existed, run once (safe to repeat):
+
+```
+python manage.py index_mail_attachments
+```

@@ -1,22 +1,29 @@
 {% extends "media_vault/base.html" %}
 {% load wagtailcore_tags %}
 
+{% block extra_css %}<style>
+.vault-card { display:block; padding:20px; border:1px solid var(--ga); border-radius:4px; background:var(--g1); text-decoration:none; }
+.vault-card strong { display:block; color:var(--gx); font-size:15px; margin-bottom:6px; }
+.vault-card span { color:var(--gm); font-size:12px; }
+</style>{% endblock %}
+
 {% block content %}
 <h1>{{ page.title }}</h1>
 {% if page.tagline %}<p style="color:var(--gm);margin-bottom:16px;font-size:14px;">{{ page.tagline }}</p>{% endif %}
 {% if page.intro %}<p style="color:var(--fw);margin-bottom:24px;">{{ page.intro }}</p>{% endif %}
 
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px;">
+  <a href="/vault/gallery/" class="vault-card"><strong>Gallery</strong><span>Every backed-up photo and video, by date</span></a>
+  <a href="/cms/documents/" class="vault-card"><strong>Documents</strong><span>Search and open backed-up files</span></a>
+  <a href="/vault/review/" class="vault-card"><strong>Review</strong><span>Mark photos and videos to keep or not</span></a>
+  <a href="/mail/" class="vault-card"><strong>Mail</strong><span>Read saved messages and download attachments</span></a>
+  <a href="/admin/gmail/dashboard/" class="vault-card"><strong>Gmail backup</strong><span>Mail backup status</span></a>
   {% for child in page.get_children.live %}
   <a href="{% pageurl child %}"
      style="display:block;padding:20px;border:1px solid var(--ga);border-radius:4px;background:var(--g1);text-decoration:none;transition:all .15s;">
     <div style="color:var(--gx);font-size:15px;font-weight:bold;margin-bottom:6px;">{{ child.title }}</div>
-    <div style="color:var(--gd);font-size:12px;">{{ child.specific_class.get_verbose_name }}</div>
+    <div style="color:var(--gd);font-size:12px;">{{ child.page_type_display_name }}</div>
   </a>
-  {% empty %}
-  <div style="color:var(--gd);padding:20px;">
-    No pages yet. <a href="/cms/">Add pages in Wagtail CMS</a>.
-  </div>
   {% endfor %}
 </div>
 {% endblock %}

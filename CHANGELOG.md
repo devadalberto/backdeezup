@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Read-only mail reader at `/mail/` (staff only): search, filters, sanitized HTML with
+  no scripts or remote images, attachment list and downloads. `index_mail_attachments`
+  lists the attachments of mail saved earlier; new mail is listed as it is saved.
+- Vault gallery, taken dates and Google Photos as a source; `import_media` hard-links
+  originals instead of moving them.
+- `CLEANUP_PAUSED` now blocks every action that changes Gmail or Drive, including the
+  admin buttons, both APIs and the commands (APIs answer 423).
 - **Phase 70** — new `analyze_mail_patterns` management command (`make
   analyze-mail-patterns`): read-only scan of already-downloaded mail for
   header-level bulk-mail signals Gmail's own category classifier doesn't expose

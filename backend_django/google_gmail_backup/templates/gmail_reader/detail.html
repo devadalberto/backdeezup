@@ -1,0 +1,21 @@
+{% extends "media_vault/base.html" %}
+{% block title %}{{ subject|default:"(no subject)" }}{% endblock %}
+{% block extra_css %}{% include "gmail_reader/_style.html" %}{% endblock %}
+{% block content %}
+<p style="margin-bottom:12px;font-size:13px"><a href="{% url 'mail_list' %}">All mail</a></p>
+<h1 style="overflow-wrap:anywhere">{{ subject|default:"(no subject)" }}</h1>
+<div class="head">
+  {% for name, value in headers %}<div><b>{{ name }}</b> {{ value }}</div>{% endfor %}
+  <div><b>Date</b> {{ message.date|date:"M j, Y g:i A"|default:"No date" }}{% if gone %} <span class="tag">removed from Gmail</span>{% endif %}</div>
+</div>
+{% if attachments %}<ul class="files" aria-label="Attachments">
+  {% for a in attachments %}<li><a href="{% url 'mail_attachment' message.pk a.part_id %}">{{ a.filename }} <small>({{ a.size|filesizeformat }}{% if a.inline %}, in the text{% endif %})</small></a></li>{% endfor %}
+</ul>{% endif %}
+{% if blocked %}<p style="font-size:12px;color:var(--gm);margin-bottom:8px">{{ blocked }} remote image{{ blocked|pluralize }} not loaded, so the sender can't see that you opened this.</p>{% endif %}
+<iframe src="{% url 'mail_body' message.pk %}" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="Message text"></iframe>
+{% if others %}<h2>Same conversation</h2>
+<table class="mail">{% for m in others %}<tr>
+  <td class="who">{{ m.from_address }}</td>
+  <td><a href="{% url 'mail_detail' m.pk %}">{{ m.subject|default:"(no subject)" }}</a> <small>{{ m.preview|truncatechars:100 }}</small></td>
+  <td class="when">{{ m.date|date:"M j, Y"|default:"No date" }}</td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

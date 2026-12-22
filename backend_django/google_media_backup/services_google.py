@@ -5,6 +5,7 @@ import os
 from typing import Optional
 
 from decouple import config
+from django.conf import settings
 from google.auth.transport.requests import AuthorizedSession, Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -14,6 +15,23 @@ from googleapiclient.http import MediaIoBaseDownload
 from .utils import get_fernet
 
 log = logging.getLogger(__name__)
+
+CLEANUP_PAUSED_MESSAGE = "Cleanup is paused (CLEANUP_PAUSED). Nothing was changed."
+
+
+class CleanupPaused(RuntimeError):
+    """A call that would change live Gmail/Drive content was refused by the global pause."""
+
+
+def is_cleanup_paused() -> bool:
+    """Phase 34 global pause switch. Only gates REAL runs — dry runs are harmless."""
+    return bool(getattr(settings, "CLEANUP_PAUSED", False))
+
+
+def ensure_not_paused() -> None:
+    """Call before any Google request that changes the account. Raises CleanupPaused while paused."""
+    if is_cleanup_paused():
+        raise CleanupPaused(CLEANUP_PAUSED_MESSAGE)
 
 # Phase 42 -- files above this size use HTTP Range-based resumable download
 # (append to an existing .part file across retries/restarts) instead of the
@@ -473,6 +491,7 @@ def _download_photos_item_legacy(media_item_id: str, out_path: str) -> bool:
 
 
 def trash_or_delete(file_id: str, mode: str = "trash") -> bool:
+    ensure_not_paused()
     svc = drive_service()
     if not svc:
         return False

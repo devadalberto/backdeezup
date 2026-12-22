@@ -3,6 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Sum
 from django.shortcuts import render
 from .models import DriveAsset, RunLog, MediaItem
+from .services_google import is_cleanup_paused
 
 @staff_member_required
 def reports_view(request):
@@ -39,4 +40,6 @@ def ops_console(request):
     Minimal admin 'Operations Console' that calls your /api/* endpoints
     with a shared 'limit' and shows raw results.
     """
-    return render(request, "admin/ops_console.html", {"title": "Operations Console"})
+    return render(request, "admin/ops_console.html", {
+        "title": "Operations Console", "cleanup_paused": is_cleanup_paused(),
+    })

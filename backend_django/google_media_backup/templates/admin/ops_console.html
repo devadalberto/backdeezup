@@ -18,6 +18,10 @@ input[type=number]{background:var(--g2);color:var(--gm);border:1px solid var(--g
 pre#out{background:var(--g0);color:var(--gx);border:1px solid var(--gd);border-radius:4px;padding:12px;overflow:auto;max-height:280px;font-size:12px;font-family:monospace;white-space:pre-wrap;text-shadow:0 0 3px rgba(0,255,65,.4);}
 </style>
 
+{% if cleanup_paused %}
+<div class="card" style="border-color:var(--gy);color:var(--gy)">Cleanup is paused (CLEANUP_PAUSED). Buttons that change live Drive files are disabled.</div>
+{% endif %}
+
 <div class="card">
   <b>Pipeline</b>
   <div class="row" style="margin-top:10px">
@@ -42,8 +46,8 @@ pre#out{background:var(--g0);color:var(--gx);border:1px solid var(--gd);border-r
       <button class="btn" onclick="call('sync/verify?limit='+L(), this)">4) Verify</button>
     </li>
     <li class="row" style="margin:8px 0">
-      <button class="btn" onclick="call('sync/mark-delete?limit='+L(), this)">5a) Mark Delete</button>
-      <button class="btn" onclick="call('sync/commit-delete?limit='+L(), this)">5b) Commit Delete</button>
+      <button class="btn" onclick="call('sync/mark-delete?limit='+L(), this)"{% if cleanup_paused %} disabled{% endif %}>5a) Mark Delete</button>
+      <button class="btn" onclick="call('sync/commit-delete?limit='+L(), this)"{% if cleanup_paused %} disabled{% endif %}>5b) Commit Delete</button>
     </li>
   </ol>
 </div>
