@@ -8,14 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Label changes made in Gmail now reach the backup with the normal sync, with label names,
+  including nested, renamed and deleted labels. Labels that changed earlier are corrected once, at the
+  first sync after upgrading, or with `python manage.py gmail_pipeline labels`.
+- "Restore selected to Gmail" put mail in the inbox with today's date. It now keeps the original date
+  and labels, takes mail that is still in the trash out of it, and never uploads mail Gmail still has.
+  It checks the account, and also accepts mail deleted for good. It stays blocked while `CLEANUP_PAUSED` is on.
 - Gmail sync could skip new mail for good. It read only the first 500 changes since the last
   sync, so a burst such as bulk labeling hid later messages. It also moved on without looking when
   Gmail's change history had expired (about a week offline). All changes are now read, and an
   expired history triggers a full listing before the position moves. New installs, which never got
   a position, now sync too. To find mail skipped earlier:
   `python manage.py gmail_pipeline discover --max-pages 10000`, then download as usual.
+- Starring protected senders replaced every saved label of their mail; it now adds to them. Undoing a
+  cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- Labels in the mail pages, in the folder filter, and in `scripts/mail` (`mail labels`, `--label NAME`). In
+  its JSON, `labels` now holds names and `label_ids` the ids.
 - Full-text search at `/mail/`: message text, headers and attachment names, with `"exact phrase"`,
   `-word` and `OR` on PostgreSQL. After migrating, run `python manage.py index_mail_text` once for
   mail saved earlier; new mail is indexed as it is saved.

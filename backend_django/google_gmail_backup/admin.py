@@ -1,3 +1,5 @@
+from collections import Counter
+
 from django.contrib import admin
 from django.utils.html import format_html
 
@@ -17,7 +19,7 @@ from .models import (
 class GmailSyncStateAdmin(admin.ModelAdmin):
     list_display = ["email", "last_history_id", "last_full_sync_at", "last_incremental_at", "total_messages", "last_error", "last_error_at"]
     readonly_fields = ["email", "last_history_id", "last_full_sync_at",
-                       "last_incremental_at", "total_messages", "created_at", "updated_at", "last_error", "last_error_at"]
+                       "last_incremental_at", "labels_synced_at", "total_messages", "created_at", "updated_at", "last_error", "last_error_at"]
 
 
 @admin.register(GmailAttachment)
@@ -55,6 +57,7 @@ class GmailMessageAdmin(admin.ModelAdmin):
 
     @admin.action(description="Reconcile selected — check if still in Gmail")
     def action_reconcile(self, request, queryset):
+        from .schemas import snapshot_from_message
         from .services_gmail import gmail_service
         from django.utils import timezone
         svc = gmail_service()
@@ -70,12 +73,7 @@ class GmailMessageAdmin(admin.ModelAdmin):
                     msg.state = GmailMessage.STATE_SOFT_DELETED
                     msg.deleted_at = timezone.now()
                     msg.deletion_source = "gmail_user"
-                    if not msg.metadata_snapshot:
-                        msg.metadata_snapshot = {
-                            "subject": msg.subject, "from_address": msg.from_address,
-                            "to_address": msg.to_address, "date": str(msg.date) if msg.date else None,
-                            "labels": msg.labels, "size_estimate": msg.size_estimate,
-                        }
+                    msg.metadata_snapshot = snapshot_from_message(msg)
                     msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
                     reconciled += 1
             except Exception as exc:
@@ -83,41 +81,26 @@ class GmailMessageAdmin(admin.ModelAdmin):
                     msg.state = GmailMessage.STATE_SOFT_DELETED
                     msg.deleted_at = timezone.now()
                     msg.deletion_source = "gmail_sync"
-                    if not msg.metadata_snapshot:
-                        msg.metadata_snapshot = {
-                            "subject": msg.subject, "from_address": msg.from_address,
-                            "to_address": msg.to_address, "date": str(msg.date) if msg.date else None,
-                            "labels": msg.labels, "size_estimate": msg.size_estimate,
-                        }
+                    msg.metadata_snapshot = snapshot_from_message(msg)
                     msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
                     reconciled += 1
         self.message_user(request, f"Reconciled {reconciled} message(s) — marked as soft-deleted.")
 
-    @admin.action(description="Restore selected to Gmail inbox (re-upload .eml)")
+    @admin.action(description="Restore selected to Gmail (original date and labels)")
     def action_restore_to_gmail(self, request, queryset):
         from google_media_backup.services_google import CLEANUP_PAUSED_MESSAGE, is_cleanup_paused
         if is_cleanup_paused():
             self.message_user(request, CLEANUP_PAUSED_MESSAGE, level="error")
             return
-        from .services_gmail import restore_to_gmail
-        ok = failed = 0
-        for msg in queryset.filter(state=GmailMessage.STATE_SOFT_DELETED):
-            success, result = restore_to_gmail(msg)
-            if success:
-                # Mark as VERIFIED with a note — new gmail_id stored in error field temporarily
-                msg.state = GmailMessage.STATE_VERIFIED
-                msg.deleted_at = None
-                msg.deletion_source = ""
-                msg.error = f"restored:{result}"  # new_gmail_id
-                msg.save(update_fields=["state", "deleted_at", "deletion_source", "error"])
-                ok += 1
-            else:
-                failed += 1
+        from .restore import restore_to_gmail
+        from .search import GONE
+        results = [restore_to_gmail(msg) for msg in queryset.filter(state__in=GONE)]
+        counts = Counter(text for _, text in results)
         self.message_user(
             request,
-            f"Restored {ok} message(s) to Gmail inbox. {failed} failed. "
-            f"Note: restored messages have new Gmail IDs — original thread context is lost.",
-            level="warning" if failed else "success",
+            "; ".join(f"{n} × {text}" for text, n in counts.most_common(10))
+            or "Nothing to restore: none of the selected messages were removed from Gmail.",
+            level="success" if results and all(ok for ok, _ in results) else "warning",
         )
 
     def _export_selected(self, request, queryset, fmt):

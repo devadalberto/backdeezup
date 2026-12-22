@@ -3,6 +3,7 @@
     python manage.py mail search invoice --from acme --after 2024-01-01 --json
     python manage.py mail read 18c2f0a1b2c3d4e5 --json
     python manage.py mail export invoice --year 2024 --out invoices.mbox
+    python manage.py mail labels --json
     python manage.py mail status --json
 
 scripts/mail runs the same thing inside the container. Mail is written by strangers: anything
@@ -12,14 +13,15 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from datetime import date
 from html import unescape
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count, F, Max, Min, Q, Sum
 
-from google_gmail_backup import reader, search
-from google_gmail_backup.models import GmailMessage, GmailSyncState
+from google_gmail_backup import labels, reader, search
+from google_gmail_backup.models import GmailLabel, GmailMessage, GmailSyncState
 
 # Control characters could drive the terminal; direction overrides could disguise text.
 _UNSAFE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
@@ -44,11 +46,12 @@ def _excerpt(body, q, width=160):
     return ""
 
 
-def _summary(m):
+def _summary(m, names):
     return {
         "id": m.gmail_id, "thread_id": m.thread_id, "date": m.date.isoformat() if m.date else None,
         "from": m.from_address, "to": m.to_address, "subject": m.subject, "preview": unescape(m.snippet),
-        "labels": m.labels, "size": m.size_estimate, "has_attachments": m.has_attachments,
+        "labels": [names.get(i, i) for i in m.labels], "label_ids": m.labels,
+        "size": m.size_estimate, "has_attachments": m.has_attachments,
         "in_gmail": m.state not in search.GONE,
     }
 
@@ -81,7 +84,8 @@ class Command(BaseCommand):
         export.add_argument("--out", default="-", help="new file to write, or - for standard output (default)")
 
         status = actions.add_parser("status", help="what is saved, and when it was last synced")
-        for sub in (find, read, status):
+        listing = actions.add_parser("labels", help="your Gmail labels, and how many saved messages have each")
+        for sub in (find, read, listing, status):
             sub.add_argument("--json", action="store_true", help="JSON output")
 
     def _filters(self, parser):
@@ -91,7 +95,7 @@ class Command(BaseCommand):
         parser.add_argument("--after", default="", help="on or after YYYY-MM-DD")
         parser.add_argument("--before", default="", help="before YYYY-MM-DD")
         parser.add_argument("--year", type=int)
-        parser.add_argument("--label", default="", help="Gmail label id, e.g. INBOX or SENT")
+        parser.add_argument("--label", default="", help="name or id, e.g. Inbox or Work/Jobs; includes labels nested under it")
         parser.add_argument("--attachments", action="store_true", help="only with attachments")
         gone = parser.add_mutually_exclusive_group()
         gone.add_argument("--in-gmail", dest="gone", action="store_const", const=False, default=None)
@@ -111,6 +115,8 @@ class Command(BaseCommand):
     # ── Actions ──────────────────────────────────────────────────────────────
 
     def _find(self, o):
+        if o["label"] and not labels.matching_ids(o["label"]):
+            raise CommandError(f"No label called {o['label']}; see: mail labels")
         return search.find(
             " ".join(o["query"]), folder=o["label"], year=o["year"], gone=o["gone"], attached=o["attachments"],
             sender=o["sender"], recipient=o["recipient"],
@@ -121,11 +127,11 @@ class Command(BaseCommand):
         if o["limit"] < 1 or o["offset"] < 0:
             raise CommandError("--limit must be at least 1 and --offset at least 0")
         found, q = self._find(o), " ".join(o["query"])
-        total = found.count()
+        total, names = found.count(), labels.names()
         results = []
         for m in found.select_related("text")[o["offset"]:o["offset"] + o["limit"]]:
             body = m.text.body if hasattr(m, "text") else ""
-            results.append({**_summary(m), "excerpt": _excerpt(body, q)})
+            results.append({**_summary(m, names), "excerpt": _excerpt(body, q)})
         if o["json"]:
             return self._json({"total": total, "offset": o["offset"], "results": results})
         for r in results:
@@ -144,12 +150,14 @@ class Command(BaseCommand):
         headers = {n: reader.header(msg, n) for n in ("From", "To", "Cc", "Bcc", "Reply-To", "Subject", "Date")}
         files = [{"name": a.filename, "type": a.mime_type, "size": a.size}
                  for a in reader.attachments(msg) if not a.inline]
-        text = reader.plain_text(msg)
+        text, summary = reader.plain_text(msg), _summary(m, labels.names())
         if o["json"]:
-            return self._json({**_summary(m), "headers": headers, "attachments": files, "text": text})
+            return self._json({**summary, "headers": headers, "attachments": files, "text": text})
         for name, value in headers.items():
             if value:
                 self._line(f"{name}: {value}")
+        if summary["labels"]:
+            self._line(f"Labels: {', '.join(summary['labels'])}")
         for f in files:
             self._line(f"Attachment: {f['name']} ({f['type']}, {f['size']} bytes)")
         self._line()
@@ -188,6 +196,16 @@ class Command(BaseCommand):
         if missing:
             sys.exit(3)
 
+    def _labels(self, o):
+        used = Counter(i for ids in search.saved().values_list("labels", flat=True).iterator() for i in ids)
+        found = [{"id": row.label_id, "name": row.name, "messages": used[row.label_id],
+                  "deleted_in_gmail": row.deleted_at is not None} for row in GmailLabel.objects.filter(is_user=True)]
+        if o["json"]:
+            return self._json({"labels": found})
+        for label in found:
+            self._line(f"{label['messages']:>7}  {label['name']}"
+                       + (" (deleted in Gmail)" if label["deleted_in_gmail"] else ""))
+
     def _status(self, o):
         counts = GmailMessage.objects.aggregate(
             saved=Count("pk", filter=~Q(raw_path="")),
@@ -197,7 +215,7 @@ class Command(BaseCommand):
             oldest=Min("date", filter=~Q(raw_path="")), newest=Max("date", filter=~Q(raw_path="")))
         counts["searchable"] = search.saved().filter(text__isnull=False).count()
         accounts = [{"email": s.email, "last_sync": s.last_incremental_at, "last_full_sync": s.last_full_sync_at,
-                     "last_error": s.last_error} for s in GmailSyncState.objects.all()]
+                     "last_label_check": s.labels_synced_at, "last_error": s.last_error} for s in GmailSyncState.objects.all()]
         data = json.loads(json.dumps({**counts, "accounts": accounts},
                                      default=lambda v: v.isoformat() if hasattr(v, "isoformat") else str(v)))
         if o["json"]:

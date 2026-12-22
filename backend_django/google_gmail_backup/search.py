@@ -12,6 +12,7 @@ from django.db.models import Q, TextField, Value
 from django.db.models.functions import Cast
 
 from . import reader
+from .labels import SYSTEM_NAMES, matching_ids
 from .models import GmailMessage, GmailMessageText
 
 log = logging.getLogger(__name__)
@@ -20,11 +21,9 @@ log = logging.getLogger(__name__)
 CONFIG = "english"
 MAX_BODY = 200_000  # characters; keeps the index entry under PostgreSQL's 1 MB limit
 MAX_HEADER = 20_000
-FOLDERS = [
-    ("INBOX", "Inbox"), ("SENT", "Sent"), ("STARRED", "Starred"), ("IMPORTANT", "Important"),
-    ("CATEGORY_PERSONAL", "Personal"), ("CATEGORY_UPDATES", "Updates"),
-    ("CATEGORY_PROMOTIONS", "Promotions"), ("CATEGORY_SOCIAL", "Social"), ("SPAM", "Spam"),
-]
+FOLDERS = [(i, SYSTEM_NAMES[i]) for i in (
+    "INBOX", "SENT", "STARRED", "IMPORTANT", "CATEGORY_PERSONAL", "CATEGORY_UPDATES", "CATEGORY_PROMOTIONS",
+    "CATEGORY_SOCIAL", "SPAM")]
 GONE = [GmailMessage.State.TRASHED, GmailMessage.State.DELETED, GmailMessage.State.SOFT_DELETED]
 
 
@@ -108,13 +107,19 @@ def _match(q: str) -> Q:
 
 
 def find(q="", folder="", year=None, gone=None, attached=False, sender="", recipient="", after=None, before=None):
-    """Saved messages matching every filter given. `gone`: True, False or None for either."""
+    """Saved messages matching every filter given.
+
+    `gone`: True, False or None for either. `folder`: a label's id or name, nested labels included.
+    """
     qs = saved()
     q = q.replace("\x00", "").strip()
     if q:
         qs = qs.filter(_match(q))
     if folder:
-        qs = qs.annotate(label_text=Cast("labels", TextField())).filter(label_text__contains=f'"{folder}"')
+        carried = Q(pk__in=[])
+        for label_id in matching_ids(folder) or [folder]:
+            carried |= Q(label_text__contains=f'"{label_id}"')
+        qs = qs.annotate(label_text=Cast("labels", TextField())).filter(carried)
     if sender:
         qs = qs.filter(from_address__icontains=sender)
     if recipient:

@@ -9,8 +9,8 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_safe
 
-from . import reader
-from .models import GmailAttachment
+from . import labels, reader
+from .models import GmailAttachment, GmailLabel
 from .search import FOLDERS, GONE, find, saved
 
 PAGE_SIZE = 50
@@ -50,16 +50,20 @@ def _private(response):
 def mail_list(request):
     q, folder, year, gone, attached = (
         request.GET.get(k, "").strip().replace("\x00", "") for k in ("q", "folder", "year", "gone", "attached"))
+    own_labels = list(GmailLabel.objects.filter(is_user=True))
+    known = {*dict(FOLDERS), *(label.label_id for label in own_labels)}
     qs = find(
-        q, folder=folder if folder in dict(FOLDERS) else "",
+        q, folder=folder if folder in known else "",
         year=int(year) if year.isdecimal() and 1900 < int(year) < 3000 else None,
         gone={"yes": True, "no": False}.get(gone), attached=bool(attached))
     page = Paginator(qs.order_by(F("date").desc(nulls_last=True), "-pk"), PAGE_SIZE).get_page(request.GET.get("page"))
+    names = labels.names()
     for m in page:
         m.preview = unescape(m.snippet)  # Gmail sends previews already HTML-escaped
+        m.own_labels = [names[i] for i in m.labels if i in names and i not in labels.SYSTEM_NAMES]
     return _private(render(request, "gmail_reader/list.html", {
         "page_obj": page, "q": q, "folder": folder, "year": year, "gone": gone, "attached": attached,
-        "folders": FOLDERS, "years": [d.year for d in saved().dates("date", "year", order="DESC")],
+        "folders": FOLDERS, "own_labels": own_labels, "years": [d.year for d in saved().dates("date", "year", order="DESC")],
         "gone_states": GONE, "query": _query(request),
     }))
 
@@ -77,7 +81,7 @@ def mail_detail(request, message_id):
         "message": message, "subject": reader.header(msg, "Subject") or message.subject,
         "headers": [(n, v) for n in ("From", "To", "Cc", "Bcc", "Reply-To") if (v := reader.header(msg, n))],
         "attachments": reader.attachments(msg), "blocked": blocked, "others": others,
-        "gone": message.state in GONE,
+        "gone": message.state in GONE, "labels": [labels.names().get(i, i) for i in message.labels],
     }))
 
 

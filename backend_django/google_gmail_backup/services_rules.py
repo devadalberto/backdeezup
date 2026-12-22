@@ -13,6 +13,7 @@ from django.db.models import Max
 
 from google_media_backup.services_google import ensure_not_paused, is_cleanup_paused
 
+from .labels import change
 from .schemas import snapshot_from_message
 from django.utils import timezone
 
@@ -214,9 +215,8 @@ def apply_rule(rule: CleanupRule, dry_run: bool = True, actor_label: str = "syst
                 if rule.action == CleanupRule.ACTION_TRASH:
                     trashed_ids = []
                     for msg in batch:
-                        if not msg.metadata_snapshot:
-                            msg.metadata_snapshot = snapshot_from_message(msg)
-                            msg.save(update_fields=["metadata_snapshot"])
+                        msg.metadata_snapshot = snapshot_from_message(msg)
+                        msg.save(update_fields=["metadata_snapshot"])
                         if trash_message(msg.gmail_id):
                             trashed_ids.append(msg.gmail_id)
                             all_trashed.append(msg.gmail_id)
@@ -336,9 +336,9 @@ def apply_protected_sender_rules() -> CleanupAuditLog:
         msg_ids = [m.gmail_id for m in msgs]
         # Single batchModify call per sender — O(1) API calls instead of O(n)
         if batch_modify_labels(msg_ids, add_labels=add):
-            GmailMessage.objects.filter(gmail_id__in=msg_ids).update(
-                labels=add  # approximate — full label merge handled at next sync
-            )
+            for m in msgs:
+                m.labels = change(m.labels, add)
+            GmailMessage.objects.bulk_update(msgs, ["labels"], batch_size=200)
             affected_ids.extend(msg_ids)
             executed += len(msg_ids)
             log.info("Protected sender %s: starred %d messages", sender.email, len(msg_ids))
@@ -425,7 +425,7 @@ def undo_audit_log(audit: CleanupAuditLog, actor_label: str = "api") -> dict:
 
     if restored:
         GmailMessage.objects.filter(gmail_id__in=restored).update(
-            state=GmailMessage.STATE_VERIFIED, deleted_at=None, deletion_source="",
+            state=GmailMessage.STATE_VERIFIED, deleted_at=None, deletion_source="", metadata_snapshot={},
         )
 
     audit.undone_at = timezone.now()

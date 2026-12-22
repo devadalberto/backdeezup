@@ -71,12 +71,14 @@ def _record_task_failure(task_name: str, exc: Exception) -> None:
 def _full_sync(email: str, replace_cursor: bool = False) -> dict:
     from django.utils import timezone
 
+    from .labels import catch_up_if_needed
     from .models import GmailSyncState
     from .sync import full_sync
 
     result = full_sync(email, replace_cursor=replace_cursor)
     GmailSyncState.objects.filter(email=email).update(last_incremental_at=timezone.now(), last_error="")
     log.info("task_gmail_incremental_sync: full listing found %d new messages", result["discovered"])
+    catch_up_if_needed(email)
     return {"added": result["discovered"], "soft_deleted": 0, "restored": 0, "full_sync": True}
 
 
@@ -84,9 +86,12 @@ def _full_sync(email: str, replace_cursor: bool = False) -> dict:
 def task_gmail_incremental_sync(self):
     """Incremental Gmail sync — picks up new messages since last historyId."""
     try:
-        from .services_gmail import get_authenticated_email, list_history
-        from .models import GmailMessage, GmailSyncState
-        from django.utils import timezone
+        from googleapiclient.errors import HttpError
+
+        from .labels import catch_up_if_needed
+        from .models import GmailSyncState
+        from .services_gmail import get_authenticated_email
+        from .sync import incremental_sync
 
         email = get_authenticated_email()
         if not email:
@@ -98,81 +103,22 @@ def task_gmail_incremental_sync(self):
             log.info("task_gmail_incremental_sync: no historyId yet, listing the whole mailbox")
             return _full_sync(email)
 
-        records, new_history_id = list_history(
-            state.last_history_id,
-            history_types=["messageAdded", "messageDeleted", "labelAdded", "labelRemoved"],
-        )
-        added = 0
-        soft_deleted = 0
-        restored = 0
-
-        for record in records:
-            for msg_added in record.get("messagesAdded", []):
-                mid = msg_added["message"]["id"]
-                GmailMessage.objects.get_or_create(
-                    gmail_id=mid,
-                    defaults={"thread_id": "", "account_email": email,
-                              "state": GmailMessage.STATE_DISCOVERED},
-                )
-                added += 1
-
-            for msg_del in record.get("messagesDeleted", []):
-                mid = msg_del["message"]["id"]
-                msg = GmailMessage.objects.filter(gmail_id=mid).first()
-                if msg and msg.state != GmailMessage.STATE_DELETED:
-                    if not msg.metadata_snapshot:
-                        msg.metadata_snapshot = snapshot_from_message(msg)
-                    msg.state = GmailMessage.STATE_DELETED
-                    msg.deleted_at = msg.deleted_at or timezone.now()
-                    msg.deletion_source = msg.deletion_source or "gmail_sync"
-                    msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
-
-            # Detect trash/untrash via label changes
-            for label_added in record.get("labelsAdded", []):
-                msg_data = label_added.get("message", {})
-                mid = msg_data.get("id")
-                label_ids = label_added.get("labelIds", [])
-                if "TRASH" in label_ids and mid:
-                    msg = GmailMessage.objects.filter(gmail_id=mid).first()
-                    if msg and msg.state in (GmailMessage.STATE_VERIFIED, GmailMessage.STATE_DOWNLOADED):
-                        msg.state = GmailMessage.STATE_SOFT_DELETED
-                        msg.deleted_at = timezone.now()
-                        msg.deletion_source = "gmail_user"
-                        msg.metadata_snapshot = snapshot_from_message(msg)
-                        msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
-                        soft_deleted += 1
-
-            for label_removed in record.get("labelsRemoved", []):
-                msg_data = label_removed.get("message", {})
-                mid = msg_data.get("id")
-                label_ids = label_removed.get("labelIds", [])
-                if "TRASH" in label_ids and mid:
-                    msg = GmailMessage.objects.filter(gmail_id=mid, state=GmailMessage.STATE_SOFT_DELETED).first()
-                    if msg:
-                        msg.state = GmailMessage.STATE_VERIFIED
-                        msg.deleted_at = None
-                        msg.deletion_source = ""
-                        msg.metadata_snapshot = {}
-                        msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
-                        restored += 1
-
-        if new_history_id:
-            state.last_history_id = new_history_id
-        state.last_incremental_at = timezone.now()
-        state.save()
-        log.info("task_gmail_incremental_sync: complete, added=%d soft_deleted=%d restored=%d", added, soft_deleted, restored)
-        return {"added": added, "soft_deleted": soft_deleted, "restored": restored}
-
-    except Exception as exc:
-        from googleapiclient.errors import HttpError as GHttpError
-        if isinstance(exc, GHttpError) and exc.resp.status == 404:
+        try:
+            result = incremental_sync(state)
+        except HttpError as exc:
+            if exc.resp.status != 404:
+                raise
             # Gmail keeps about a week of history. Whatever arrived since the stored position can
             # only be found by listing the mailbox, so do that before moving the position.
             log.warning("task_gmail_incremental_sync: historyId expired (404), listing the whole mailbox")
-            try:
-                return _full_sync(email, replace_cursor=True)
-            except Exception as full_exc:
-                exc = full_exc
+            return _full_sync(email, replace_cursor=True)
+        log.info("task_gmail_incremental_sync: complete, %s", result)
+        # Last, so trouble here never holds up new mail.
+        labels = catch_up_if_needed(email)
+        return {**result, "labels_corrected": labels["changed"]} if labels else result
+
+    except Exception as exc:
+        from googleapiclient.errors import HttpError as GHttpError
         if isinstance(exc, GHttpError) and exc.resp.status == 429:
             # Quota exceeded: exponential backoff
             backoff = min(60 * (2 ** self.request.retries) + random.uniform(0, 30), 600)
@@ -362,13 +308,14 @@ def task_gmail_reconcile(self):
 def _mark_soft_deleted(gmail_id: str, source: str, now) -> None:
     """Mark a single GmailMessage as SOFT_DELETED with metadata snapshot."""
     from .models import GmailMessage
+    from .sync import STILL_THERE
     try:
         msg = GmailMessage.objects.get(gmail_id=gmail_id)
+        if msg.state in STILL_THERE or not msg.metadata_snapshot:
+            msg.metadata_snapshot = snapshot_from_message(msg)
         msg.state = GmailMessage.STATE_SOFT_DELETED
         msg.deleted_at = now
         msg.deletion_source = source
-        if not msg.metadata_snapshot:
-            msg.metadata_snapshot = snapshot_from_message(msg)
         msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
     except GmailMessage.DoesNotExist:
         pass
