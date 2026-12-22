@@ -57,6 +57,7 @@ class GmailMessageAdmin(admin.ModelAdmin):
 
     @admin.action(description="Reconcile selected — check if still in Gmail")
     def action_reconcile(self, request, queryset):
+        from .removals import record
         from .schemas import snapshot_from_message
         from .services_gmail import gmail_service
         from django.utils import timezone
@@ -75,14 +76,16 @@ class GmailMessageAdmin(admin.ModelAdmin):
                     msg.deletion_source = "gmail_user"
                     msg.metadata_snapshot = snapshot_from_message(msg)
                     msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
+                    record(msg, "TRASHED")
                     reconciled += 1
             except Exception as exc:
-                if "404" in str(exc) or "notFound" in str(exc):
+                if getattr(getattr(exc, "resp", None), "status", None) == 404:
                     msg.state = GmailMessage.STATE_SOFT_DELETED
                     msg.deleted_at = timezone.now()
                     msg.deletion_source = "gmail_sync"
                     msg.metadata_snapshot = snapshot_from_message(msg)
                     msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
+                    record(msg, "DELETED")
                     reconciled += 1
         self.message_user(request, f"Reconciled {reconciled} message(s) — marked as soft-deleted.")
 

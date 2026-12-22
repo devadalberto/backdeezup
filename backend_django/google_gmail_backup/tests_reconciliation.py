@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 from django.test import TestCase
 from django.utils import timezone
+from googleapiclient.errors import HttpError
 
 from .models import CleanupRule, GmailMessage, GmailSyncState, ProtectedSender
 
@@ -39,6 +40,7 @@ def make_message(
         date=date,
         labels=["INBOX"],
         size_estimate=2048,
+        raw_path=f"/saved/{gmail_id}.eml",
         state=state,
         account_email="me@test.com",
         deleted_at=deleted_at,
@@ -155,8 +157,8 @@ class Reconcile404Test(TestCase):
             "messages": [], "nextPageToken": None,
         }
 
-        # messages().get() raises an exception containing "404"
-        error = Exception("HttpError 404: Message not found")
+        # messages().get() raises a 404
+        error = HttpError(MagicMock(status=404, reason="Not Found"), b"{}")
         svc.users().messages().get.return_value.execute.side_effect = error
 
         task_gmail_reconcile()
@@ -343,7 +345,7 @@ class ProtectedSenderReconcileTest(TestCase):
             "messages": [], "nextPageToken": None,
         }
 
-        error = Exception("HttpError 404: notFound")
+        error = HttpError(MagicMock(status=404, reason="Not Found"), b"{}")
         svc.users().messages().get.return_value.execute.side_effect = error
 
         task_gmail_reconcile()

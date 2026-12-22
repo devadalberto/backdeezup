@@ -40,7 +40,9 @@ class Gmail:
         more = {"nextPageToken": str(start + size)} if start + size < len(items) else {}
         return items[start:start + size], more
 
-    def _list(self, maxResults, pageToken=None, **k):
+    def _list(self, maxResults, pageToken=None, labelIds=(), **k):
+        if labelIds:
+            return self._reply("list by label", {})
         if self.list_error and pageToken:
             raise self.list_error
         page, more = self._page(self.ids, maxResults, pageToken)

@@ -4,6 +4,7 @@
     python manage.py mail read 18c2f0a1b2c3d4e5 --json
     python manage.py mail export invoice --year 2024 --out invoices.mbox
     python manage.py mail labels --json
+    python manage.py mail removed --what deleted --after 2026-12-01 --json
     python manage.py mail status --json
 
 scripts/mail runs the same thing inside the container. Mail is written by strangers: anything
@@ -20,8 +21,8 @@ from html import unescape
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count, F, Max, Min, Q, Sum
 
-from google_gmail_backup import labels, reader, search
-from google_gmail_backup.models import GmailLabel, GmailMessage, GmailSyncState
+from google_gmail_backup import labels, reader, removals, search
+from google_gmail_backup.models import GmailEvent, GmailLabel, GmailMessage, GmailSyncState
 
 # Control characters could drive the terminal; direction overrides could disguise text.
 _UNSAFE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
@@ -85,7 +86,15 @@ class Command(BaseCommand):
 
         status = actions.add_parser("status", help="what is saved, and when it was last synced")
         listing = actions.add_parser("labels", help="your Gmail labels, and how many saved messages have each")
-        for sub in (find, read, listing, status):
+        removed = actions.add_parser("removed", help="what went to the trash or spam or was deleted, and when; newest first")
+        removed.add_argument("--what", choices=[k.lower() for k in GmailEvent.Kind.values], default="")
+        removed.add_argument("--by", choices=[s.lower() for s in GmailEvent.Source.values], default="",
+                             help="gmail means you or Gmail itself")
+        removed.add_argument("--after", default="", help="on or after YYYY-MM-DD")
+        removed.add_argument("--before", default="", help="before YYYY-MM-DD")
+        removed.add_argument("--limit", type=int, default=20)
+        removed.add_argument("--offset", type=int, default=0)
+        for sub in (find, read, listing, removed, status):
             sub.add_argument("--json", action="store_true", help="JSON output")
 
     def _filters(self, parser):
@@ -206,10 +215,33 @@ class Command(BaseCommand):
             self._line(f"{label['messages']:>7}  {label['name']}"
                        + (" (deleted in Gmail)" if label["deleted_in_gmail"] else ""))
 
+    def _removed(self, o):
+        if o["limit"] < 1 or o["offset"] < 0:
+            raise CommandError("--limit must be at least 1 and --offset at least 0")
+        found = removals.find(
+            o["what"].upper(), o["by"].upper(),
+            after=_day(o["after"]) if o["after"] else None, before=_day(o["before"]) if o["before"] else None)
+        total = found.count()
+        results = [{
+            "what": e.kind.lower(), "by": e.source.lower(), "noticed_at": e.at.isoformat(), "time_unknown": e.late,
+            "id": e.message.gmail_id, "message_id": e.message.rfc_message_id, "from": e.message.from_address,
+            "subject": e.message.subject, "date": e.message.date.isoformat() if e.message.date else None,
+            "saved": bool(e.message.raw_path),
+        } for e in found[o["offset"]:o["offset"] + o["limit"]]]
+        if o["json"]:
+            return self._json({"total": total, "offset": o["offset"], "results": results})
+        for r in results:
+            when = ("before " if r["time_unknown"] else "") + r["noticed_at"][:10]
+            by = GmailEvent.Source(r["by"].upper()).label
+            self._line(f"{when}  {GmailEvent.Kind(r['what'].upper()).label} by {by}  {r['from'][:40]}")
+            self._line(f"    {r['subject'] or '(no subject)'}  [{r['id'] if r['saved'] else 'content not saved'}]")
+        self._line(f"{len(results)} of {total} shown")
+
     def _status(self, o):
         counts = GmailMessage.objects.aggregate(
             saved=Count("pk", filter=~Q(raw_path="")),
             waiting=Count("pk", filter=Q(state=GmailMessage.State.DISCOVERED)),
+            spam_logged=Count("pk", filter=Q(state=GmailMessage.State.SPAM)),
             gone_from_gmail=Count("pk", filter=Q(state__in=search.GONE) & ~Q(raw_path="")),
             bytes=Sum("size_estimate", filter=~Q(raw_path="")),
             oldest=Min("date", filter=~Q(raw_path="")), newest=Max("date", filter=~Q(raw_path="")))

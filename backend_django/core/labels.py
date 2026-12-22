@@ -20,6 +20,7 @@ STATE_LABELS = {
     "DELETED": "Deleted remotely",
     "TRASHED": "In Gmail trash",
     "SOFT_DELETED": "Gone from Gmail (backup kept)",
+    "SPAM": "Spam (details only)",
 }
 SAFE_TO_DELETE = "Safe to delete remotely"
 FAILED = "Failed"
@@ -31,6 +32,7 @@ _KIND = {
     "DELETED": "muted",
     "TRASHED": "muted",
     "SOFT_DELETED": "muted",
+    "SPAM": "muted",
 }
 
 
