@@ -53,6 +53,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     container: python:3.12-slim
+    services:
+      postgres:  # full-text search only exists there; everything else runs on SQLite
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
       - uses: actions/checkout@v4
 
@@ -82,7 +88,13 @@ jobs:
             backend_django/google_gmail_backup/tests_undo_protect.py \
             backend_django/google_gmail_backup/tests_analyze_mail_patterns.py \
             backend_django/google_gmail_backup/tests_sync.py \
+            backend_django/google_gmail_backup/tests_search.py \
             -v
+
+      - name: Run search tests (PostgreSQL)
+        env:
+          DATABASE_URL: postgres://postgres:ci@postgres:5432/postgres
+        run: uv run pytest backend_django/google_gmail_backup/tests_search.py -v
 
   # ── 3. sast-bandit ────────────────────────────────────────────────────────
   sast-bandit:

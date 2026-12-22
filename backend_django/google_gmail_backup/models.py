@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
@@ -144,6 +146,24 @@ class GmailMessage(models.Model):
                 name="gmail_message_id_not_empty",
             ),
         ]
+
+
+# ── Gmail Message Text ────────────────────────────────────────────────────────
+
+class GmailMessageText(models.Model):
+    """The readable text of a saved message, for searching. Rebuilt from the .eml at any time.
+
+    Its own table, so listing messages never loads bodies. `vector` is used on PostgreSQL only.
+    """
+
+    message = models.OneToOneField(GmailMessage, on_delete=models.CASCADE, primary_key=True, related_name="text")
+    body    = models.TextField(blank=True, default="")
+    vector  = SearchVectorField(null=True, editable=False)
+
+    class Meta:
+        verbose_name        = "Gmail Message Text"
+        verbose_name_plural = "Gmail Message Texts"
+        indexes             = [GinIndex(fields=["vector"], name="gmail_text_vector_gin")]
 
 
 # ── Gmail Attachment ──────────────────────────────────────────────────────────

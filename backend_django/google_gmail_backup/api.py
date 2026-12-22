@@ -14,6 +14,7 @@ from google_media_backup.services_google import CleanupPaused, ensure_not_paused
 
 from .models import CleanupRule, GmailMessage, GmailSyncState
 from .reader import index_attachments
+from .search import index_message
 from .services_gmail import (
     get_authenticated_email,
     get_message_metadata,
@@ -271,6 +272,7 @@ def gmail_download(request, limit: int = 20):
                 "raw_path", "sha256", "downloaded_at", "state", "error",
             ])
             index_attachments(msg)
+            index_message(msg)
             downloaded += 1
         except Exception as e:
             # Phase 54: mirror gmail_pipeline.py's Phase 51 fix -- a confirmed-
