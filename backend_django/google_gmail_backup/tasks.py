@@ -68,6 +68,18 @@ def _record_task_failure(task_name: str, exc: Exception) -> None:
         pass
 
 
+def _full_sync(email: str, replace_cursor: bool = False) -> dict:
+    from django.utils import timezone
+
+    from .models import GmailSyncState
+    from .sync import full_sync
+
+    result = full_sync(email, replace_cursor=replace_cursor)
+    GmailSyncState.objects.filter(email=email).update(last_incremental_at=timezone.now(), last_error="")
+    log.info("task_gmail_incremental_sync: full listing found %d new messages", result["discovered"])
+    return {"added": result["discovered"], "soft_deleted": 0, "restored": 0, "full_sync": True}
+
+
 @shared_task(bind=True, max_retries=3, default_retry_delay=120, name="google_gmail_backup.tasks.task_gmail_incremental_sync")
 def task_gmail_incremental_sync(self):
     """Incremental Gmail sync — picks up new messages since last historyId."""
@@ -83,8 +95,8 @@ def task_gmail_incremental_sync(self):
 
         state = GmailSyncState.objects.filter(email=email).first()
         if not state or not state.last_history_id:
-            log.info("task_gmail_incremental_sync: no historyId, skipping")
-            return {"skipped": True, "reason": "no historyId"}
+            log.info("task_gmail_incremental_sync: no historyId yet, listing the whole mailbox")
+            return _full_sync(email)
 
         records, new_history_id = list_history(
             state.last_history_id,
@@ -154,24 +166,13 @@ def task_gmail_incremental_sync(self):
     except Exception as exc:
         from googleapiclient.errors import HttpError as GHttpError
         if isinstance(exc, GHttpError) and exc.resp.status == 404:
-            # historyId expired (Gmail only keeps ~7 days). Reset to current and skip this cycle.
-            log.warning("task_gmail_incremental_sync: historyId expired (404), resetting cursor from Gmail profile")
+            # Gmail keeps about a week of history. Whatever arrived since the stored position can
+            # only be found by listing the mailbox, so do that before moving the position.
+            log.warning("task_gmail_incremental_sync: historyId expired (404), listing the whole mailbox")
             try:
-                from .services_gmail import gmail_service
-                from .models import GmailSyncState
-                svc = gmail_service()
-                profile = svc.users().getProfile(userId="me").execute()
-                new_id = str(profile.get("historyId", "0"))
-                email = profile.get("emailAddress", "")
-                state = GmailSyncState.objects.filter(email=email).first()
-                if state:
-                    state.last_history_id = new_id
-                    state.last_error = ""
-                    state.save()
-                    log.info("task_gmail_incremental_sync: cursor reset to %s", new_id)
-            except Exception as reset_exc:
-                log.error("task_gmail_incremental_sync: failed to reset cursor: %s", reset_exc)
-            return {"skipped": True, "reason": "historyId expired, cursor reset"}
+                return _full_sync(email, replace_cursor=True)
+            except Exception as full_exc:
+                exc = full_exc
         if isinstance(exc, GHttpError) and exc.resp.status == 429:
             # Quota exceeded: exponential backoff
             backoff = min(60 * (2 ** self.request.retries) + random.uniform(0, 30), 600)

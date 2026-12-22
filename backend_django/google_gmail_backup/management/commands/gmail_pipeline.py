@@ -34,41 +34,18 @@ class Command(BaseCommand):
             self._verify(limit)
 
     def _discover(self, max_pages, page_size, q=""):
-        from google_gmail_backup.models import GmailMessage, GmailSyncState
-        from google_gmail_backup.services_gmail import get_authenticated_email, list_message_ids
-        from django.utils import timezone
+        from google_gmail_backup.services_gmail import get_authenticated_email
+        from google_gmail_backup.sync import full_sync
 
         account_email = get_authenticated_email()
         if not account_email:
             self.stdout.write(self.style.ERROR("Not authenticated. Run: make auth"))
             return
 
-        discovered = 0
-        page_token = None
-        pages = 0
-
         self.stdout.write(f"Discovering Gmail messages for {account_email}{' [q: ' + q + ']' if q else ''}...")
-        while pages < max_pages:
-            ids, page_token = list_message_ids(page_token=page_token, q_filter=q, max_results=min(page_size, 500))
-            page_ids = [m["id"] for m in ids]
-            existing = set(GmailMessage.objects.filter(gmail_id__in=page_ids).values_list("gmail_id", flat=True))
-            new_ids = [mid for mid in page_ids if mid not in existing]
-            if new_ids:
-                GmailMessage.objects.bulk_create([
-                    GmailMessage(gmail_id=mid, thread_id="", account_email=account_email,
-                                 state=GmailMessage.STATE_DISCOVERED)
-                    for mid in new_ids
-                ], ignore_conflicts=True)
-                discovered += len(new_ids)
-            pages += 1
-            if not page_token:
-                break
-
-        state, _ = GmailSyncState.objects.get_or_create(email=account_email)
-        state.last_full_sync_at = timezone.now()
-        state.total_messages = GmailMessage.objects.filter(account_email=account_email).count()
-        state.save()
-        self.stdout.write(self.style.SUCCESS(f"Discovered {discovered} new messages. Total: {state.total_messages}"))
+        result = full_sync(account_email, q=q, max_pages=max_pages, page_size=page_size)
+        self.stdout.write(self.style.SUCCESS(
+            f"Discovered {result['discovered']} new messages. Total: {result['total']}"))
 
     def _download(self, limit, workers=10):
         import time
