@@ -32,8 +32,14 @@ python manage.py collectstatic --noinput
 
 echo "[entrypoint] Syncing Wagtail site hostname..."
 python manage.py shell -c "
+import os, sys
+from django.db import connection
 from wagtail.models import Site
-import os
+# On a new install the tables don't exist until 'make migrate'. Exiting here would restart the
+# container over and over and kill a migration running inside it, so start without the sync.
+if Site._meta.db_table not in connection.introspection.table_names():
+    print('[entrypoint] No tables yet: run the migrations (make migrate), then restart web to set the site hostname')
+    sys.exit(0)
 # Use first entry of ALLOWED_HOSTS, fallback to localhost
 hosts = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost').split(',') if h.strip() and h.strip() not in ('*', 'localhost', '127.0.0.1')]
 hostname = hosts[0] if hosts else 'localhost'

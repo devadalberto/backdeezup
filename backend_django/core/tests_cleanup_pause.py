@@ -173,12 +173,8 @@ def test_api_returns_423_only_while_paused(name, staff, google, everything, prot
         with protected_candidates():
             resp = post(staff, **everything)
     else:
-        # commit-delete currently 500s after the Drive call (it saves error=None into a
-        # NOT NULL column) -- unrelated to the pause, so only the Google call is checked.
-        staff.raise_request_exception = not name.startswith("drive commit")
         resp = post(staff, **everything)
-    if not name.startswith("drive commit"):
-        assert resp.status_code == 200, resp.content
+    assert resp.status_code == 200, resp.content
     assert _mutations(google) == {method}
 
 
