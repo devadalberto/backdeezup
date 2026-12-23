@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Free up space and Spam senders have "Select all" with the number of senders, for every page at once. With a search
+  on, it means every sender that matches. Nothing moves before the review, as before.
+- Trash, spam and deletions, and Attachments, take less time to show all rows.
 - Every table sorts by any column: click a heading, and again to turn it around. Tables split over pages (Free up
   space, Files, Attachments, Trash, spam and deletions) sort the whole list, not only the rows on screen.
 - Those tables and the lists of a Free up space move show 100 rows, with a choice of 200, 300, 400 or all. It was 50.

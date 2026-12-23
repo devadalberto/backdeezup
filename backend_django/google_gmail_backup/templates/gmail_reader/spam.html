@@ -6,6 +6,7 @@
 <div class="filters"><nav class="seg" aria-label="Senders">{% for value, name, n in tabs %}<a href="?show={{ value }}"{% if value == shown %} aria-current="true"{% endif %}>{{ name }} {{ n|intcomma }}</a>{% endfor %}</nav></div>
 <form class="filters" data-auto><input type="hidden" name="show" value="{{ shown }}">{% include "workspace/_table_options.html" %}<button class="btn">Show</button></form>
 <form method="post" class="panel" data-pick>{% csrf_token %}
+  <div class="ph"><h2>{% for value, name, n in tabs %}{% if value == shown %}{{ name }}{% endif %}{% endfor %}</h2>{% include "workspace/_select_all.html" %}</div>
   {% if page_obj.object_list %}<div class="scroll" role="region" aria-label="Senders" tabindex="0"><table class="t senders"><thead><tr>{% include "workspace/_heads.html" with pick="Pick every sender on this page" %}<th scope="col"><span class="sr">Look</span></th></tr></thead>
   <tbody>{% for s in page_obj %}<tr><th scope="row"><label class="check"><input type="checkbox" name="sender" value="{{ s.email }}"><span><b>{{ s.name|person }}</b><small>{{ s.email }}</small></span></label></th>
     <td>{{ s.count|intcomma }}</td><td>{{ s.newest|when }}</td>

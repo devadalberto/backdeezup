@@ -160,7 +160,8 @@ def mail_attachment(request, message_id, part_id):
 @staff_member_required
 def attachment_list(request):
     q = request.GET.get("q", "").strip().replace("\x00", "")
-    qs = GmailAttachment.objects.select_related("message")
+    qs = GmailAttachment.objects.select_related("message").only(
+        "attachment_id", "filename", "size", "message__subject", "message__from_address", "message__date")
     for word in q.split()[:8]:
         qs = qs.filter(Q(filename__icontains=word) | Q(message__from_address__icontains=word)
                        | Q(message__subject__icontains=word))
@@ -173,6 +174,8 @@ def attachment_list(request):
 def removed_list(request):
     what, by = request.GET.get("what", ""), request.GET.get("by", "")
     events = removals.find(what if what in GmailEvent.Kind else "", by if by in GmailEvent.Source else "")
+    # Only what the page shows: this list can have over 100,000 rows, each with a stored copy of Gmail's data.
+    events = events.only("kind", "source", "at", "late", "message__subject", "message__from_address", "message__raw_path")
     return _private(render(request, "gmail_reader/removed.html", {
         **Table(request, events, REMOVED_COLUMNS, "-when", tie="-pk").context(), "what": what, "by": by,
         "kinds": GmailEvent.Kind.choices, "sources": GmailEvent.Source.choices}))
