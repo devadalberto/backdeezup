@@ -134,6 +134,16 @@ make import-media ARGS="--source gmail"
 make import-media ARGS="--dry-run"   # preview only
 ```
 
+### Show hidden Mac pictures
+The Photos page hides the collection "Mac Photos thumbnails", which is for small copies of photos saved in full.
+To show the ones that have no other copy, list their picture ids in a file, one per line:
+```bash
+make show-hidden-photos FILE=ids.txt ARGS="--dry-run"   # check the list
+make show-hidden-photos FILE=ids.txt                    # show them, in the collection "Mac Photos, only copy"
+make show-hidden-photos FILE=ids.txt ARGS="--hide"      # hide them again
+```
+Only the collection changes. No file is touched or deleted.
+
 ### Browse media
 - Gallery: `/vault/gallery/`
 - Triage (keep/delete/skip): `/vault/review/`

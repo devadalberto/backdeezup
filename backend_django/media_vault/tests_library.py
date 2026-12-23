@@ -160,14 +160,82 @@ def test_cms_lists_search_and_vault_ops(media_root, client):
     assert client.get("/admin/vault/ops/").status_code == 200
 
 
-def test_gallery_hides_mac_thumbnails_until_asked(media_root, staff):
+@pytest.fixture
+def mac_photos(media_root):
+    """Three small Mac pictures in the hidden collection and one normal photo, as {title: id}."""
     from django.core.files.base import ContentFile
     from wagtail.models import Collection
 
     hidden = Collection.get_first_root_node().add_child(name="Mac Photos thumbnails")
-    for name, extra in (("shown", {}), ("tiny", {"collection": hidden})):
-        VaultImage.objects.create(title=name, file=ContentFile(_jpeg("red"), f"{name}.jpg"), **extra)
+    return {name: VaultImage.objects.create(title=name, file=ContentFile(_jpeg("red"), f"{name}.jpg"), **extra).pk
+            for name, extra in (("copy", {"collection": hidden}), ("only", {"collection": hidden}),
+                                ("face", {"collection": hidden}), ("normal", {}))}
+
+
+def test_gallery_hides_mac_thumbnails_until_asked(staff, mac_photos):
     page = staff.get("/vault/gallery/")
-    assert page.context["total"] == 1 and page.context["hidden"] == 1
-    assert staff.get(f"/vault/gallery/?collection={hidden.pk}").context["total"] == 1
-    assert VaultImage.objects.count() == 2
+    assert page.context["total"] == 1 and page.context["hidden"] == 3
+    hidden = VaultImage.objects.get(pk=mac_photos["only"]).collection_id
+    assert staff.get(f"/vault/gallery/?collection={hidden}").context["total"] == 3
+    assert VaultImage.objects.count() == 4
+
+
+def _show(tmp_path, *ids, **options):
+    listed = tmp_path / "ids.txt"
+    listed.write_text("".join(f"{i}\n" for i in ids))
+    out = io.StringIO()
+    call_command("show_hidden_photos", str(listed), stdout=out, **options)
+    return out.getvalue()
+
+
+def _gallery_titles(staff, query=""):
+    return {item["obj"].title for item in staff.get(f"/vault/gallery/{query}").context["items"]}
+
+
+def test_listed_hidden_photos_join_the_normal_photos(staff, mac_photos, tmp_path):
+    from wagtail.models import Collection
+
+    for _ in range(2):  # running it again changes nothing
+        _show(tmp_path, mac_photos["only"], mac_photos["face"])
+        assert _gallery_titles(staff) == {"normal", "only", "face"}
+    shown = Collection.objects.get(name="Mac Photos, only copy")
+    assert _gallery_titles(staff, f"?collection={shown.pk}") == {"only", "face"}
+    assert staff.get("/vault/gallery/").context["hidden"] == 1
+    assert VaultImage.objects.count() == 4
+
+
+def test_the_list_can_come_from_standard_input(staff, mac_photos, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO(f"{mac_photos['only']}\n"))
+    call_command("show_hidden_photos", "-", stdout=io.StringIO())
+    assert _gallery_titles(staff) == {"normal", "only"}
+
+
+def test_shown_photos_can_be_hidden_again(staff, mac_photos, tmp_path):
+    _show(tmp_path, mac_photos["only"], mac_photos["face"])
+    _show(tmp_path, mac_photos["face"], hide=True)
+    assert _gallery_titles(staff) == {"normal", "only"}
+
+
+def test_a_dry_run_shows_nothing_yet(staff, mac_photos, tmp_path):
+    assert "1" in _show(tmp_path, mac_photos["only"], dry_run=True)
+    assert _gallery_titles(staff) == {"normal"}
+
+
+@pytest.mark.parametrize("wrong", ["normal", "missing", "text", "nothing"])
+def test_a_wrong_list_changes_nothing(staff, mac_photos, tmp_path, wrong):
+    from django.core.management.base import CommandError
+
+    ids = {"normal": [mac_photos["only"], mac_photos["normal"]], "missing": [mac_photos["only"], 999999],
+           "text": [mac_photos["only"], "only.jpg"], "nothing": []}[wrong]
+    with pytest.raises(CommandError):
+        _show(tmp_path, *ids)
+    assert _gallery_titles(staff) == {"normal"}
+
+
+def test_the_page_says_what_is_hidden_and_that_nothing_was_deleted(staff, mac_photos, tmp_path):
+    _show(tmp_path, mac_photos["only"], mac_photos["face"])
+    body = " ".join(staff.get("/vault/gallery/").content.decode().split())
+    assert "1 small copy made by the Mac Photos app is hidden" in body
+    assert "already in your library" in body and "Nothing was deleted" in body
+    _show(tmp_path, mac_photos["face"], hide=True)
+    assert "2 small copies made by the Mac Photos app are hidden" in staff.get("/vault/gallery/").content.decode()

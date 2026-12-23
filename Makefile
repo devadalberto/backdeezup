@@ -255,6 +255,10 @@ import-media:
 import-media-dry:
 	docker compose exec web python manage.py import_media --dry-run
 
+show-hidden-photos:
+	@test -f "$(FILE)" || { echo "FAIL: FILE=... required, a list of picture ids, one per line"; exit 1; }
+	docker compose exec -T web python manage.py show_hidden_photos - $(ARGS) < "$(FILE)"
+
 cleanup-dry:
 	docker compose exec web python manage.py run_cleanup --dry-run $(ARGS)
 
