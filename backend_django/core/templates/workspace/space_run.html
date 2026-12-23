@@ -2,7 +2,7 @@
 {% block title %}Free up space{% endblock %}
 {% block content %}
 <a class="up" href="{% url 'space' %}">{% icon "left" 16 %}Free up space</a>
-<div class="head"><div><h1>{% if run.status == "READY" %}Review before moving{% elif run.status == "UNDOING" or run.status == "UNDONE" %}Put back in Gmail{% elif now.working %}Move to Gmail's trash{% else %}Moved to Gmail's trash{% endif %}</h1><p>{{ what }}</p></div></div>
+<div class="head"><div><h1>{{ heading }}</h1><p>{{ what }}</p></div></div>
 <section class="panel"{% if now.working %} data-live{% endif %}>
 {% if now.working %}
   <div class="big ok">{% icon "history" 34 %}<div><h2>{% if run.status == "UNDOING" %}Putting mail back{% else %}Moving mail to the trash{% endif %}</h2><p data-part>{{ now.done|intcomma }} of {{ now.total|intcomma }} done. You can leave this page.</p></div>
@@ -17,11 +17,12 @@
   <div class="big{% if not now.waiting.count and not now.failed.count and not now.stalled %} ok{% endif %}">{% if now.waiting.count or now.failed.count or now.stalled %}{% icon "warn" 34 %}{% else %}{% icon "ok" 34 %}{% endif %}<div>
     {% if run.status == "ERROR" %}<h2>Stopped by a problem</h2><p>{{ run.error_text }}</p>
     {% elif now.stalled %}<h2>No progress for a while</h2><p>The background worker may have been restarted. You can carry on where it stopped.</p>
-    {% elif run.status == "STOPPED" %}<h2>Stopped</h2>
+    {% elif run.status == "STOPPED" %}<h2>{% if now.in_trash or now.back.count %}Stopped{% else %}Nothing has moved{% endif %}</h2>
     {% elif run.status == "UNDONE" %}<h2>{{ now.back.count|intcomma }} email{{ now.back.count|pluralize }} back in Gmail</h2>
+    {% elif not now.in_trash %}<h2>No emails moved</h2><p>Each one was checked and stays in Gmail. The list below says why.</p>
     {% else %}<h2>{{ now.moved.count|intcomma }} email{{ now.moved.count|pluralize }} moved, {{ now.moved.size|filesizeformat }}</h2>{% endif %}
-    <p>{% if now.in_trash and run.status != "OK" %}{{ now.in_trash|intcomma }} moved to the trash.{% endif %}{% if now.waiting.count and not now.back.count %} {{ now.waiting.count|intcomma }} not moved.{% endif %}{% if now.back.count and run.status != "UNDONE" %} {{ now.back.count|intcomma }} put back.{% endif %}{% if now.failed.count %} {{ now.failed.count|intcomma }} couldn't be put back.{% endif %}</p></div>
-    {% if enabled %}<div class="acts">{% if now.can_move %}<form method="post" action="{% url 'space_action' run.pk 'start' %}">{% csrf_token %}<button class="btn pri">Move the other {{ now.waiting.count|intcomma }}</button></form>{% endif %}
+    <p>{% if now.in_trash and run.status != "OK" %}{{ now.in_trash|intcomma }} moved to the trash.{% endif %}{% if now.waiting.count and not now.back.count %} {{ now.waiting.count|intcomma }} {% if now.in_trash %}not moved.{% else %}email{{ now.waiting.count|pluralize }} still in Gmail.{% endif %}{% endif %}{% if now.back.count and run.status != "UNDONE" %} {{ now.back.count|intcomma }} put back.{% endif %}{% if now.failed.count %} {{ now.failed.count|intcomma }} couldn't be put back.{% endif %}</p></div>
+    {% if enabled %}<div class="acts">{% if now.can_move %}<form method="post" action="{% url 'space_action' run.pk 'start' %}">{% csrf_token %}<button class="btn pri">{% if now.in_trash %}Move the other {{ now.waiting.count|intcomma }}{% else %}Move {{ now.waiting.count|intcomma }} to Gmail's trash{% endif %}</button></form>{% endif %}
     {% if now.can_undo %}<form method="post" action="{% url 'space_action' run.pk 'undo' %}">{% csrf_token %}<button class="btn">Put {{ now.in_trash|intcomma }} back in Gmail</button></form>{% endif %}</div>{% endif %}</div>
   {% if now.in_trash and now.emptied %}<p class="more dim">{% if now.expired %}Gmail has probably emptied these from the trash by now. Putting them back uploads the saved copies again.{% else %}Gmail empties these from the trash around {{ now.emptied|date:"M j, Y" }}, and that is when Google frees the space. After that, putting them back uploads the saved copies again.{% endif %}</p>{% endif %}
 {% endif %}</section>

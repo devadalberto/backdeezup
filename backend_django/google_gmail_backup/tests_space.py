@@ -1,5 +1,8 @@
 """Free up space: what may go, the reviewed list, moving, stopping, carrying on and putting back. Gmail is a fake."""
 import hashlib
+import os
+import subprocess
+import sys
 from datetime import timedelta
 from unittest.mock import MagicMock
 
@@ -82,6 +85,7 @@ def box(settings, tmp_path, monkeypatch):
     monkeypatch.setattr("google_gmail_backup.services_gmail.gmail_service", lambda *a: gmail)
     queued = []
     monkeypatch.setattr(tasks.task_free_space, "delay", queued.append)
+    monkeypatch.setattr(space, "_worker_answers", lambda: True)
 
     def add(gid, sender="Shop <news@shop.example>", labels=PROMO, **fields):
         path = tmp_path / "gmail" / f"{gid}.eml"
@@ -292,16 +296,36 @@ def test_interrupted_worker_is_noticed(box):
     assert space.summary(run)["stalled"] and space.summary(run)["can_move"]
 
 
-def test_worker_out_of_reach_changes_nothing(box, monkeypatch):
+@pytest.mark.parametrize("answers", [False, True])
+def test_worker_out_of_reach_leaves_the_run_as_it_was(box, staff, monkeypatch, answers):
     def down(run_id):
         raise ConnectionError
+    monkeypatch.setattr(space, "_worker_answers", lambda: answers)
     monkeypatch.setattr(tasks.task_free_space, "delay", down)
     box.add("a")
     run = ready()
-    with pytest.raises(space.SpaceError):
-        space.start(run)
+    html = staff.post(f"/space/{run.pk}/start/", follow=True).content.decode()
+    assert "worker didn" in html and "<h1>Review before moving</h1>" in html and "Move 1 to Gmail" in html
+    before = run.started_at
     run.refresh_from_db()
-    assert run.status == "STOPPED" and not box.calls
+    assert (run.status, run.dry_run, run.started_at) == ("READY", True, before) and not box.calls
+
+
+def test_jobs_started_from_any_web_thread_use_the_configured_broker(settings):
+    # A fresh process, because other tests load celery_app and would hide the problem.
+    code = """
+from threading import Thread
+from config.wsgi import application
+from google_gmail_backup.tasks import task_free_space
+show = lambda: print(task_free_space.app.main, task_free_space.app.conf.broker_url)
+show()
+thread = Thread(target=show)
+thread.start()
+thread.join()
+"""
+    env = {**os.environ, "REDIS_URL": "redis://queue.example:6379/0", "DJANGO_SETTINGS_MODULE": "config.settings"}
+    done = subprocess.run([sys.executable, "-c", code], cwd=settings.BASE_DIR, env=env, capture_output=True, text=True)
+    assert done.stdout.splitlines() == ["backdeezup redis://queue.example:6379/0"] * 2, done.stderr
 
 
 # ── Pages ────────────────────────────────────────────────────────────────────
@@ -354,3 +378,35 @@ def test_cancel_removes_only_the_list(box, staff):
     run = ready()
     staff.post(f"/space/{run.pk}/discard/")
     assert not space.runs().exists() and GmailMessage.objects.exists()
+
+
+@pytest.mark.parametrize("status, outcomes, heading, button", [
+    ("READY", "WW", "Review before moving", "Move 2 to Gmail"),
+    ("RUNNING", "MW", "Moving to Gmail", "Stop"),
+    ("STOPPED", "WW", "Not moved yet", "Move 2 to Gmail"),
+    ("ERROR", "WW", "Not moved yet", "Move 2 to Gmail"),
+    ("STOPPED", "MW", "Partly moved to Gmail", "Move the other 1"),
+    ("ERROR", "MW", "Partly moved to Gmail", "Move the other 1"),
+    ("OK", "MM", "Moved to Gmail", "Put 2 back in Gmail"),
+    ("OK", "KK", "Nothing was moved", None),
+    ("UNDOING", "RM", "Putting mail back in Gmail", "Stop"),
+    ("STOPPED", "RM", "Partly put back in Gmail", "Put 1 back in Gmail"),
+    ("UNDONE", "RN", "Partly put back in Gmail", "Put 1 back in Gmail"),
+    ("UNDONE", "RR", "Put back in Gmail", None),
+])
+def test_each_state_says_what_really_happened(box, staff, status, outcomes, heading, button):
+    names = {"W": "WAITING", "M": "MOVED", "K": "KEPT", "R": "RESTORED", "N": "NOT_RESTORED"}
+    for i, _ in enumerate(outcomes):
+        box.add(f"m{i}")
+    run = ready()
+    for item, letter in zip(run.items.order_by("pk"), outcomes):
+        CleanupItem.objects.filter(pk=item.pk).update(outcome=names[letter], at=timezone.now())
+    space.runs().update(status=status, error_text="Broken" if status == "ERROR" else "")
+    html = staff.get(f"/space/{run.pk}/").content.decode().replace("&#x27;", "'")
+    assert f"<h1>{heading}" in html
+    buttons = html.split("<main")[1].split("</main>")[0].split("<button")[1:]
+    assert any(button in b.split("</button>")[0] for b in buttons) if button else not buttons
+    assert ("other" in html.split("<main")[1]) == (button == "Move the other 1")
+    listed = staff.get("/space/").content.decode()
+    if status in ("STOPPED", "ERROR"):
+        assert ("Not moved yet" in listed) == (outcomes == "WW")
