@@ -13,7 +13,8 @@ from django.utils.cache import patch_cache_control
 GALLERY_PAGE_SIZE = 60
 GALLERY_THUMB = "fill-300x300"
 # Left out of the gallery unless picked in its collection filter.
-GALLERY_HIDDEN_COLLECTIONS = ["Mac Photos thumbnails"]
+MAC_THUMBNAILS = "Mac Photos thumbnails"
+GALLERY_HIDDEN_COLLECTIONS = [MAC_THUMBNAILS]
 STREAM_CHUNK = 256 * 1024
 
 

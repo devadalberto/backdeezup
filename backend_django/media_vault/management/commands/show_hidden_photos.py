@@ -6,9 +6,11 @@ full. Some have no other copy. This moves those to a collection the page shows. 
 of a picture changes: no file is touched and nothing is deleted.
 
 Usage:
-    python manage.py show_hidden_photos ids.txt            # one picture id per line, - for standard input
-    python manage.py show_hidden_photos ids.txt --dry-run  # check the list, change nothing
-    python manage.py show_hidden_photos ids.txt --hide     # put them back
+    make show-hidden-photos FILE=ids.txt                   # one picture id per line
+    make show-hidden-photos FILE=ids.txt ARGS="--dry-run"  # check the list, change nothing
+    make show-hidden-photos FILE=ids.txt ARGS="--hide"     # put them back
+
+Without make: python manage.py show_hidden_photos ids.txt, or - to read the list from standard input.
 
 Safe to run again. If any id is not in one of the two collections, nothing changes.
 """
@@ -20,9 +22,8 @@ from django.db import transaction
 from wagtail.models import Collection
 
 from media_vault.models import VaultImage
-from media_vault.views import GALLERY_HIDDEN_COLLECTIONS
+from media_vault.views import MAC_THUMBNAILS as HIDDEN
 
-HIDDEN = GALLERY_HIDDEN_COLLECTIONS[0]
 SHOWN = "Mac Photos, only copy"
 
 

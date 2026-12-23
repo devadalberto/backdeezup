@@ -160,19 +160,6 @@ def test_cms_lists_search_and_vault_ops(media_root, client):
     assert client.get("/admin/vault/ops/").status_code == 200
 
 
-def test_gallery_hides_mac_thumbnails_until_asked(media_root, staff):
-    from django.core.files.base import ContentFile
-    from wagtail.models import Collection
-
-    hidden = Collection.get_first_root_node().add_child(name="Mac Photos thumbnails")
-    for name, extra in (("shown", {}), ("tiny", {"collection": hidden})):
-        VaultImage.objects.create(title=name, file=ContentFile(_jpeg("red"), f"{name}.jpg"), **extra)
-    page = staff.get("/vault/gallery/")
-    assert page.context["total"] == 1 and page.context["hidden"] == 1
-    assert staff.get(f"/vault/gallery/?collection={hidden.pk}").context["total"] == 1
-    assert VaultImage.objects.count() == 2
-
-
 @pytest.fixture
 def mac_photos(media_root):
     """Three small Mac pictures in the hidden collection and one normal photo, as {title: id}."""
@@ -183,6 +170,14 @@ def mac_photos(media_root):
     return {name: VaultImage.objects.create(title=name, file=ContentFile(_jpeg("red"), f"{name}.jpg"), **extra).pk
             for name, extra in (("copy", {"collection": hidden}), ("only", {"collection": hidden}),
                                 ("face", {"collection": hidden}), ("normal", {}))}
+
+
+def test_gallery_hides_mac_thumbnails_until_asked(staff, mac_photos):
+    page = staff.get("/vault/gallery/")
+    assert page.context["total"] == 1 and page.context["hidden"] == 3
+    hidden = VaultImage.objects.get(pk=mac_photos["only"]).collection_id
+    assert staff.get(f"/vault/gallery/?collection={hidden}").context["total"] == 3
+    assert VaultImage.objects.count() == 4
 
 
 def _show(tmp_path, *ids, **options):
@@ -207,6 +202,12 @@ def test_listed_hidden_photos_join_the_normal_photos(staff, mac_photos, tmp_path
     assert _gallery_titles(staff, f"?collection={shown.pk}") == {"only", "face"}
     assert staff.get("/vault/gallery/").context["hidden"] == 1
     assert VaultImage.objects.count() == 4
+
+
+def test_the_list_can_come_from_standard_input(staff, mac_photos, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO(f"{mac_photos['only']}\n"))
+    call_command("show_hidden_photos", "-", stdout=io.StringIO())
+    assert _gallery_titles(staff) == {"normal", "only"}
 
 
 def test_shown_photos_can_be_hidden_again(staff, mac_photos, tmp_path):
