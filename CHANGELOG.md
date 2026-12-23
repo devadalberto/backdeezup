@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The Photos page says why the small Mac Photos copies are hidden and that nothing was deleted.
 - New web interface: one side menu on every page (Home, Mail, Photos, Files, Backup, Free up space,
   Settings), a dark theme, and a bottom bar on phones. `/` is now Home and needs sign-in; it and
   `/htmx/stats/` used to show counts to anyone. Django admin, Wagtail, API docs and the operations pages
@@ -57,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- `show_hidden_photos` shows chosen pictures from the hidden Mac Photos collection with the normal photos, for
+  those that have no other copy. `--hide` puts them back.
 - Search also finds mail by the text in scanned PDF files and in pictures inside `.docx` files. A
   scheduled job reads them with Tesseract (English, Spanish, Portuguese) on your own machine, for about
   20 minutes of each hour; `python manage.py recognize_mail_documents` gets through them sooner.

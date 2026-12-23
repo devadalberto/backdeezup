@@ -16,7 +16,7 @@
   <div>{% regroup items by month as months %}{% for m in months %}<section><h2>{{ m.grouper }}</h2>
     <div class="photos">{% for item in m.list %}{% include "workspace/_photo.html" %}{% endfor %}</div></section>{% empty %}<p class="empty">No photos match. <a href="{% url 'photos' %}">Show all photos</a></p>{% endfor %}
     {% include "workspace/_pager.html" %}
-    {% if hidden %}<p class="dim">{{ hidden|intcomma }} small Mac thumbnail{{ hidden|pluralize }} not shown. <a href="?collection={{ hidden_collection.pk }}">Show them</a></p>{% endif %}</div>
+    {% if hidden %}<p class="dim">{{ hidden|intcomma }} small cop{{ hidden|pluralize:"y,ies" }} made by the Mac Photos app {{ hidden|pluralize:"is,are" }} hidden, because the photo or video {{ hidden|pluralize:"it,they" }} came from is already in your library. Nothing was deleted. <a href="?collection={{ hidden_collection.pk }}">Show {{ hidden|pluralize:"it,them" }}</a></p>{% endif %}</div>
   <nav class="years" aria-label="Year"><p>Year</p><a href="?{{ query_year }}"{% if not year %} aria-current="true"{% endif %}>All</a>
     {% for y in years %}<a href="?{% if query_year %}{{ query_year }}&amp;{% endif %}year={{ y }}"{% if year == y|stringformat:"d" %} aria-current="true"{% endif %}>{{ y }}</a>{% endfor %}
     {% if undated %}<a href="?{% if query_year %}{{ query_year }}&amp;{% endif %}year=none"{% if year == "none" %} aria-current="true"{% endif %}>No date</a>{% endif %}</nav>
