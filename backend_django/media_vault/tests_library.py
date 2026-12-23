@@ -239,3 +239,89 @@ def test_the_page_says_what_is_hidden_and_that_nothing_was_deleted(staff, mac_ph
     assert "already in your library" in body and "Nothing was deleted" in body
     _show(tmp_path, mac_photos["face"], hide=True)
     assert "2 small copies made by the Mac Photos app are hidden" in staff.get("/vault/gallery/").content.decode()
+
+
+def _iphone_picture(taken_sideways=False):
+    """HEIC bytes: 60x40, red on the left and blue on the right, with a color profile."""
+    import pillow_heif
+    from PIL import ImageCms
+
+    img = Image.new("RGB", (60, 40), "red")
+    img.paste("blue", (30, 0, 60, 40))
+    exif = Image.Exif()
+    if taken_sideways:
+        exif[0x0112] = 6  # to be turned a quarter clockwise
+    buf = io.BytesIO()
+    pillow_heif.from_pillow(img).save(
+        buf, quality=90, exif=exif.tobytes(),
+        icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes())
+    return buf.getvalue()
+
+
+def _tile_link(staff):
+    import re
+    from html import unescape
+
+    return unescape(re.search(r'class="tile" href="([^"]+)"', staff.get("/photos/").content.decode()).group(1))
+
+
+@pytest.mark.parametrize("name", ["IMG_1.HEIC", "IMG_1.heif"])
+def test_heic_opens_full_size_as_a_jpeg(media_root, staff, name):
+    original = _asset(media_root, "h", name, _iphone_picture(), "image/heic", os.path.splitext(name)[1])
+    before = open(original, "rb").read()
+    _run()
+    r = staff.get(_tile_link(staff))
+    assert r.status_code == 200 and r["Content-Type"] == "image/jpeg"
+    shown = Image.open(io.BytesIO(r.content))
+    assert shown.format == "JPEG" and shown.size == (60, 40)
+    assert shown.info.get("icc_profile")
+    assert open(original, "rb").read() == before
+    assert open(VaultImage.objects.get().file.path, "rb").read() == before
+
+
+def test_a_picture_taken_sideways_is_shown_upright(media_root, staff):
+    _asset(media_root, "h", "IMG_2.HEIC", _iphone_picture(taken_sideways=True), "image/heic", ".HEIC")
+    _run()
+    shown = Image.open(io.BytesIO(staff.get(_tile_link(staff)).content)).convert("RGB")
+    assert shown.size == (40, 60)
+    top, bottom = shown.getpixel((20, 5)), shown.getpixel((20, 55))
+    assert top[0] > 200 > 60 > top[2] and bottom[2] > 200 > 60 > bottom[0]
+
+
+def test_pictures_browsers_can_show_open_as_they_are(media_root, staff):
+    _asset(media_root, "j", "beach.JPG", _jpeg("red"), "image/jpeg", ".JPG")
+    _run()
+    assert _tile_link(staff) == VaultImage.objects.get().file.url
+
+
+def test_the_review_page_gets_a_heic_it_can_show(media_root, staff):
+    _asset(media_root, "h", "IMG_1.HEIC", _iphone_picture(), "image/heic", ".HEIC")
+    _run()
+    url = staff.get("/api/vault/next-undecided").json()["url"]
+    assert staff.get(url)["Content-Type"] == "image/jpeg"
+
+
+def test_full_size_pictures_need_sign_in_and_are_not_saved(media_root, staff, client):
+    _asset(media_root, "h", "IMG_1.HEIC", _iphone_picture(), "image/heic", ".HEIC")
+    _run()
+    link = _tile_link(staff)
+    files = sorted(os.walk(media_root))
+    assert "private" in staff.get(link)["Cache-Control"]
+    assert sorted(os.walk(media_root)) == files
+    client.logout()
+    assert client.get(link).status_code == 302
+
+
+@pytest.mark.parametrize("problem", ["damaged", "missing", "unknown"])
+def test_a_picture_that_cannot_be_read_is_not_found(media_root, staff, problem):
+    from django.core.files.base import ContentFile
+
+    data = _iphone_picture()
+    image = VaultImage.objects.create(title="x", file=ContentFile(data, "x.heic"), width=60, height=40)
+    if problem == "damaged":
+        with open(image.file.path, "wb") as f:
+            f.write(data[:200])
+    elif problem == "missing":
+        os.remove(image.file.path)
+    pk = 999999 if problem == "unknown" else image.pk
+    assert staff.get(f"/photos/{pk}/view/").status_code == 404

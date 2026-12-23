@@ -47,7 +47,7 @@ from google_gmail_backup.api import gmail_api
 
 # Media Vault API + views
 from media_vault.api import vault_api
-from media_vault.views import document_by_id, gallery_view, review_view, stream_view, vault_ops
+from media_vault.views import document_by_id, gallery_view, photo_view, review_view, stream_view, vault_ops
 
 urlpatterns = [
     # The pages in the side menu (staff only). Mail and Photos are further down.
@@ -128,6 +128,7 @@ urlpatterns = [
     path("api/vault/", vault_api.urls),
     path("vault/review/", review_view, name="vault_review"),
     path("photos/", gallery_view, name="photos"),
+    path("photos/<int:image_id>/view/", photo_view, name="photo_view"),
     path("vault/gallery/", gallery_view, name="vault_gallery"),
     path("vault/stream/<int:media_id>/", stream_view, name="vault_stream"),
     path("documents/<int:document_id>/", document_by_id, name="vault_document"),

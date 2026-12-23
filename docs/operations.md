@@ -146,6 +146,8 @@ Only the collection changes. No file is touched or deleted.
 
 ### Browse media
 - Gallery: `/vault/gallery/`
+  - HEIC and TIFF pictures are shown as a full-size JPEG made on request (`/photos/<id>/view/`, sign-in needed).
+    Nothing is saved, and the original file is not changed.
 - Triage (keep/delete/skip): `/vault/review/`
 - Documents: `/documents/<id>/`
 - CMS: `/cms/`

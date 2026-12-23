@@ -1,3 +1,5 @@
+import io
+import logging
 import mimetypes
 import os
 import re
@@ -10,12 +12,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
 
+logger = logging.getLogger(__name__)
+
 GALLERY_PAGE_SIZE = 60
 GALLERY_THUMB = "fill-300x300"
 # Left out of the gallery unless picked in its collection filter.
 MAC_THUMBNAILS = "Mac Photos thumbnails"
 GALLERY_HIDDEN_COLLECTIONS = [MAC_THUMBNAILS]
 STREAM_CHUNK = 256 * 1024
+FULL_SIZE_JPEG = "original|format-jpeg|jpegquality-90"
 
 
 def _photo_rows(kind="", source="", q="", collection=""):
@@ -106,6 +111,26 @@ def gallery_view(request):
         "query": query(), "query_type": query("type"), "query_year": query("year"),
     })
     patch_cache_control(response, private=True, no_store=True)
+    return response
+
+
+@staff_member_required
+def photo_view(request, image_id):
+    """A full-size JPEG of a picture browsers can't show. Nothing is saved: the web server may serve
+    saved renditions without sign-in, and the original stays as it is."""
+    from wagtail.images.models import Filter
+
+    from .models import VaultImage
+
+    image = get_object_or_404(VaultImage, pk=image_id)
+    jpeg = io.BytesIO()
+    try:
+        Filter(spec=FULL_SIZE_JPEG).run(image, jpeg)
+    except Exception as exc:  # missing, damaged or in a format we can't read either
+        logger.warning("Picture %s can't be shown", image_id, exc_info=True)
+        raise Http404("This picture can't be shown") from exc
+    response = HttpResponse(jpeg.getvalue(), content_type="image/jpeg")
+    patch_cache_control(response, private=True, max_age=3600)
     return response
 
 
