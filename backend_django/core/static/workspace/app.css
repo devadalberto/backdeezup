@@ -69,6 +69,7 @@ select { max-width:220px; background:var(--panel); cursor:pointer; }
 .row time, .row small { font-size:13px; color:var(--subtle); white-space:nowrap; }
 .row:hover time, .row:hover small, .row:hover .line > span:first-child, .row[aria-current] time, .row[aria-current] small { color:var(--muted); }
 .row small { display:inline-flex; align-items:center; gap:8px; max-width:50%; overflow:hidden; } .row small span { display:flex; }
+.row .found { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:13px; color:var(--subtle); overflow-wrap:anywhere; } .row:hover .found, .row[aria-current] .found { color:var(--muted); }
 .row.one { display:flex; align-items:center; gap:14px; min-height:44px; font-size:14px; }
 .row.one b { flex:0 1 190px; } .row.one > span { flex:1; color:var(--muted); } .row.one time { width:92px; text-align:right; }
 .row.one b, .row.one > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
