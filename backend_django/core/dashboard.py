@@ -137,10 +137,12 @@ def storage_guard():
 
 def cleanup_state():
     from google_gmail_backup.models import CleanupAuditLog, CleanupRule
+    from google_media_backup.services_google import is_cleanup_paused
 
     agg = CleanupRule.objects.aggregate(total=Count("id"), last=Max("last_run_at"))
     enabled = CleanupRule.objects.filter(enabled=True).count()
     return {
+        "paused": is_cleanup_paused(),
         "enabled": enabled,
         "disabled": agg["total"] - enabled,
         "last_run_at": agg["last"],

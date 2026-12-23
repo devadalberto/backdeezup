@@ -13,30 +13,23 @@ log = logging.getLogger(__name__)
 @staff_member_required
 @require_GET
 def htmx_cleanup_status(request):
-    """Live cleanup job status — polled by HTMX every 3s when a job is running."""
-    from .models import CleanupAuditLog, CleanupRule
+    """Live cleanup job status — polled by Gmail operations."""
+    from .models import CleanupAuditLog
 
     running = CleanupAuditLog.objects.filter(status="RUNNING").order_by("-started_at").first()
-    recent = CleanupAuditLog.objects.filter(dry_run=False).order_by("-started_at")[:5]
-    enabled_count = CleanupRule.objects.filter(enabled=True).count()
-    total_count = CleanupRule.objects.count()
-
-    ctx = {
-        "running": running,
-        "recent": recent,
-        "enabled_count": enabled_count,
-        "total_count": total_count,
-    }
-    return render(request, "admin/gmail/partials/cleanup_status.html", ctx)
+    return render(request, "admin/gmail/partials/cleanup_status.html", {"running": running})
 
 
 @staff_member_required
 @require_GET
 def htmx_audit_log(request):
     """Latest audit log entries — polled every 10s."""
+    from google_media_backup.services_google import is_cleanup_paused
     from .models import CleanupAuditLog
     logs = CleanupAuditLog.objects.order_by("-started_at")[:20]
-    return render(request, "admin/gmail/partials/audit_log.html", {"audit_log": logs})
+    return render(request, "admin/gmail/partials/audit_log.html", {
+        "audit_log": logs, "cleanup_paused": is_cleanup_paused(),
+    })
 
 
 @staff_member_required
@@ -61,16 +54,12 @@ def htmx_gmail_progress(request):
         ]
     ).count()
     pct = round(accounted / max(sync_total, 1) * 100, 1)
-    filled = int(pct / 5)
-    bar = "=" * filled + "-" * (20 - filled)
 
     # Disk usage
     gmail_dir = os.path.join(settings.MEDIA_ROOT, "gmail")
-    disk_total = disk_used = disk_free = gmail_size = 0
-    disk_pct = 0
+    disk_total = disk_free = gmail_size = 0
     try:
-        disk_total, disk_used, disk_free = shutil.disk_usage(settings.MEDIA_ROOT)
-        disk_pct = round(disk_used / max(disk_total, 1) * 100, 1)
+        disk_total, _used, disk_free = shutil.disk_usage(settings.MEDIA_ROOT)
         if os.path.exists(gmail_dir):
             gmail_size = sum(
                 os.path.getsize(os.path.join(r, f))
@@ -90,11 +79,8 @@ def htmx_gmail_progress(request):
         "verified": verified,
         "discovered": discovered,
         "pct": pct,
-        "bar": bar,
         "gmail_size": _fmt(gmail_size),
-        "disk_used": _fmt(disk_used),
         "disk_total": _fmt(disk_total),
         "disk_free": _fmt(disk_free),
-        "disk_pct": disk_pct,
     }
     return render(request, "admin/gmail/partials/gmail_progress.html", ctx)

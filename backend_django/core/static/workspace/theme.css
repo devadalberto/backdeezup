@@ -1,0 +1,13 @@
+/* backdeezup: the colors and fonts of everything: the app, Django admin and the site editor. Change them here only.
+   Geist is used when it is installed. */
+:root {
+  --bg:#121212; --panel:#171717; --raised:#1f1f1f; --hover:#262626; --line:#2e2e2e; --line2:#3e3e3e;
+  --text:#ededed; --muted:#b4b4b4; --subtle:#969696; --green:#3ecf8e; --red:#f87171; --amber:#e5b567;
+  --button:#0b6b45; --button-hover:#14794f; --button-text:#f2fdf7; --danger:#a32626; --danger-hover:#b93030; --faint:#6f6f6f;
+  --shade:rgba(0,0,0,.7); --shadow:0 8px 32px rgba(0,0,0,.5);
+  --green-line:color-mix(in srgb,var(--green) 45%,transparent); --amber-line:color-mix(in srgb,var(--amber) 45%,transparent);
+  --red-line:color-mix(in srgb,var(--red) 45%,transparent); --red-tint:color-mix(in srgb,var(--red) 12%,transparent);
+  --sans:Geist,"Geist Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color-scheme:dark;
+}

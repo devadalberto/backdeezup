@@ -1,0 +1,1 @@
+{% load workspace %}{% if cleanup_paused %}<section class="panel info warn">{% icon "warn" 22 %}<div><h2>Cleanup is paused. No rule is running.</h2><p>Rules marked Paused were turned on earlier. They do nothing now, also when scheduled, and would start again only if you set <code>CLEANUP_PAUSED=0</code>.</p></div></section>{% endif %}

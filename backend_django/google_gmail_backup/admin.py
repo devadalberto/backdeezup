@@ -1,7 +1,6 @@
 from collections import Counter
 
 from django.contrib import admin
-from django.utils.html import format_html
 
 from .models import (
     CleanupAuditLog,
@@ -144,7 +143,7 @@ class RuleConditionInline(admin.TabularInline):
 
 @admin.register(CleanupRule)
 class CleanupRuleAdmin(admin.ModelAdmin):
-    list_display = ["name", "action", "enabled_badge", "min_age_days",
+    list_display = ["name", "action", "status", "min_age_days",
                     "last_run_at", "last_affected_count", "last_dry_run_count"]
     list_filter = ["enabled", "action"]
     search_fields = ["name", "gmail_query"]
@@ -152,12 +151,6 @@ class CleanupRuleAdmin(admin.ModelAdmin):
                        "last_dry_run_count", "created_at", "updated_at"]
     inlines = [RuleConditionInline]
     actions = ["enable_rules", "disable_rules", "run_dry_run", "run_execute"]
-
-    def enabled_badge(self, obj):
-        color = "green" if obj.enabled else "gray"
-        label = "ON" if obj.enabled else "OFF"
-        return format_html('<span style="color:{}; font-weight:bold">{}</span>', color, label)
-    enabled_badge.short_description = "Status"
 
     @admin.action(description="Enable selected rules")
     def enable_rules(self, request, queryset):

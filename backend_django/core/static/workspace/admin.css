@@ -1,0 +1,43 @@
+/* Django admin in backdeezup's colors, through its own color settings where it has them. Colors come from theme.css. */
+:root {
+  --primary:var(--green); --secondary:var(--panel); --accent:var(--green); --primary-fg:var(--text);
+  --body-fg:var(--text); --body-bg:var(--bg); --body-quiet-color:var(--muted); --body-medium-color:var(--muted); --body-loud-color:var(--text);
+  --breadcrumbs-fg:var(--muted); --breadcrumbs-link-fg:var(--text); --breadcrumbs-bg:var(--bg);
+  --link-fg:var(--green); --link-hover-color:var(--text); --link-selected-fg:var(--text);
+  --hairline-color:var(--line); --border-color:var(--line2); --error-fg:var(--red);
+  --message-debug-bg:var(--raised); --message-info-bg:var(--raised); --message-success-bg:var(--raised); --message-warning-bg:var(--raised); --message-error-bg:var(--raised);
+  --darkened-bg:var(--panel); --selected-bg:var(--hover); --selected-row:var(--hover);
+  --button-fg:var(--button-text); --button-bg:var(--raised); --button-hover-bg:var(--hover); --default-button-bg:var(--button); --default-button-hover-bg:var(--button-hover);
+  --close-button-bg:var(--raised); --close-button-hover-bg:var(--hover); --delete-button-bg:var(--danger); --delete-button-hover-bg:var(--danger-hover);
+  --object-tools-fg:var(--text); --font-family-primary:var(--sans); --font-family-monospace:var(--mono);
+}
+body { font-size:15px; line-height:22px; }
+.i { flex:none; }
+/* the side menu: the same as on every other page */
+.side, .side *, .top, .top *, .tabs, .tabs * { box-sizing:border-box; }
+.side a, .top a, .tabs a { text-decoration:none !important; }
+.side { position:fixed; left:0; top:0; width:248px; } .side .find input { height:40px; min-height:0; margin:0; padding:0 8px 0 0; border:0; background:none; font-size:15px; }
+.menu a:link, .menu a:visited, .top a:not(.logo), .tabs a:link, .tabs a:visited { color:var(--muted); } a.logo:link, a.logo:visited { color:var(--text); }
+.menu a:hover, .menu a[aria-current], .tabs a[aria-current] { color:var(--text) !important; } .tabs a[aria-current] .i { color:var(--green); }
+.with-menu #container { padding-left:248px; box-sizing:border-box; }
+/* page */
+h1, h2, h3 { letter-spacing:-.01em; } #content > h1 { margin:0 0 20px; font-size:26px; line-height:32px; font-weight:500; } #content > h2 { font-size:17px; font-weight:400; color:var(--muted); }
+#content { padding:12px 32px 32px; } div.breadcrumbs { padding:28px 32px 0; font-size:14px; } .messagelist { padding:12px 32px 0; } ul.messagelist li { border:1px solid var(--line2); border-radius:8px; margin-bottom:8px; }
+.module h2, .module caption, .inline-group h2 { padding:12px 16px; border-radius:8px 8px 0 0; background:var(--raised); color:var(--text); font-size:15px; font-weight:500; text-transform:none; letter-spacing:0; }
+.module caption a:link, .module caption a:visited { color:var(--text); } fieldset.module, .dashboard .module { border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+thead th, tfoot td, .help, div.help, .form-row .help, .paginator, .small, .mini, .quiet, .timelinks, .datetimeshortcuts, #changelist-filter, #changelist-filter h2, #changelist-filter h3, .actionlist .mini { font-size:13px; line-height:20px; } td, th, label, .dashboard .module table td { font-size:14px; }
+thead th, .paginator, .help { color:var(--muted); text-transform:none; } #changelist-filter h2, #changelist-filter h3, #changelist-filter-header { text-transform:none; letter-spacing:0; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=search], input[type=tel], textarea, select, .vTextField { box-sizing:border-box; min-height:36px; border:1px solid var(--line2); border-radius:6px; background:var(--bg); color:var(--text); font-size:14px; }
+.button, input[type=submit], input[type=button], .submit-row input, .submit-row a.closelink, .submit-row a.deletelink, #changelist .actions .button, .object-tools a { min-height:36px; padding:0 14px; border:1px solid var(--line2) !important; border-radius:6px; font:500 14px/34px var(--sans); text-transform:none; letter-spacing:0; box-shadow:none !important; }
+#changelist .actions { box-sizing:border-box; } .object-tools a:link, .object-tools a:visited { padding:0 14px; text-transform:none; letter-spacing:0; border-radius:6px; font-size:14px; line-height:34px; } .object-tools a.addlink { padding-right:32px; } .submit-row { border:1px solid var(--line); border-radius:8px; } .submit-row a.deletelink { height:auto; }
+.actions .action-counter, .add-row a, .inline-group .tabular tr.add-row td a, .datetimeshortcuts a { font-size:13px !important; } #changelist .actions { background:var(--panel); } #changelist-search input[type=submit] { min-height:36px; } #changelist-filter { border:1px solid var(--line); border-radius:8px; }
+input[type=checkbox], input[type=radio] { accent-color:var(--green); } :focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.theme-toggle { display:none; }
+/* sign in, and pages without the menu */
+body.login { background:var(--bg); } .login #container { width:min(380px,calc(100vw - 32px)); min-width:0; margin:12vh auto 0; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:none; } .login .logo { padding:24px 24px 0; margin:0; } .login #content { padding:12px 24px 24px; }
+.login .submit-row { border:0; padding:0; } .login .submit-row input { width:100%; } .login .form-row { padding:8px 0; } .login .form-row #id_username, .login .form-row #id_password { min-height:40px; }
+@media (max-width:760px) {
+  .with-menu #container { padding:0 0 66px; } #content { padding:12px 16px 24px; } div.breadcrumbs { padding:8px 16px 0; } .messagelist { padding:8px 16px 0; }
+}
+.login a.logo { text-decoration:none !important; } .login .submit-row input { border-color:var(--green-line) !important; background:var(--default-button-bg); color:var(--button-fg); } .login .submit-row input:hover { background:var(--default-button-hover-bg); }
+.dashboard #content { padding-top:28px; } #content-related { background:none; }

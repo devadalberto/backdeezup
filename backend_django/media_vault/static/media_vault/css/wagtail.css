@@ -1,0 +1,25 @@
+/* The site editor (Wagtail) in backdeezup's colors, through Wagtail's own color settings. Colors come from
+   workspace/theme.css. ":root:root" also wins over the light or system theme picked in a Wagtail profile. */
+:root:root {
+  --w-font-sans:var(--sans); --w-font-mono:var(--mono);
+  --w-color-grey-800-hue:0; --w-color-grey-800-saturation:0%; --w-color-grey-800-lightness:9%;
+  --w-color-primary-hue:0; --w-color-primary-saturation:0%; --w-color-primary-lightness:9%;
+  --w-color-secondary-hue:156; --w-color-secondary-saturation:81%; --w-color-secondary-lightness:23%;
+  --w-color-focus:var(--green);
+  --w-color-surface-page:var(--bg); --w-color-surface-header:var(--panel); --w-color-surface-menus:var(--panel);
+  --w-color-surface-menu-item-active:var(--hover); --w-color-surface-field:var(--bg); --w-color-surface-field-inactive:var(--raised);
+  --w-color-surface-dashboard-panel:var(--panel); --w-color-surface-tooltip:var(--line2); --w-color-surface-status-label:var(--raised);
+  --w-color-surface-button-hover:var(--button-hover); --w-color-surface-button-outline-hover:var(--hover); --w-color-surface-button-critical-hover:var(--hover);
+  --w-color-text-button:var(--button-text); --w-color-text-label:var(--text); --w-color-text-context:var(--text); --w-color-text-meta:var(--muted);
+  --w-color-text-placeholder:var(--subtle); --w-color-text-link-default:var(--green); --w-color-text-link-hover:var(--text); --w-color-text-link-info:var(--text);
+  --w-color-text-label-menus-default:var(--muted); --w-color-text-label-menus-active:var(--text); --w-color-text-highlight:var(--hover); --w-color-text-error:var(--red);
+  --w-color-text-button-outline-default:var(--green); --w-color-text-button-outline-hover:var(--text); --w-color-text-status-label:var(--muted);
+  --w-color-text-button-critical-outline-hover:var(--red);
+  --w-color-icon-primary:var(--muted); --w-color-icon-primary-hover:var(--text); --w-color-icon-secondary:var(--muted); --w-color-icon-secondary-hover:var(--text);
+  --w-color-border-furniture:var(--line); --w-color-border-furniture-more-contrast:var(--line2);
+  --w-color-border-field-default:var(--line2); --w-color-border-field-hover:var(--subtle); --w-color-border-field-inactive:var(--line);
+  --w-color-border-button-outline-default:var(--line2); --w-color-border-button-outline-hover:var(--subtle); --w-color-border-button-small-outline-default:var(--line2);
+  --w-color-border-interactive-more-contrast:var(--subtle); --w-color-border-interactive-more-contrast-hover:var(--text);
+  color-scheme:dark;
+}
+.sidebar { border-inline-end:1px solid var(--line); }

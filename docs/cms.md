@@ -126,11 +126,19 @@ The list view supports bulk actions via the action bar.
 
 ---
 
-## Wagtail CMS Matrix theme
+## Site editor theme
 
-The CMS admin at `/cms/` uses a custom Matrix dark theme (phosphor green `#00ff41` on black). Theme is applied via the `insert_global_admin_css` hook in `media_vault/wagtail_hooks.py`.
+The site editor at `/cms/` uses the same colors as the rest of backdeezup. They come from `core/static/workspace/theme.css`, and `media_vault/static/media_vault/css/wagtail.css` passes them to Wagtail's own color settings. Both are loaded by the `theme_css` hook in `media_vault/wagtail_hooks.py`; remove the hook to get Wagtail's own themes back.
 
-If you want to switch to Wagtail's default light theme, comment out the `matrix_admin_css` hook in `wagtail_hooks.py`.
+## One look for every page
+
+- `core/static/workspace/theme.css`: colors and fonts. The only place to change them.
+- `core/static/workspace/menu.css` and `core/templates/workspace/_menu.html`: the side menu.
+- `core/templates/workspace/base.html`: what a page of our own extends. It adds `app.css`.
+- `templates/admin/base_site.html` and `core/static/workspace/admin.css`: the same colors and menu for Django admin.
+- `core/static/workspace/ops.js`: buttons that call the API. `data-call` is the address, `data-title` asks first, `data-type` makes the person type a word.
+
+`core/tests_shared_look.py` fails when one of our pages has its own `<style>` or menu, or when a color is written down outside `theme.css`. The one copy is `icon.svg`, because the browser tab can't read the theme.
 
 ---
 

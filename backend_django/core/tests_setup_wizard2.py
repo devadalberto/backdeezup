@@ -70,7 +70,7 @@ def test_connect_step_shows_status_and_blocks_continue_until_connected(client):
 
     with patch("core.setup.views.oauth.status", return_value={"status": "fail", "detail": "no token", "scopes": []}):
         page = client.get("/setup/connect/")
-        assert page.status_code == 200 and b"FAIL" in page.content
+        assert page.status_code == 200 and b"Problem" in page.content
         blocked = client.post("/setup/connect/")
         assert blocked.status_code == 200 and b"Connect your Google account" in blocked.content
 
@@ -198,7 +198,7 @@ def test_test_step_failure_does_not_complete_and_allows_retry(client):
     failure = {"discovered": 0, "verified": 0, "errors": [], "success": False}
     with patch("core.setup.views.run_test_backup", return_value=failure):
         resp = client.post("/setup/test/")
-    assert resp.status_code == 200 and b"Retry test backup" in resp.content
+    assert resp.status_code == 200 and b"Try again" in resp.content
     assert b"No items were found" in resp.content
 
     state = core_models.get_or_create_state()

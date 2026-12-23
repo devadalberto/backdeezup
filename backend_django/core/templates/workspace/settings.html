@@ -2,7 +2,7 @@
 {% block title %}Settings{% endblock %}
 {% block content %}
 <div class="head"><div><h1>Settings</h1></div>
-  <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="btn">Sign out {{ request.user.get_username }}</button></form></div>
+  <form class="seg" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<a class="btn" href="{% url 'admin:password_change' %}">Change password</a><button class="btn">Sign out {{ request.user.get_username }}</button></form></div>
 <section class="panel set"><div><h2>Google account</h2><p>{% if connection.status == "fail" %}Not connected{% else %}{% for a in accounts %}{{ a }}{% if not forloop.last %}, {% endif %}{% empty %}Connected{% endfor %}{% endif %}{% if connection.status == "warn" %}. Needs to be connected again soon.{% endif %}</p></div>
   <a class="btn{% if connection.status == 'fail' %} pri{% endif %}" href="{% url 'dashboard_connect' %}">{% if connection.status == "fail" %}Connect{% else %}Manage{% endif %}</a></section>
 <section class="panel set"><div><h2>Moving mail you pick to Gmail's trash</h2><p>{% if space_on %}On. You can do this in <a href="{% url 'space' %}">Free up space</a>.{% else %}Off.{% endif %} Set with <code>SPACE_TRASH_ENABLED</code> in the server's settings file.</p></div></section>

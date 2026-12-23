@@ -335,6 +335,13 @@ class CleanupRule(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def status(self) -> str:
+        """Off, On, or Paused: turned on, but not running because cleanup is paused."""
+        from google_media_backup.services_google import is_cleanup_paused
+
+        return "Off" if not self.enabled else "Paused" if is_cleanup_paused() else "On"
+
     def __str__(self) -> str:
         status = "enabled" if self.enabled else "disabled"
         return f"{self.name} [{status}]"

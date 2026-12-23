@@ -1,7 +1,7 @@
 from django.utils.functional import SimpleLazyObject
 
 SECTIONS = {"mail": "mail", "photos": "photos", "files": "files", "search": "search", "backup": "backup",
-            "space": "space", "settings": "settings", "dashboard": "settings", "health": "settings"}
+            "space": "space", "settings": "settings", "dashboard": "settings", "health": "settings", "admin": "settings", "vault": "settings"}
 
 
 def workspace(request):

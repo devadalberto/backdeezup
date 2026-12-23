@@ -122,11 +122,11 @@ def test_real_actions_call_delay_on_existing_tasks():
 
 
 @pytest.mark.django_db
-def test_progress_card_shows_dashes_when_not_computable(staff_client):
+def test_progress_card_leaves_out_what_is_not_computable(staff_client):
     from google_media_backup.models import RunLog
     RunLog.objects.create(run_id="r", status="OK", totals={"downloaded": 3, "verified": 2}, error_log=[{"error": "x"}])
     html = staff_client.get("/dashboard/cards/").content.decode()
-    assert "5 done" in html and "-- skipped" in html and "1 failed" in html and "ETA --" in html
+    assert "5 done, 1 failed." in html and "skipped" not in html
     assert "hx-post" in staff_client.get("/dashboard/").content.decode()
 
 

@@ -1,0 +1,1 @@
+<span class="tag {% if status == 'fail' %}bad{% else %}{{ status }}{% endif %}">{% if status == "ok" %}OK{% elif status == "warn" %}Check this{% elif status == "fail" %}Problem{% else %}{{ status }}{% endif %}</span>

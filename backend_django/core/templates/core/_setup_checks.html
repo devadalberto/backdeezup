@@ -1,0 +1,1 @@
+<ul class="todo">{% for c in checks %}<li><div><b>{{ c.label }}</b><p>{{ c.detail }}</p></div>{% include "core/_setup_state.html" with status=c.status %}</li>{% endfor %}</ul>

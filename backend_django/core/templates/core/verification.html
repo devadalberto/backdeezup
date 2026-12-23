@@ -1,72 +1,16 @@
-{% extends "workspace/base.html" %}
+{% extends "workspace/base.html" %}{% load workspace humanize %}
 {% block title %}Saved file check{% endblock %}
-{% block extra_css %}
-<style>main {
-.section-label{color:var(--gd);font-size:13px;margin:24px 0 10px;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
-.card{background:var(--g1);border:1px solid var(--ga);border-radius:4px;padding:16px;}
-.card:hover{border-color:var(--gd);}
-.stat-value{font-size:2rem;font-weight:bold;color:var(--gx);}
-.stat-value.warn{color:var(--gy);}
-.stat-value.fail{color:var(--gr);}
-.stat-label{font-size:13px;color:var(--gd);margin-top:4px;}
-.small{font-size:13px;color:var(--subtle);margin-top:4px;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th{background:var(--gb);color:var(--gx);text-align:left;padding:6px 8px;}
-td{padding:6px 8px;border-bottom:1px solid var(--ga);vertical-align:top;}
-.chip-fail{color:var(--gr);}
-.sub{color:var(--subtle);font-size:14px;margin:4px 0 20px;}
-}</style>{% endblock %}
 {% block content %}
-<h1>Saved file check</h1>
-<div class="sub">Read-only &middot; a "backed up" item has passed VERIFIED (download + checksum + file on disk) &middot;
-  <a href="{% url 'settings' %}">Settings</a> &middot; generated {{ generated_at|date:"M d H:i" }}</div>
-
-<div class="section-label">Backed up</div>
-<div class="grid">
-  <div class="card">
-    <div class="stat-label">Total backed up</div>
-    <div class="stat-value">{{ total_backed_up }}</div>
-    <div class="small">Drive {{ drive.backed_up }} &middot; Gmail {{ gmail.backed_up }}</div>
-  </div>
-  <div class="card">
-    <div class="stat-label">Missing on disk</div>
-    <div class="stat-value{% if total_missing_on_disk %} fail{% endif %}">{{ total_missing_on_disk }}</div>
-    <div class="small">Drive {{ drive.missing_on_disk }} &middot; Gmail {{ gmail.missing_on_disk }}</div>
-  </div>
-  <div class="card">
-    <div class="stat-label">Oldest verified &middot; Drive</div>
-    <div class="stat-value" style="font-size:1.3rem;">{% if drive.oldest_verified %}{{ drive.oldest_verified|date:"M d, Y" }}{% else %}&#8212;{% endif %}</div>
-  </div>
-  <div class="card">
-    <div class="stat-label">Oldest verified &middot; Gmail</div>
-    <div class="stat-value" style="font-size:1.3rem;">{% if gmail.oldest_verified %}{{ gmail.oldest_verified|date:"M d, Y" }}{% else %}&#8212;{% endif %}</div>
-  </div>
-</div>
-
-<div class="section-label">Latest integrity check (sampled re-hash)</div>
-<div class="card">
-  {% if latest_integrity_run %}
-    <div class="small" style="color:var(--fw)">
-      Started {{ latest_integrity_run.started_at|date:"M d H:i" }}
-      {% if latest_integrity_run.finished_at %} &middot; finished {{ latest_integrity_run.finished_at|date:"M d H:i" }}{% endif %}
-      &middot; sampled {{ latest_integrity_run.sampled }}
-    </div>
-    <div class="small" style="color:var(--fw);margin-top:6px;">
-      OK {{ latest_integrity_run.ok }} &middot; Missing {{ latest_integrity_run.missing }} &middot; Mismatched {{ latest_integrity_run.mismatched }}
-    </div>
-    {% if latest_integrity_run.details %}
-      <table style="margin-top:10px;">
-        <thead><tr><th>Source</th><th>ID</th><th>Path</th><th>Issue</th></tr></thead>
-        <tbody>
-        {% for d in latest_integrity_run.details %}
-          <tr><td>{{ d.source }}</td><td>{{ d.id }}</td><td>{{ d.path|truncatechars:60 }}</td><td class="chip-fail">{{ d.issue }}</td></tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    {% endif %}
-  {% else %}
-    <div class="small">No integrity check has run yet.</div>
-  {% endif %}
-</div>
+<a class="up" href="{% url 'settings' %}">{% icon "left" 16 %}Settings</a>
+<div class="head"><div><h1>Saved file check</h1><p>Counts files that were downloaded, matched their checksum and are on this disk.</p></div></div>
+<section class="panel"><dl class="four">
+  <div><dt>Saved and checked</dt><dd>{{ total_backed_up|intcomma }}<small>Drive {{ drive.backed_up|intcomma }}, Gmail {{ gmail.backed_up|intcomma }}</small></dd></div>
+  <div><dt>Missing from the disk</dt><dd{% if total_missing_on_disk %} class="bad"{% endif %}>{{ total_missing_on_disk|intcomma }}<small>Drive {{ drive.missing_on_disk|intcomma }}, Gmail {{ gmail.missing_on_disk|intcomma }}</small></dd></div>
+  <div><dt>Oldest check, Drive</dt><dd>{% if drive.oldest_verified %}{{ drive.oldest_verified|date:"M j, Y" }}{% else %}None yet{% endif %}</dd></div>
+  <div><dt>Oldest check, Gmail</dt><dd>{% if gmail.oldest_verified %}{{ gmail.oldest_verified|date:"M j, Y" }}{% else %}None yet{% endif %}</dd></div></dl></section>
+<section class="panel"><div class="ph"><h2>Last sample check</h2></div>
+  {% if latest_integrity_run %}<p class="pad dim">{{ latest_integrity_run.started_at|when_full }}: {{ latest_integrity_run.sampled|intcomma }} files picked at random and read again. {{ latest_integrity_run.ok|intcomma }} fine, {{ latest_integrity_run.missing|intcomma }} missing, {{ latest_integrity_run.mismatched|intcomma }} changed.{% if not latest_integrity_run.finished_at %} It hasn't finished.{% endif %}</p>
+  {% if latest_integrity_run.details %}<div class="scroll" role="region" aria-label="Files with a problem" tabindex="0"><table class="t plain"><thead><tr><th scope="col">Path</th><th scope="col">Problem</th><th scope="col">Source</th><th scope="col">ID</th></tr></thead>
+  <tbody>{% for d in latest_integrity_run.details %}<tr><th scope="row">{{ d.path|truncatechars:60 }}</th><td class="bad">{{ d.issue }}</td><td>{{ d.source }}</td><td>{{ d.id }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% else %}<p class="pad dim">No sample check has run yet.</p>{% endif %}</section>
 {% endblock %}

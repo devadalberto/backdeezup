@@ -26,7 +26,7 @@ def reports_view(request):
 
     ctx = {
         "title": "Reports",
-        "summary": by_state,
+        "summary": [{**row, "label": DriveAsset.State(row["state"]).label} for row in by_state],
         "top_mimes": top_mimes,
         "totals": totals,
         "runs": runs,
