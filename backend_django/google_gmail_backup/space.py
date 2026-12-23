@@ -142,7 +142,7 @@ def prepare(group, picked, important=False, user=None) -> CleanupAuditLog:
     runs().filter(status=READY, started_at__lt=timezone.now() - timedelta(days=1)).delete()
 
     protected, items = protected_senders(), []
-    rows = _in_gmail().filter(match, from_email_normalized__in=picked)
+    rows = _in_gmail().filter(match, from_email_normalized__in=picked).order_by("pk")
     for m in rows.only("subject", "labels", "from_email_normalized", "account_email").iterator():
         reason = keep_reason(m, m.labels, protected, important)
         items.append(CleanupItem(message=m, important="IMPORTANT" in m.labels, reason=reason,

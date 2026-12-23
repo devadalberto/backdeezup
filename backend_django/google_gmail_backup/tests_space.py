@@ -234,6 +234,8 @@ def test_put_back_restores_labels_and_reports_what_failed(box):
 def test_a_problem_stops_the_run_and_it_can_carry_on(box):
     for i in "abc":
         box.add(i)
+    # A change to an indexed column makes PostgreSQL return this row last unless an order is asked for.
+    GmailMessage.objects.filter(gmail_id="a").update(state="DOWNLOADED")
     run = ready()
     box.fail[("trash", "b")] = error(500)
     space.start(run)
