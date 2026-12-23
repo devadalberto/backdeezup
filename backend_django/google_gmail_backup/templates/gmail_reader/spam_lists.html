@@ -1,0 +1,13 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Spam lists{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Spam lists</h1><p>What your mail is compared with. Public lists update by themselves about once a day.</p></div><a class="btn" href="{% url 'mail_spam' %}">Spam senders</a></div>
+<section class="panel"><div class="ph"><h2>Your list</h2></div>
+  <form class="filters pad" method="post" action="{% url 'mail_spam_action' 'add' %}">{% csrf_token %}<input type="search" name="entry" required placeholder="someone@example.com, example.com or /pattern/" aria-label="Address, domain or pattern"><button class="btn">Add</button></form>
+  {% if own %}<div aria-label="Your list" role="region"><table class="t"><thead><tr><th scope="col">Address, domain or pattern</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>{% for e in own %}<tr><th scope="row">{% if e.kind == "PATTERN" %}/{{ e.value }}/{% else %}{{ e.value }}{% endif %}</th><td><form method="post" action="{% url 'mail_spam_action' 'remove' %}">{% csrf_token %}<button class="btn" name="entry" value="{{ e.pk }}" aria-label="Remove {{ e.value }}">Remove</button></form></td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+<section class="panel"><div class="ph"><h2>Public lists</h2></div><div class="scroll" role="region" aria-label="Public lists" tabindex="0"><table class="t"><thead><tr><th scope="col">List</th><th scope="col">Entries</th><th scope="col">Last checked</th><th scope="col">License</th><th scope="col"><span class="sr">Switch</span></th></tr></thead>
+  <tbody>{% for l in lists %}<tr><th scope="row"><a href="{{ l.source.home }}" rel="noreferrer">{{ l.source.name }}</a><small class="dim">{{ l.source.about }}{% if l.row.error %}. {{ l.row.error }}{% endif %}</small></th>
+    <td>{{ l.row.n|default:0|intcomma }}</td><td data-sort="{{ l.row.checked_at|date:'c' }}">{% if l.row.checked_at %}{{ l.row.checked_at|when }}{% else %}Not yet{% endif %}</td><td>{{ l.source.license }}</td>
+    <td><form method="post" action="{% url 'mail_spam_action' 'list' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ l.source.key }}"><button class="btn" name="on" value="{% if l.enabled %}0{% else %}1{% endif %}">{% if l.enabled %}Turn off{% else %}Turn on{% endif %}</button></form></td></tr>{% endfor %}</tbody></table></div></section>
+<p class="dim">The lists are downloaded and compared on this machine. No address from your mail is sent anywhere.</p>
+{% endblock %}

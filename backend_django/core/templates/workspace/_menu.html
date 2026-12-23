@@ -21,6 +21,7 @@
       {% for f in ws.more %}<a href="{% url 'mail_list' %}?folder={{ f.id|urlencode }}"{% if f.on %} aria-current="true"{% endif %}><span>{{ f.name }}</span><small>{{ f.count|intcomma }}</small></a>{% endfor %}</details>{% endif %}
     <a href="{% url 'mail_attachments' %}"{% if request.resolver_match.url_name == "mail_attachments" %} aria-current="page"{% endif %}><span>All attachments</span></a>
     <a href="{% url 'mail_removed' %}"{% if request.resolver_match.url_name == "mail_removed" %} aria-current="page"{% endif %}><span>Trash, spam and deletions</span></a>
+    <a href="{% url 'mail_spam' %}"{% if request.resolver_match.url_name == "mail_spam" %} aria-current="page"{% endif %}><span>Spam senders</span></a>
     {% if ws.labels %}<p>Your labels</p>
     {% for f in ws.labels %}<a href="{% url 'mail_list' %}?folder={{ f.id|urlencode }}"{% if f.on %} aria-current="true"{% endif %}{% if f.child %} class="child"{% endif %}>{% if not f.child %}{% icon "tag" 15 %}{% endif %}<span title="{{ f.name }}">{{ f.name }}</span><small>{{ f.count|intcomma }}</small></a>{% endfor %}{% endif %}
   </nav>

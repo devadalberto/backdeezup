@@ -589,3 +589,56 @@ class SuggestedRule(models.Model):
                 fields=["sender_domain", "signal_type"], name="unique_suggestion_per_domain_signal",
             ),
         ]
+
+
+# ── Spam Senders ──────────────────────────────────────────────────────────────
+
+class SpamList(models.Model):
+    """What was last downloaded from one of the public lists in spam.py, or the owner's own list."""
+
+    key        = models.CharField(max_length=40, unique=True)
+    enabled    = models.BooleanField(default=True)
+    version    = models.CharField(max_length=300, blank=True, default="", help_text="The site's ETag, to skip an unchanged list")
+    checked_at = models.DateTimeField(blank=True, null=True)
+    changed_at = models.DateTimeField(blank=True, null=True)
+    error      = models.CharField(max_length=300, blank=True, default="")
+
+    def __str__(self) -> str:
+        return self.key
+
+
+class SpamListEntry(models.Model):
+    """One address, domain, domain ending or pattern. See sender_lists.py for what each covers."""
+
+    source = models.ForeignKey(SpamList, on_delete=models.CASCADE, related_name="entries")
+    kind   = models.CharField(max_length=10)
+    value  = models.CharField(max_length=1000)
+    unless = models.TextField(blank=True, default="", help_text="Exceptions to a domain ending")
+
+    def __str__(self) -> str:
+        return self.value
+
+    class Meta:
+        verbose_name_plural = "Spam list entries"
+        unique_together     = [("value", "kind", "source")]  # in this order it also serves the lookup by value
+
+
+class SpamSender(models.Model):
+    """A sender in the saved mail that a list names, and what the owner decided about it."""
+
+    class Status(models.TextChoices):
+        FOUND    = "FOUND",    "To review"
+        KEPT     = "KEPT",     "Left alone"
+        SPAM     = "SPAM",     "Spam"
+        NOT_SPAM = "NOT_SPAM", "Not spam"
+
+    email      = models.CharField(max_length=320, unique=True)
+    status     = models.CharField(max_length=10, choices=Status, default=Status.FOUND, db_index=True)
+    found_by   = models.JSONField(default=list, help_text="[list key, entry] pairs")
+    reason     = models.CharField(max_length=200, blank=True, default="", help_text="Why it was left alone")
+    tagged     = models.JSONField(default=list, help_text="Gmail ids that backdeezup labelled, so that it can undo exactly those")
+    found_at   = models.DateTimeField(default=timezone.now)
+    decided_at = models.DateTimeField(blank=True, null=True)
+
+    def __str__(self) -> str:
+        return self.email

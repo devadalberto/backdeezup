@@ -296,6 +296,7 @@ to a daily/weekly preset — it doesn't add new ones):
 | `task_run_cleanup_rules` | 3x/day (06:00, 12:00, 18:00 UTC) | Yes |
 | `task_integrity_check` (Phase 31) | Weekly Monday 03:00 UTC | Yes (`INTEGRITY_CHECK_ENABLED`) |
 | `task_recognize_scans` | Hourly at :10, for about 20 minutes | Yes (`RECOGNIZE_SCANS`) |
+| `task_spam_senders` | Every 6 hours at :45; downloads each list at most every 20 hours | Yes (`SPAM_LISTS`) |
 | `task_check_backup_freshness` (Phase 33) | Hourly | No (`NOTIFY_STALE_BACKUP_HOURS=0`) |
 | `task_restore_smoke_test` (Phase 37) | Weekly Monday 04:30 UTC | No (`RESTORE_SMOKE_TEST_ENABLED=0`) |
 | `task_db_backup` (Phase 38) | Weekly Sunday 04:00 UTC | No (`DB_BACKUP_ENABLED=0`) |
