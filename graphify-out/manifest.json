@@ -1,938 +1,1964 @@
 {
-  "/home/saitama/repos/github/devadalberto/backdeezup/main.py": {
-    "mtime": 1790487097.7676282,
-    "hash": "a9bdcc197c3deb16a3a4b9d27d4d337f"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/dev.ps1": {
-    "mtime": 1790487097.757864,
-    "hash": "2c8206d76c00ead53de387913775d04e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/run_pipeline.py": {
-    "mtime": 1790487097.7676282,
-    "hash": "92f844559e04e07748c0032b31275e38"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/celery_app.py": {
-    "mtime": 1790505123.6045296,
-    "hash": "10d32e382b51f060e720f03f2914a629"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/manage.py": {
-    "mtime": 1790487097.757864,
-    "hash": "09ce28f22db4398409f377833475117f"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/conftest.py": {
-    "mtime": 1790487097.757864,
-    "hash": "5e29a89576a739b2fc469466d1de3b77"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/tests_smoke.py": {
-    "mtime": 1790557538.5366282,
-    "hash": "8de999944464cbf9cc72e33c3eadb9f9"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/schemas.py": {
-    "mtime": 1790487097.757864,
-    "hash": "0f45cf0f8c5c381144b0f01ea7ee6153"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/apps.py": {
-    "mtime": 1790487097.757864,
-    "hash": "50ee4067640e51e995fa27760466d87e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/wagtail_hooks.py": {
-    "mtime": 1790487097.757864,
-    "hash": "1c3296ea7f73c9dcce7bb3629fdfde0b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/tests.py": {
-    "mtime": 1790487097.757864,
-    "hash": "aafb36cbc26083cbc5db466a584ae73d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/api.py": {
-    "mtime": 1790487097.757864,
-    "hash": "8ff3506a2da61ead2bc9904dcb51d89b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/pages.py": {
-    "mtime": 1790487097.757864,
-    "hash": "2f517198f20d5257103c6798b71a8f4c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/views.py": {
-    "mtime": 1790487097.757864,
-    "hash": "ab5da55269c606e998262e99e19635e4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/models.py": {
-    "mtime": 1790487097.757864,
-    "hash": "afe397005c162c08fd8e056b02f06faf"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/migrations/0002_mediagallerypage_photoreviewpage_vaulthomepage_and_more.py": {
-    "mtime": 1790487097.757864,
-    "hash": "2a33d165ac9d502465d219457820db26"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/migrations/0001_initial.py": {
-    "mtime": 1790487097.757864,
-    "hash": "4c26d7cb5802b0e2455460dbc3c25712"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/migrations/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/migrations/0003_add_sha256_to_vault_models.py": {
-    "mtime": 1790487097.757864,
-    "hash": "1f7a50c53f0981de2fb5fbb329f19b2c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/static/media_vault/js/listing_controls.js": {
-    "mtime": 1790487097.757864,
-    "hash": "4af10b40e21098de918603a401f03fda"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/management/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/management/commands/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/management/commands/import_media.py": {
-    "mtime": 1790487097.757864,
-    "hash": "a5cfe8facdc3fb364518b730e272eaee"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/management/commands/audit_duplicates.py": {
-    "mtime": 1790557538.5366282,
-    "hash": "bb98bfd9357711b69b330b3676e4866d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/apps.py": {
-    "mtime": 1790487097.757864,
-    "hash": "3e3fdcf0c69ac258989a089ea2471bec"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/admin.py": {
-    "mtime": 1790487097.757864,
-    "hash": "204e4629777f3f01a3f10e051fa5760c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/models.py": {
-    "mtime": 1790487097.757864,
-    "hash": "3381c999f492c2aff943ff743184246d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/migrations/0001_initial.py": {
-    "mtime": 1790487097.757864,
-    "hash": "b4081f72b9830341c291bc77f918cf57"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/migrations/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/migrations/0002_create_table_from_auth_user.py": {
-    "mtime": 1790514679.62034,
-    "hash": "84764dab71171492c1cceb5cd32b5251"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_notify_wiring.py": {
-    "mtime": 1790502452.1035118,
-    "hash": "575765beb2f18c271c9e06e7b8c51d16"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/htmx_views.py": {
-    "mtime": 1790487097.757864,
-    "hash": "649c0710bca958684099f95223baac92"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_analyze_mail_patterns.py": {
-    "mtime": 1790627133.264608,
-    "hash": "6f87d036ee1eb7cfa281f582b8778cca"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_regression.py": {
-    "mtime": 1790557538.5366282,
-    "hash": "fab875a8b7690a3a80ed5860576857f4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/apps.py": {
-    "mtime": 1790487097.757864,
-    "hash": "f16ff7214f1d34a53dd2e5ffe64d2bc6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/admin.py": {
-    "mtime": 1790627086.9929388,
-    "hash": "de21aa5fae8ddb3b93756464bae82a42"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_cleanup_safeguards.py": {
-    "mtime": 1790626872.158401,
-    "hash": "b82471d728e258c7c0d15b628dd2d2b6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/admin_views.py": {
-    "mtime": 1790487097.757864,
-    "hash": "79dc90d7405ca1d101ca72441c415600"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/query_compiler.py": {
-    "mtime": 1790487097.757864,
-    "hash": "ef67b8ef6a9a8ac0cbab2bcde739d801"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests.py": {
-    "mtime": 1790487097.757864,
-    "hash": "eddc9c6307ad9b054d64fa76783bd113"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/services_rules.py": {
-    "mtime": 1790626894.9556782,
-    "hash": "a0529059b4ae260010a94b844968fd6b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/api.py": {
-    "mtime": 1790615836.7208889,
-    "hash": "d664e737cae137c27c5166d72fc15f02"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tasks.py": {
-    "mtime": 1790502310.5683148,
-    "hash": "45668e52917b5ef953176205647200e5"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_reconciliation.py": {
-    "mtime": 1790573256.7829084,
-    "hash": "efbdc3ec022dcd24e3a59497b2e1fc8e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_undo_protect.py": {
-    "mtime": 1790503582.6630797,
-    "hash": "812201e43137f9902cd752004610036b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/services_gmail.py": {
-    "mtime": 1790503471.9395745,
-    "hash": "7847f754c362fdd92923efdff99617cf"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/exports.py": {
-    "mtime": 1790487097.757864,
-    "hash": "51faf45ca67b6e84587088c1d3d8b613"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/models.py": {
-    "mtime": 1790626993.6316712,
-    "hash": "9b8f648c576dd540213e052e3065e04a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/tests_schemas.py": {
-    "mtime": 1790487097.757864,
-    "hash": "bdf0b89d160babc39eeec19a2a411c9f"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/scheduler.py": {
-    "mtime": 1790487097.757864,
-    "hash": "a71f441cca4b61e02e690cb0fa8bab4b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/schemas.py": {
-    "mtime": 1790487097.757864,
-    "hash": "9ef7ae8148cbbdada3dfdbf65c1863eb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0006_model_hardening_textchoices_indexes_constraints.py": {
-    "mtime": 1790487097.757864,
-    "hash": "4ea369a5b8ac5fd4ded36c32538dabac"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0011_phase34_cleanup_safeguards.py": {
-    "mtime": 1790503050.4222815,
-    "hash": "d0b4487a123f2dc234125963f9206a74"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0012_phase35_cleanup_undo.py": {
-    "mtime": 1790503466.8158438,
-    "hash": "ddffe8a101d0cc6f88fa78400d3fb744"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0013_suggestedrule.py": {
-    "mtime": 1790626996.911837,
-    "hash": "c850847ae69b49f63c077a97725cf209"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0004_rulecondition.py": {
-    "mtime": 1790487097.757864,
-    "hash": "1a46dd335c5a8ead77db8236401b8e5f"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0001_initial.py": {
-    "mtime": 1790487097.757864,
-    "hash": "77f5094501311908c9ff4b87775505c4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0003_protectedsender_alter_gmailattachment_options_and_more.py": {
-    "mtime": 1790487097.757864,
-    "hash": "73544a9ab3d8f11feb8fc2c9632d1f79"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0002_alter_gmailmessage_from_address_and_more.py": {
-    "mtime": 1790487097.757864,
-    "hash": "0bb1e64d835f0a9cd6874ec6fbfca671"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0007_soft_delete_reconciliation.py": {
-    "mtime": 1790487097.757864,
-    "hash": "ebd5bf17a36c8d0a504521b3058eb2eb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0005_cleanupauditlog_affected_ids_truncated_and_more.py": {
-    "mtime": 1790487097.757864,
-    "hash": "34b0ed6652eec0023daafa0924d44e2e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0009_add_from_email_normalized.py": {
-    "mtime": 1790487097.757864,
-    "hash": "fa344bff9528889824aae1dca03cd7bb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0008_add_last_error_to_sync_state.py": {
-    "mtime": 1790487097.757864,
-    "hash": "5280bee156dac0c3ab9949b6802e1ccb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/migrations/0010_add_token_path_to_sync_state.py": {
-    "mtime": 1790487097.757864,
-    "hash": "435fb288fa794f80b7c214c188273a0b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "68b329da9893e34099c7d8ad5cb9c940"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/gmail_pipeline.py": {
-    "mtime": 1790555861.5506253,
-    "hash": "874128321dccde9f92453de9447d8be1"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/setup_gmail_watch.py": {
-    "mtime": 1790487097.757864,
-    "hash": "cde56420116364301094e6127b5a575b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/seed_rules.py": {
-    "mtime": 1790487097.757864,
-    "hash": "a1fe7c79b7cb95d20758aeeb9e5c195e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/analyze_mail_patterns.py": {
-    "mtime": 1790627067.823208,
-    "hash": "9e0af514f27fc4cfb7907907290dc2f2"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/seed_smart_rules.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d826c1d19566dddc1f2315d66b6c71da"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "68b329da9893e34099c7d8ad5cb9c940"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/empty_gmail_trash.py": {
-    "mtime": 1790612321.596962,
-    "hash": "1aecf319252b1c65c91f149b1eb3b851"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/extract_attachments.py": {
-    "mtime": 1790487097.757864,
-    "hash": "0855e03bb1fc1768ed0182817b02edd3"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/run_cleanup.py": {
-    "mtime": 1790612316.2667398,
-    "hash": "7ded9333f114aae1c0b9fb010ab67e9d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/management/commands/seed_inbox_rules.py": {
-    "mtime": 1790487097.757864,
-    "hash": "003c720b3470ab0c3b14f9090616bfb2"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/config/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/config/asgi.py": {
-    "mtime": 1790487097.757864,
-    "hash": "63d5777b090ac063ecd29c3dfa786ba5"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/config/urls.py": {
-    "mtime": 1790504241.8439121,
-    "hash": "4e65142e4b826b17002ee74e6f7d7e6e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/config/settings.py": {
-    "mtime": 1790546527.6677763,
-    "hash": "926b79cee4741e365de36feb57415355"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/config/wsgi.py": {
-    "mtime": 1790487097.757864,
-    "hash": "412e3606d946f0fb4dbc98443c4cf8bb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/services_google.py": {
-    "mtime": 1790557538.5366282,
-    "hash": "4940a60f76a55124d72a23d39476a62e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/apps.py": {
-    "mtime": 1790487097.757864,
-    "hash": "0130284209d123d9c8ae19b957fd1794"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/admin.py": {
-    "mtime": 1790504277.5414076,
-    "hash": "fced075add6d4bd450faf3182baeb8c4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/tests_unit.py": {
-    "mtime": 1790487097.757864,
-    "hash": "916e349c390c6047901538457ab90edd"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/admin_views.py": {
-    "mtime": 1790487097.757864,
-    "hash": "a52a624a8a6a3fefd5b95a69018f84b6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/tests.py": {
-    "mtime": 1790487097.757864,
-    "hash": "f440a38fe1cbb9ebd21f6fe962a02008"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/admin_ops.py": {
-    "mtime": 1790487097.757864,
-    "hash": "9adea64358edc6d3f20a5823ca82851c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/api.py": {
-    "mtime": 1790508454.5833051,
-    "hash": "d28cc19d8d724b25dbb93c0a20eb7a99"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/tests_resumable_download.py": {
-    "mtime": 1790508637.7186222,
-    "hash": "672b011962b16a02cac0c4192418c147"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/tasks.py": {
-    "mtime": 1790508461.608133,
-    "hash": "3df0f4a6a1df8860ebdda2ad02e2fbb7"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/utils.py": {
-    "mtime": 1790487097.757864,
-    "hash": "5f24af1c893374e1ae1b27bd6f70f242"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/views.py": {
-    "mtime": 1790487097.757864,
-    "hash": "0f111d35a3b2ddf4ceaec3699aee0c52"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/models.py": {
-    "mtime": 1790487097.757864,
-    "hash": "6c57bb877e726a293b805ce01ff125d6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/migrations/0003_model_hardening_textchoices_indexes_constraints.py": {
-    "mtime": 1790487097.757864,
-    "hash": "a4aa4acd534895944d45dbfa75389147"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/migrations/0002_alter_driveasset_state_and_more.py": {
-    "mtime": 1790487097.757864,
-    "hash": "1db26d3b835eae0f209786fbc73b0aea"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/migrations/0001_initial.py": {
-    "mtime": 1790487097.757864,
-    "hash": "29ddd8d020fb46e43998f634b6546990"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/migrations/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/management/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/management/commands/drive_pipeline.py": {
-    "mtime": 1790557538.5469618,
-    "hash": "62e8f83ea01a32224e25652e49c8997a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/management/commands/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_part_cleanup.py": {
-    "mtime": 1790508562.640547,
-    "hash": "fda497384a12e95ba8b71220564331ba"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_health.py": {
-    "mtime": 1790500999.202271,
-    "hash": "af041fbdeced1bdb1d44baf297f7409d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_dashboard.py": {
-    "mtime": 1790500997.009131,
-    "hash": "8b6fdfd8f9d22924a2fc704cd042abfd"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/notify.py": {
-    "mtime": 1790502313.9960146,
-    "hash": "f6902f807bb24192a92c83b2ca6ac85c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/verification.py": {
-    "mtime": 1790498679.7804604,
-    "hash": "51368f4dff0f9d066ad1557be1a09610"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/apps.py": {
-    "mtime": 1790487097.757864,
-    "hash": "154f9da716171d54b69006b760ae05e5"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_verification.py": {
-    "mtime": 1790508549.7600408,
-    "hash": "9d11df848daf73c5ad59a3aef5632b4c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_notify.py": {
-    "mtime": 1790502395.045317,
-    "hash": "c9850430cbca4503121ba775f8f9689a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/restore.py": {
-    "mtime": 1790504701.684076,
-    "hash": "2944e9399ebb5d483de10a4a05edb64c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/health.py": {
-    "mtime": 1790489396.773322,
-    "hash": "a981ac207454d8039a4d4a2f0c7e4877"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/labels.py": {
-    "mtime": 1790489754.5814128,
-    "hash": "10cee86670d1f1a7e1af3f69f3087812"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/__init__.py": {
-    "mtime": 1790487097.757864,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/errors.py": {
-    "mtime": 1790491329.8274887,
-    "hash": "e6a07f8db61eb6ca18bf9f467746f8f8"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_export.py": {
-    "mtime": 1790504375.4697685,
-    "hash": "9ce2e17dab6d87513882d162622f21ad"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_actions.py": {
-    "mtime": 1790500990.9429855,
-    "hash": "2dd5d94235ce3f582261e4a5bd4c5ef6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_setup_wizard2.py": {
-    "mtime": 1790557538.5366282,
-    "hash": "d1e19e65ab4060edd8a954eecef8cd35"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_db_backup.py": {
-    "mtime": 1790505177.189188,
-    "hash": "bf7f7558db5c42229a3d73eeaf7e8ceb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tasks.py": {
-    "mtime": 1790508492.5209835,
-    "hash": "14c716d2b6c2fe8be8f67cf9d29630e6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_tasks.py": {
-    "mtime": 1790502432.2419872,
-    "hash": "9369da4482ad030710ab95b53b1612ab"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_errors.py": {
-    "mtime": 1790489278.4656832,
-    "hash": "ba082411dd4d4c7ef84b489d01889cea"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_labels.py": {
-    "mtime": 1790489766.9461064,
-    "hash": "d0c31fe3f4827977cec06538c5ca5940"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_restore.py": {
-    "mtime": 1790504755.5942433,
-    "hash": "a84c8d9575d8cb5e567ae41c60b25e66"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_setup.py": {
-    "mtime": 1790497508.3249218,
-    "hash": "dd9688d755cb68ee23b34e40ff3c5d7d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_timezone.py": {
-    "mtime": 1790489166.7778633,
-    "hash": "8856cea93ae8c6fb998bc745d944796a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/export.py": {
-    "mtime": 1790504167.3620913,
-    "hash": "e712b57c8618191e73df5853c8efbd24"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_setup_internals.py": {
-    "mtime": 1790498021.2765005,
-    "hash": "191410e66dca5450323974ab4b36cada"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/storage.py": {
-    "mtime": 1790616867.7869706,
-    "hash": "9af7f62f083b75ff5349e6c83373ffc4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/dashboard.py": {
-    "mtime": 1790500926.2902439,
-    "hash": "af8add236f5a14ba16b0d5421342b84d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_ratelimit.py": {
-    "mtime": 1790509953.7133167,
-    "hash": "28cde0be692f65bdb015c3981a607567"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/ratelimit.py": {
-    "mtime": 1790509548.0780509,
-    "hash": "47a51c3655eff0c12b908e3f1e843e27"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/views.py": {
-    "mtime": 1790504219.3507357,
-    "hash": "f650d0cb831fd57c058f8465c4dc0edf"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/oauth.py": {
-    "mtime": 1790496870.8421338,
-    "hash": "72b4896e50837440281b2ee723b1a1d8"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/models.py": {
-    "mtime": 1790504187.3937237,
-    "hash": "f967b5742f264aeeef75613b9c272514"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/actions.py": {
-    "mtime": 1790504708.1168284,
-    "hash": "6f4d507c137c36d64d7453fc27432fcb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_oauth.py": {
-    "mtime": 1790546470.2806802,
-    "hash": "03f4f3fe450e03318cb4281fa4a5a0f4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/tests_storage.py": {
-    "mtime": 1790502425.030578,
-    "hash": "643a94b49f00765616a272d7b92eb6bf"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/migrations/0003_phase36_exportjob.py": {
-    "mtime": 1790504191.5066078,
-    "hash": "0f313fd82329881463d95490a38366ec"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/migrations/0002_integrityrun.py": {
-    "mtime": 1790498758.2554443,
-    "hash": "b63d6f79b752158804dee46eb237025c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/migrations/0001_initial.py": {
-    "mtime": 1790496275.941087,
-    "hash": "a7f638facb90c41c23c4ac84e1fe53c4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/migrations/__init__.py": {
-    "mtime": 1790491957.5260408,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/setup/validators.py": {
-    "mtime": 1790491925.4346738,
-    "hash": "7382d1cacbb967dd838e119cc4b7f84a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/setup/schedule.py": {
-    "mtime": 1790496832.2036047,
-    "hash": "ba13b74bf2bd50c19c4b7f6d5c15d013"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/setup/__init__.py": {
-    "mtime": 1790491925.4346738,
-    "hash": "d41d8cd98f00b204e9800998ecf8427e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/setup/forms.py": {
-    "mtime": 1790497996.2143404,
-    "hash": "8cafb856060c5a12c5e7f1f4996cf115"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/setup/views.py": {
-    "mtime": 1790498169.039746,
-    "hash": "ad252f15743308dc7c6bc4272d8b9bcc"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/setup/test_backup.py": {
-    "mtime": 1790496844.7123094,
-    "hash": "867cf2993868e7bf005976b3020cedd4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/scripts/gen_config_ref.py": {
-    "mtime": 1790512196.989992,
-    "hash": "ae0f98a6e718d78aa05dff3191eab305"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/README.md": {
-    "mtime": 1790556939.630776,
-    "hash": "a17af88e1cf42bc0e4ac7131e2e738d9"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/CHANGELOG.md": {
-    "mtime": 1790627220.0468352,
-    "hash": "446a11c6b821cdcc4a0141ae9144ce84"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/mkdocs.yml": {
-    "mtime": 1790513027.2764819,
-    "hash": "09b0154cd42fcb50c0d07d54f5f34257"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docker-compose.yml": {
-    "mtime": 1790582166.0256991,
-    "hash": "3b66b9cb41f1b759732a753db77dd76d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/URL_INDEX.md": {
-    "mtime": 1790487097.757864,
-    "hash": "051e46ed5fde78007c812436d64b9755"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/requirements.txt": {
-    "mtime": 1790487097.7676282,
-    "hash": "e6beabcc6df511db62d2a8bdb5a73a3f"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/upgrading.md": {
-    "mtime": 1790515393.5791597,
-    "hash": "281206d95e5d507cab766afa702acf7c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/acknowledgements.md": {
-    "mtime": 1790544295.9752982,
-    "hash": "a738651234a4619d859931093f59df5f"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/setup.md": {
-    "mtime": 1790487097.757864,
-    "hash": "65b6256815f1e2938b9f050f5e25b7ec"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/changelog.md": {
-    "mtime": 1790487097.757864,
-    "hash": "30d7b50d21ef0a826853b473148a6f75"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/contributing.md": {
-    "mtime": 1790487097.757864,
-    "hash": "d56b817da58968a193377ad4696666ca"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/operations.md": {
-    "mtime": 1790609846.9624827,
-    "hash": "ee376a3c200a525c31740e5617d682a4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/dev-quickstart.md": {
-    "mtime": 1790510964.6487372,
-    "hash": "e0d2e4e287c762108f7d694d84879469"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/cms.md": {
-    "mtime": 1790487097.757864,
-    "hash": "9f430307c84bd874b29fea9aa46c29f3"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/project-comparison.md": {
-    "mtime": 1790487097.757864,
-    "hash": "c0887816a3e98aa159bf6019c34c63e8"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/api.md": {
-    "mtime": 1790487097.757864,
-    "hash": "e33c03101b1ec408514575bcf3441cee"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/deployment.md": {
-    "mtime": 1790515343.9267125,
-    "hash": "5fcc112494b84ddb4d31898c2d504b2d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/index.md": {
-    "mtime": 1790511214.70069,
-    "hash": "1d52f0a8e6f61cc4768b156413d24b92"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/authentication.md": {
-    "mtime": 1790487097.757864,
-    "hash": "49d49cc5726316656de28aaa7619879d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/disaster-recovery.md": {
-    "mtime": 1790512326.5500658,
-    "hash": "70ac50c901d6100d9f3b679ba27363ce"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/installation.md": {
-    "mtime": 1790487097.757864,
-    "hash": "99a4c7025565dea675b90f5332ebb6fc"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/handover.md": {
-    "mtime": 1790487097.757864,
-    "hash": "b2ec61e409e21eafd66edcb62ab5f071"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/configuration.md": {
-    "mtime": 1790513466.0303197,
-    "hash": "207c5f2795318eaafbb48f7246a04444"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/states.md": {
-    "mtime": 1790498753.3049545,
-    "hash": "d75469ef915418e196c55f74d9d5dc90"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/releases.md": {
-    "mtime": 1790515445.414446,
-    "hash": "01da9bf638e121416a02ebdec094885d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/quickstart.md": {
-    "mtime": 1790487097.757864,
-    "hash": "8b2c3d0dc3ce53e207bd43127a2be203"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/data-model.md": {
-    "mtime": 1790487097.757864,
-    "hash": "935e4444dce2925d8450cede026fc3bb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/architecture.md": {
-    "mtime": 1790616648.7979403,
-    "hash": "8aacce7590c8adc7465422d09877d577"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/architecture/backdeezup-architecture.html": {
-    "mtime": 1790616597.9880152,
-    "hash": "13b27600e3f8338f0ae92c73d9dda3d8"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/TODO.md": {
-    "mtime": 1790627212.2763875,
-    "hash": "a0f1cba3b288290b0a105a3b13d2f2fa"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/GOALS_DONE.md": {
-    "mtime": 1790627435.3349564,
-    "hash": "817ccdaf5070522cc6a63bf05480edff"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/AGENTS.md": {
-    "mtime": 1790487097.757864,
-    "hash": "da79aa9343cd2b362206f03762160abc"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/CLAUDE.md": {
-    "mtime": 1790487097.757864,
-    "hash": "fe915e01e1fc6ee6600fc9c899b3171a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/GOALS_TODOS.md": {
-    "mtime": 1790627209.376224,
-    "hash": "ec07b3643d4ffff37d1c9d7ac0bcb7ab"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/GEMINI.md": {
-    "mtime": 1790487097.757864,
-    "hash": "da79aa9343cd2b362206f03762160abc"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/docs/ai-dev/GOALS.md": {
-    "mtime": 1790627448.555653,
-    "hash": "8de3142a068e734618ca87beae686baa"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/media_vault_mediagallerypage.html": {
-    "mtime": 1790487097.757864,
-    "hash": "998c448ef62b4d3517e4bfecc0a351a6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/base.html": {
-    "mtime": 1790487097.757864,
-    "hash": "77caf64e12de8b128f7609f8c9dd9fa6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/media_vault_videoreviewpage.html": {
-    "mtime": 1790487097.757864,
-    "hash": "473143effb26c74973aa4f164ed52724"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/vault_ops.html": {
-    "mtime": 1790487097.757864,
-    "hash": "b7de1b29782c6910240462051d1af3c7"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/media_vault_vaulthomepage.html": {
-    "mtime": 1790487097.757864,
-    "hash": "2c1cc7ff4851262d584b5fba08ea4b8c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/media_vault_photoreviewpage.html": {
-    "mtime": 1790487097.757864,
-    "hash": "b9fd580deb2b3a8a39ba6c4bf0a3560e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/review.html": {
-    "mtime": 1790487097.757864,
-    "hash": "1e5a7b22251b883ca7bb0cfc0302a074"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/blocks/video_gallery_block.html": {
-    "mtime": 1790487097.757864,
-    "hash": "eba273c8377be8bb93a311b20e457ae6"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/blocks/video_block.html": {
-    "mtime": 1790487097.757864,
-    "hash": "2c05fffb61dc48ae54fa8818bde173ae"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/blocks/captioned_image.html": {
-    "mtime": 1790487097.757864,
-    "hash": "13b3b47cbabd7a61ca9f3d5267bec5bf"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/blocks/audio_block.html": {
-    "mtime": 1790487097.757864,
-    "hash": "451e18c3c4f8be1ed3e618d6df674191"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media_vault/templates/media_vault/blocks/gallery_block.html": {
-    "mtime": 1790487097.757864,
-    "hash": "671333ec89688c83a670ef382a945a63"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/accounts/migrations/MIGRATION_GUIDE.md": {
-    "mtime": 1790487097.757864,
-    "hash": "ac766eec1fad805a6b6e32f5300e97c7"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/templates/admin/gmail/dashboard.html": {
-    "mtime": 1790503552.0288193,
-    "hash": "a235baae917f6c40ddbca01f398e4f56"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/templates/admin/gmail/ops.html": {
-    "mtime": 1790615723.9855719,
-    "hash": "72f3fe35de2cacace3517362e35c87eb"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/templates/admin/gmail/rule_builder.html": {
-    "mtime": 1790487097.757864,
-    "hash": "2c0d2aa452efd6ec0a974409508693ce"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/templates/admin/gmail/partials/gmail_progress.html": {
-    "mtime": 1790487097.757864,
-    "hash": "669d2ce9fcbf3d5fe126a9e90e236fe0"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/templates/admin/gmail/partials/cleanup_status.html": {
-    "mtime": 1790487097.757864,
-    "hash": "05faf52baab29bf47ecaa46815ba548c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_gmail_backup/templates/admin/gmail/partials/audit_log.html": {
-    "mtime": 1790503542.3320687,
-    "hash": "c62dd71b4522cb22e2cbe85e6b95809a"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/templates/admin/base_site.html": {
-    "mtime": 1790487097.757864,
-    "hash": "0cccf581448699857387ee71f12d9c13"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/templates/wagtailsnippets/snippets/media_vault/vaultimage/index_results.html": {
-    "mtime": 1790487097.757864,
-    "hash": "c853029d5feb870b8bcc4c67c8175857"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/templates/wagtailadmin/base.html": {
-    "mtime": 1790487097.757864,
-    "hash": "fa67fa89a0438e9b4143897d2255c799"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/templates/query.html": {
-    "mtime": 1790487097.757864,
-    "hash": "8e65b8466b6e080df6df24f123577281"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/templates/admin/gmb_ops.html": {
-    "mtime": 1790487097.757864,
-    "hash": "655c7f8a6badd1cb0cf1c50ff2d8e776"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/templates/admin/ops_console.html": {
-    "mtime": 1790487097.757864,
-    "hash": "34cbbfd399ddae113120598237465376"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/google_media_backup/templates/admin/reports.html": {
-    "mtime": 1790487097.757864,
-    "hash": "5d1344a2bd55480dbdd05a8bd01a28a1"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_schedule.html": {
-    "mtime": 1790497461.3775694,
-    "hash": "6836da53b2e92d37d6bca08e29e1b83c"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/dashboard.html": {
-    "mtime": 1790504716.6689763,
-    "hash": "23430292550b7e788d24b0f466841a3e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_welcome.html": {
-    "mtime": 1790491942.32781,
-    "hash": "f0d9b8accc0083bc8f789fd64b4c6ed3"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_services.html": {
-    "mtime": 1790497461.3775694,
-    "hash": "50f744c9189e2b46cfa8e590c01c2d67"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_admin.html": {
-    "mtime": 1790491942.32781,
-    "hash": "6748a71cb47a18c271243f9f58e818ea"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_test.html": {
-    "mtime": 1790497461.3775694,
-    "hash": "ba96a10684672422f86cc9416f38496b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/connect.html": {
-    "mtime": 1790491388.7933407,
-    "hash": "8827b2def30074e133a894663ab37202"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/landing.html": {
-    "mtime": 1790489600.829588,
-    "hash": "91eb9d4b0544d767bfc9ac9f54cb2e7e"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/export_status.html": {
-    "mtime": 1790504235.1905289,
-    "hash": "a28746cd58192e7861fa250f99f6178b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/verification.html": {
-    "mtime": 1790498724.2100387,
-    "hash": "00050d0e4dee4a698162cc6e60c6f9fd"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_connect.html": {
-    "mtime": 1790497461.3775694,
-    "hash": "16528d45a2c468746c53c1c30e027601"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/setup_storage.html": {
-    "mtime": 1790497461.3775694,
-    "hash": "98d79765924ba8544d437ce4c45590a4"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/health.html": {
-    "mtime": 1790500952.2018144,
-    "hash": "5ee9a40a5b41afb1eef090cc9c39717d"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/partials/stats.html": {
-    "mtime": 1790487097.757864,
-    "hash": "9e7e67b1e7215ae9d2a9a18952194e4b"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/partials/nav.html": {
-    "mtime": 1790498729.710244,
-    "hash": "fe5e99b7c31d6995f95434dccec982fa"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/partials/dashboard_cards.html": {
-    "mtime": 1790500939.301918,
-    "hash": "bf0408ed681f13f70b9867d310dde5de"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/partials/export_status.html": {
-    "mtime": 1790504226.3591926,
-    "hash": "c053aeb063833b660ca9eabf178fd5e8"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/core/templates/core/partials/action_result.html": {
-    "mtime": 1790491129.8077736,
-    "hash": "494f530fec07701527511b4174ffd7fc"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/media/video/abc1/ab/abc123.mp4": {
-    "mtime": 1790627156.7243445,
-    "hash": "8d777f385d3dfec8815d20f7496026dc"
-  },
-  "/home/saitama/repos/github/devadalberto/backdeezup/backend_django/media/video/abc1/ab/abc123.mp4": {
-    "mtime": 1790510120.0490952,
-    "hash": "8d777f385d3dfec8815d20f7496026dc"
+  ".claude/settings.json": {
+    "mtime": 1798004615.6716156,
+    "seen": 1798004620.2759054,
+    "ast_hash": "9276b535256dc065bd7b8b84e15abd95",
+    "semantic_hash": ""
+  },
+  ".codex/hooks.json": {
+    "mtime": 1798004615.6716156,
+    "seen": 1798004620.275912,
+    "ast_hash": "320706584e2cda077a181a6d7e6b1b06",
+    "semantic_hash": ""
+  },
+  ".gemini/settings.json": {
+    "mtime": 1798004615.6716156,
+    "seen": 1798004620.2759147,
+    "ast_hash": "8ce69198b56a0694f81e85bd4f33373b",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1798004615.6740956,
+    "seen": 1798004620.2759163,
+    "ast_hash": "538a1d71bf937cd4cbf18c9d72d3ab1d",
+    "semantic_hash": ""
+  },
+  ".github/workflows/gh-pages.yml": {
+    "mtime": 1798004615.674241,
+    "seen": 1798004620.2759175,
+    "ast_hash": "22e88f31a8e6bfe6c47a4ebb5d624c6c",
+    "semantic_hash": ""
+  },
+  ".github/workflows/release.yml": {
+    "mtime": 1798004615.674241,
+    "seen": 1798004620.275919,
+    "ast_hash": "626166a7e476b94c71b237c02fc4aae5",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/__init__.py": {
+    "mtime": 1798004615.6755261,
+    "seen": 1798004620.2759204,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/admin.py": {
+    "mtime": 1798004615.6755626,
+    "seen": 1798004620.2759216,
+    "ast_hash": "204e4629777f3f01a3f10e051fa5760c",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/apps.py": {
+    "mtime": 1798004615.6755626,
+    "seen": 1798004620.2759228,
+    "ast_hash": "3e3fdcf0c69ac258989a089ea2471bec",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/migrations/0001_initial.py": {
+    "mtime": 1798004615.6755626,
+    "seen": 1798004620.2759237,
+    "ast_hash": "b4081f72b9830341c291bc77f918cf57",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/migrations/0002_create_table_from_auth_user.py": {
+    "mtime": 1798004615.6757736,
+    "seen": 1798004620.2759247,
+    "ast_hash": "84764dab71171492c1cceb5cd32b5251",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/migrations/__init__.py": {
+    "mtime": 1798004615.6757736,
+    "seen": 1798004620.275926,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/models.py": {
+    "mtime": 1798004615.6757736,
+    "seen": 1798004620.2759273,
+    "ast_hash": "3381c999f492c2aff943ff743184246d",
+    "semantic_hash": ""
+  },
+  "backend_django/celery_app.py": {
+    "mtime": 1798004615.6757736,
+    "seen": 1798004620.2759285,
+    "ast_hash": "26fec60dff8af5e7618b2f8e0da8e51e",
+    "semantic_hash": ""
+  },
+  "backend_django/config/__init__.py": {
+    "mtime": 1798004615.6757736,
+    "seen": 1798004620.2759297,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/config/asgi.py": {
+    "mtime": 1798004615.6761072,
+    "seen": 1798004620.2759306,
+    "ast_hash": "63d5777b090ac063ecd29c3dfa786ba5",
+    "semantic_hash": ""
+  },
+  "backend_django/config/settings.py": {
+    "mtime": 1798004615.6761072,
+    "seen": 1798004620.2759316,
+    "ast_hash": "6c8b352a32d1c74dbe2598ae7f0937d7",
+    "semantic_hash": ""
+  },
+  "backend_django/config/urls.py": {
+    "mtime": 1798004615.6761072,
+    "seen": 1798004620.2759328,
+    "ast_hash": "93953d5e8eb1c930697b21971127d418",
+    "semantic_hash": ""
+  },
+  "backend_django/config/wsgi.py": {
+    "mtime": 1798004615.6761072,
+    "seen": 1798004620.2759337,
+    "ast_hash": "412e3606d946f0fb4dbc98443c4cf8bb",
+    "semantic_hash": ""
+  },
+  "backend_django/conftest.py": {
+    "mtime": 1798004615.6761072,
+    "seen": 1798004620.2759347,
+    "ast_hash": "11a20bafea399614094ca3190ddcab25",
+    "semantic_hash": ""
+  },
+  "backend_django/core/__init__.py": {
+    "mtime": 1798004615.6761072,
+    "seen": 1798004620.275936,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/core/actions.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759368,
+    "ast_hash": "6f4d507c137c36d64d7453fc27432fcb",
+    "semantic_hash": ""
+  },
+  "backend_django/core/apps.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759383,
+    "ast_hash": "e8684e7246a336a26261d12c2a255588",
+    "semantic_hash": ""
+  },
+  "backend_django/core/context_processors.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759392,
+    "ast_hash": "4362246f287445260a2437571ebd323d",
+    "semantic_hash": ""
+  },
+  "backend_django/core/dashboard.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759402,
+    "ast_hash": "4c2bc4e295fe1d531dfd7094bcb18a42",
+    "semantic_hash": ""
+  },
+  "backend_django/core/errors.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759414,
+    "ast_hash": "e6a07f8db61eb6ca18bf9f467746f8f8",
+    "semantic_hash": ""
+  },
+  "backend_django/core/export.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759423,
+    "ast_hash": "e712b57c8618191e73df5853c8efbd24",
+    "semantic_hash": ""
+  },
+  "backend_django/core/health.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759435,
+    "ast_hash": "a981ac207454d8039a4d4a2f0c7e4877",
+    "semantic_hash": ""
+  },
+  "backend_django/core/labels.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759447,
+    "ast_hash": "47e09468746faa99054f74aaeb1555f2",
+    "semantic_hash": ""
+  },
+  "backend_django/core/migrations/0001_initial.py": {
+    "mtime": 1798004615.676502,
+    "seen": 1798004620.2759454,
+    "ast_hash": "a7f638facb90c41c23c4ac84e1fe53c4",
+    "semantic_hash": ""
+  },
+  "backend_django/core/migrations/0002_integrityrun.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759464,
+    "ast_hash": "b63d6f79b752158804dee46eb237025c",
+    "semantic_hash": ""
+  },
+  "backend_django/core/migrations/0003_phase36_exportjob.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759476,
+    "ast_hash": "0f313fd82329881463d95490a38366ec",
+    "semantic_hash": ""
+  },
+  "backend_django/core/migrations/__init__.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759488,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/core/models.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759497,
+    "ast_hash": "f967b5742f264aeeef75613b9c272514",
+    "semantic_hash": ""
+  },
+  "backend_django/core/notify.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759507,
+    "ast_hash": "f6902f807bb24192a92c83b2ca6ac85c",
+    "semantic_hash": ""
+  },
+  "backend_django/core/oauth.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759519,
+    "ast_hash": "72b4896e50837440281b2ee723b1a1d8",
+    "semantic_hash": ""
+  },
+  "backend_django/core/ratelimit.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.275953,
+    "ast_hash": "47a51c3655eff0c12b908e3f1e843e27",
+    "semantic_hash": ""
+  },
+  "backend_django/core/restore.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759542,
+    "ast_hash": "2944e9399ebb5d483de10a4a05edb64c",
+    "semantic_hash": ""
+  },
+  "backend_django/core/setup/__init__.py": {
+    "mtime": 1798004615.677213,
+    "seen": 1798004620.2759552,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/core/setup/forms.py": {
+    "mtime": 1798004615.6779313,
+    "seen": 1798004620.275956,
+    "ast_hash": "8cafb856060c5a12c5e7f1f4996cf115",
+    "semantic_hash": ""
+  },
+  "backend_django/core/setup/schedule.py": {
+    "mtime": 1798004615.6779313,
+    "seen": 1798004620.275957,
+    "ast_hash": "ba13b74bf2bd50c19c4b7f6d5c15d013",
+    "semantic_hash": ""
+  },
+  "backend_django/core/setup/test_backup.py": {
+    "mtime": 1798004615.6779313,
+    "seen": 1798004620.275958,
+    "ast_hash": "867cf2993868e7bf005976b3020cedd4",
+    "semantic_hash": ""
+  },
+  "backend_django/core/setup/validators.py": {
+    "mtime": 1798004615.6779313,
+    "seen": 1798004620.275959,
+    "ast_hash": "7382d1cacbb967dd838e119cc4b7f84a",
+    "semantic_hash": ""
+  },
+  "backend_django/core/setup/views.py": {
+    "mtime": 1798004615.6779313,
+    "seen": 1798004620.275968,
+    "ast_hash": "ad252f15743308dc7c6bc4272d8b9bcc",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/admin.css": {
+    "mtime": 1798004615.678566,
+    "seen": 1798004620.275969,
+    "ast_hash": "ef00353497ab295c45ce46d54872ee4f",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/app.css": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.27597,
+    "ast_hash": "7924c97ea5ad41ab1fe26a184f6a2a06",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/app.js": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.2759712,
+    "ast_hash": "603090c20c1d21f889b892fa41b9013b",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/menu.css": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.2759721,
+    "ast_hash": "b2f9fa59e01e897f07f7c73d99069f1b",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/ops.js": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.275973,
+    "ast_hash": "dbb0ba7da1f31c3a8d9ae18fca1f1ac3",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/review.js": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.275974,
+    "ast_hash": "911cb73d13bb0847648be772402e2ada",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/rules.js": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.2759752,
+    "ast_hash": "442473b1c0ba9aa5226bbe1639aab5e4",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/theme.css": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.2759762,
+    "ast_hash": "f03ed176b254ac84a3dad3ee0e4ba3ad",
+    "semantic_hash": ""
+  },
+  "backend_django/core/storage.py": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.275977,
+    "ast_hash": "9af7f62f083b75ff5349e6c83373ffc4",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tasks.py": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.275978,
+    "ast_hash": "14c716d2b6c2fe8be8f67cf9d29630e6",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templatetags/__init__.py": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.275979,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templatetags/workspace.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.27598,
+    "ast_hash": "736fbb17e3068f27fa12dd3bbcf942fb",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_actions.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759807,
+    "ast_hash": "cd3f2121bffc49f17921fcc7b6d5e8a2",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_cleanup_pause.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759821,
+    "ast_hash": "48aa816b3c4f3be9aaded9c1a6f4f8af",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_dashboard.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759829,
+    "ast_hash": "313d761a5f9bd1d7abb3d81b59e9e1b0",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_db_backup.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759838,
+    "ast_hash": "bf7f7558db5c42229a3d73eeaf7e8ceb",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_errors.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.275985,
+    "ast_hash": "ba082411dd4d4c7ef84b489d01889cea",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_export.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759862,
+    "ast_hash": "9ce2e17dab6d87513882d162622f21ad",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_health.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759871,
+    "ast_hash": "af041fbdeced1bdb1d44baf297f7409d",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_labels.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759883,
+    "ast_hash": "32a700f8f3f3013dd2c334fc322f8be4",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_notify.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759893,
+    "ast_hash": "c9850430cbca4503121ba775f8f9689a",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_oauth.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.27599,
+    "ast_hash": "03f4f3fe450e03318cb4281fa4a5a0f4",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_part_cleanup.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759912,
+    "ast_hash": "fda497384a12e95ba8b71220564331ba",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_ratelimit.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759922,
+    "ast_hash": "28cde0be692f65bdb015c3981a607567",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_restore.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.275993,
+    "ast_hash": "a84c8d9575d8cb5e567ae41c60b25e66",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_setup.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.275994,
+    "ast_hash": "6bc2b2ef8d4f9cff4cd26b54eb88b2ad",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_setup_internals.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759953,
+    "ast_hash": "191410e66dca5450323974ab4b36cada",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_setup_wizard2.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759962,
+    "ast_hash": "30a18f2cbc5febe870516a08eae40789",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_shared_look.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.275997,
+    "ast_hash": "11648748bed9c769be44935615b762d0",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_storage.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759979,
+    "ast_hash": "643a94b49f00765616a272d7b92eb6bf",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_tasks.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.275999,
+    "ast_hash": "9369da4482ad030710ab95b53b1612ab",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_timezone.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2759998,
+    "ast_hash": "8856cea93ae8c6fb998bc745d944796a",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_verification.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2760007,
+    "ast_hash": "1eb17b405020c4b2e0c48f880ac21c3c",
+    "semantic_hash": ""
+  },
+  "backend_django/core/tests_workspace.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2760017,
+    "ast_hash": "90ac456978569a112c5e7ef93823511e",
+    "semantic_hash": ""
+  },
+  "backend_django/core/verification.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.276003,
+    "ast_hash": "51368f4dff0f9d066ad1557be1a09610",
+    "semantic_hash": ""
+  },
+  "backend_django/core/views.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2760038,
+    "ast_hash": "b7cb26963413ef55e4aa252f8546c4f2",
+    "semantic_hash": ""
+  },
+  "backend_django/core/workspace.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2760048,
+    "ast_hash": "2ed928c3201c913daa893791668e52a5",
+    "semantic_hash": ""
+  },
+  "backend_django/core/workspace_views.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.2760057,
+    "ast_hash": "b7152ce8ed3514926a4c6fea78d9ebbc",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/__init__.py": {
+    "mtime": 1798004615.680934,
+    "seen": 1798004620.276007,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/admin.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.276008,
+    "ast_hash": "f4c62d41470ddbba5d0f4971044ff62b",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/admin_views.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.2760086,
+    "ast_hash": "5dc873953131cb33586309bc61583828",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/api.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.2760098,
+    "ast_hash": "d7d5286d6fda02bb2ed30f6658459a50",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/apps.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.2760117,
+    "ast_hash": "f16ff7214f1d34a53dd2e5ffe64d2bc6",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/documents.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.276013,
+    "ast_hash": "4c0fd620e8d2323672d1ada2c5acba01",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/exports.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.2760139,
+    "ast_hash": "51faf45ca67b6e84587088c1d3d8b613",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/htmx_views.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.2760148,
+    "ast_hash": "0ce219a146e7eece36eea6abcdeb5969",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/labels.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.2760158,
+    "ast_hash": "58afb4c9a28022c31d7522854e582e88",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/__init__.py": {
+    "mtime": 1798004615.6829314,
+    "seen": 1798004620.276017,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/__init__.py": {
+    "mtime": 1798004615.6836927,
+    "seen": 1798004620.2760177,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/analyze_mail_patterns.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760186,
+    "ast_hash": "9e0af514f27fc4cfb7907907290dc2f2",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/empty_gmail_trash.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760198,
+    "ast_hash": "dc1fb5588e5cf01944dc51949088f221",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/extract_attachments.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760205,
+    "ast_hash": "afc9c324a28c2259140f16d7eff67bff",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/gmail_batch.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760215,
+    "ast_hash": "e33b5a1e2baa643fc5ee71b8b11fa7e9",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/gmail_pipeline.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760222,
+    "ast_hash": "9e6451a2e0e99b3811bf464174feabb3",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/index_mail_attachments.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760234,
+    "ast_hash": "08652ec1eb2e1622cadaee475f3ec704",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/index_mail_documents.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760243,
+    "ast_hash": "857104dc9a29d366e74924cede87e76a",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/index_mail_text.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760253,
+    "ast_hash": "47ab40b3232e060f526f18597d0c8f38",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/mail.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.276026,
+    "ast_hash": "83ee86b8c687f7df06b6e5cb4a5f20e3",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/recognize_mail_documents.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760274,
+    "ast_hash": "406ead5427892ef7c23ab394e1ac66e0",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/run_cleanup.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760282,
+    "ast_hash": "d90f7425ba41f94de34b5d816e0277a2",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/seed_inbox_rules.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.276029,
+    "ast_hash": "003c720b3470ab0c3b14f9090616bfb2",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/seed_rules.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760303,
+    "ast_hash": "a1fe7c79b7cb95d20758aeeb9e5c195e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/seed_smart_rules.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.276031,
+    "ast_hash": "d826c1d19566dddc1f2315d66b6c71da",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/management/commands/setup_gmail_watch.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.276032,
+    "ast_hash": "cde56420116364301094e6127b5a575b",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0001_initial.py": {
+    "mtime": 1798004615.6837254,
+    "seen": 1798004620.2760327,
+    "ast_hash": "77f5094501311908c9ff4b87775505c4",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0002_alter_gmailmessage_from_address_and_more.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760339,
+    "ast_hash": "0bb1e64d835f0a9cd6874ec6fbfca671",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0003_protectedsender_alter_gmailattachment_options_and_more.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760348,
+    "ast_hash": "73544a9ab3d8f11feb8fc2c9632d1f79",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0004_rulecondition.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760358,
+    "ast_hash": "1a46dd335c5a8ead77db8236401b8e5f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0005_cleanupauditlog_affected_ids_truncated_and_more.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760365,
+    "ast_hash": "34b0ed6652eec0023daafa0924d44e2e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0006_model_hardening_textchoices_indexes_constraints.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760377,
+    "ast_hash": "4ea369a5b8ac5fd4ded36c32538dabac",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0007_soft_delete_reconciliation.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760384,
+    "ast_hash": "ebd5bf17a36c8d0a504521b3058eb2eb",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0008_add_last_error_to_sync_state.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760394,
+    "ast_hash": "5280bee156dac0c3ab9949b6802e1ccb",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0009_add_from_email_normalized.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760406,
+    "ast_hash": "fa344bff9528889824aae1dca03cd7bb",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0010_add_token_path_to_sync_state.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760415,
+    "ast_hash": "435fb288fa794f80b7c214c188273a0b",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0011_phase34_cleanup_safeguards.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760425,
+    "ast_hash": "d0b4487a123f2dc234125963f9206a74",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0012_phase35_cleanup_undo.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760432,
+    "ast_hash": "ddffe8a101d0cc6f88fa78400d3fb744",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0013_suggestedrule.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760444,
+    "ast_hash": "c850847ae69b49f63c077a97725cf209",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0014_fill_normalized_senders.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760453,
+    "ast_hash": "a544463586a8160253c64861d7d8e2be",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0014_message_text.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760465,
+    "ast_hash": "1cb17843bcb10d2efa872ac9906611d6",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0015_merge_text_and_senders.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760475,
+    "ast_hash": "9bf8728bb4887bdbf3570ef207ecdbb7",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0016_labels.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760484,
+    "ast_hash": "9f86f1d35fc9c2f2c977b5c4cf8e7b43",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0017_removals.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760494,
+    "ast_hash": "5f85a1b1d64a3c42bd985e32d96e8db7",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0018_space_items.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.27605,
+    "ast_hash": "9bf89c386dca1da3913f5b8ca3a35a3f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0019_attachment_text.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760513,
+    "ast_hash": "578a622ae59ffabd69b4b49a43427522",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/0020_recognized_text.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760522,
+    "ast_hash": "6b508c5d7c9776029e4742f23e576eef",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/migrations/__init__.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.276053,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/models.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.276054,
+    "ast_hash": "3c837acf9c541670ac2651c27e674e87",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/query_compiler.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.276055,
+    "ast_hash": "032c61306af2fa090280f7d4a89a408c",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/reader.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760558,
+    "ast_hash": "b576b1933b6dbbe7c6ea84b1edc803e6",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/reader_views.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760568,
+    "ast_hash": "9ca8902acc5bcd456fd296c1f3f3c8ef",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/recognize.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760575,
+    "ast_hash": "331fa0ddace73da61937ca7bb0eb5e9c",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/removals.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760587,
+    "ast_hash": "38a76b70fe52acd04f5f3e2eca1a0085",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/restore.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760596,
+    "ast_hash": "a8d976c7783ae7fc67eef7a9f7e62f3d",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/scans.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760606,
+    "ast_hash": "59bdee0d46a365fa206d5bff34e76f94",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/scheduler.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.276062,
+    "ast_hash": "a71f441cca4b61e02e690cb0fa8bab4b",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/schemas.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760627,
+    "ast_hash": "9ef7ae8148cbbdada3dfdbf65c1863eb",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/search.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760637,
+    "ast_hash": "957e527fdfe975cf87c4c9f733db3175",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/services_batch.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760649,
+    "ast_hash": "17a8cf1e0997445e3da8b3ef7dfbb994",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/services_gmail.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760656,
+    "ast_hash": "f073f9186637f191b7d072fdd6639478",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/services_rules.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760665,
+    "ast_hash": "8d37d113b80b21beea37567d9eaec643",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/space.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760675,
+    "ast_hash": "3a30a4a97563b10896d29ae6b45e76ec",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/space_views.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760684,
+    "ast_hash": "9132719ba72a0ae7feba73900c911075",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/sync.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760694,
+    "ast_hash": "49e0f0ea03ab132658331340c97c3ea0",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tasks.py": {
+    "mtime": 1798004615.6848636,
+    "seen": 1798004620.2760704,
+    "ast_hash": "8f3ba1c2f4deb2c755ba7f1b752082c3",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276071,
+    "ast_hash": "eddc9c6307ad9b054d64fa76783bd113",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_analyze_mail_patterns.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760723,
+    "ast_hash": "6f87d036ee1eb7cfa281f582b8778cca",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_batch.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760732,
+    "ast_hash": "a544a4cde15688590b99c9e7e7445b74",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_cleanup_safeguards.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276074,
+    "ast_hash": "b82471d728e258c7c0d15b628dd2d2b6",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_documents.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760751,
+    "ast_hash": "a564c0ff01e715bf644bc47bd29c1c8f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_labels.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276076,
+    "ast_hash": "ffefad9cad42f6e00f6c372343e42134",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_notify_wiring.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276077,
+    "ast_hash": "575765beb2f18c271c9e06e7b8c51d16",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_reader.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760777,
+    "ast_hash": "5cdee582ec0230cb95cbf66b0e2d0a8f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_recognize.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276079,
+    "ast_hash": "69cdaf76d4941d55de79a595c0b70512",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_reconciliation.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.27608,
+    "ast_hash": "ef870fd07c2c16d7209e217e3c834f5b",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_regression.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760806,
+    "ast_hash": "fab875a8b7690a3a80ed5860576857f4",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_removals.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760813,
+    "ast_hash": "fa545c0e79ace3f6dc13ab5aeec5029a",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_schemas.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760825,
+    "ast_hash": "bdf0b89d160babc39eeec19a2a411c9f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_search.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760835,
+    "ast_hash": "cf03bd10c9f86432c44e0c3f64e3e994",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_space.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760842,
+    "ast_hash": "82e90bc77f6aa7bf79999fea44e7d250",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_sync.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2760851,
+    "ast_hash": "72765012f839b134c100665409264967",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/tests_undo_protect.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276086,
+    "ast_hash": "812201e43137f9902cd752004610036b",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/__init__.py": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.276087,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/admin.py": {
+    "mtime": 1798004615.6897552,
+    "seen": 1798004620.276088,
+    "ast_hash": "d831d349475bf69a21961be97791709c",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/admin_views.py": {
+    "mtime": 1798004615.6897552,
+    "seen": 1798004620.2760887,
+    "ast_hash": "017f661809757e32b208c89dcb095b3c",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/api.py": {
+    "mtime": 1798004615.6897552,
+    "seen": 1798004620.27609,
+    "ast_hash": "8bf1a8a1e591cf9ab6e4f0ad513bf47e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/apps.py": {
+    "mtime": 1798004615.6897552,
+    "seen": 1798004620.2760906,
+    "ast_hash": "0130284209d123d9c8ae19b957fd1794",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/management/__init__.py": {
+    "mtime": 1798004615.6897552,
+    "seen": 1798004620.2760916,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/management/commands/__init__.py": {
+    "mtime": 1798004615.6902666,
+    "seen": 1798004620.2760937,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/management/commands/drive_pipeline.py": {
+    "mtime": 1798004615.6902936,
+    "seen": 1798004620.2760944,
+    "ast_hash": "8551a5f84f8dc0ea755d721f7df5a980",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/migrations/0001_initial.py": {
+    "mtime": 1798004615.6902936,
+    "seen": 1798004620.2760954,
+    "ast_hash": "29ddd8d020fb46e43998f634b6546990",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/migrations/0002_alter_driveasset_state_and_more.py": {
+    "mtime": 1798004615.6905823,
+    "seen": 1798004620.2760966,
+    "ast_hash": "1db26d3b835eae0f209786fbc73b0aea",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/migrations/0003_model_hardening_textchoices_indexes_constraints.py": {
+    "mtime": 1798004615.6905823,
+    "seen": 1798004620.2760973,
+    "ast_hash": "a4aa4acd534895944d45dbfa75389147",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/migrations/__init__.py": {
+    "mtime": 1798004615.6905823,
+    "seen": 1798004620.2760983,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/models.py": {
+    "mtime": 1798004615.6905823,
+    "seen": 1798004620.2760994,
+    "ast_hash": "6c57bb877e726a293b805ce01ff125d6",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/services_google.py": {
+    "mtime": 1798004615.6905823,
+    "seen": 1798004620.2761002,
+    "ast_hash": "7c6e89703a8a99168fba12017a3408f0",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/tasks.py": {
+    "mtime": 1798004615.6905823,
+    "seen": 1798004620.276101,
+    "ast_hash": "d1f675a76de0db734168f9fa694627b8",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/tests.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.2761018,
+    "ast_hash": "f440a38fe1cbb9ebd21f6fe962a02008",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/tests_commit_delete.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.276103,
+    "ast_hash": "c492c147250e97541a8525ab4bcbe67f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/tests_resumable_download.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.2761037,
+    "ast_hash": "672b011962b16a02cac0c4192418c147",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/tests_unit.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.2761047,
+    "ast_hash": "916e349c390c6047901538457ab90edd",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/utils.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.2761054,
+    "ast_hash": "5f24af1c893374e1ae1b27bd6f70f242",
+    "semantic_hash": ""
+  },
+  "backend_django/manage.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.2761066,
+    "ast_hash": "09ce28f22db4398409f377833475117f",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/__init__.py": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.2761073,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/api.py": {
+    "mtime": 1798004615.6917148,
+    "seen": 1798004620.2761085,
+    "ast_hash": "5edf992130f780dfa10b4421708526ed",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/apps.py": {
+    "mtime": 1798004615.6917148,
+    "seen": 1798004620.2761095,
+    "ast_hash": "50ee4067640e51e995fa27760466d87e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/dates.py": {
+    "mtime": 1798004615.6917148,
+    "seen": 1798004620.2761106,
+    "ast_hash": "96350096d9b07e85eb0ace584489bf32",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/management/__init__.py": {
+    "mtime": 1798004615.6917148,
+    "seen": 1798004620.2761114,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/management/commands/__init__.py": {
+    "mtime": 1798004615.692133,
+    "seen": 1798004620.2761123,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/management/commands/audit_duplicates.py": {
+    "mtime": 1798004615.6921628,
+    "seen": 1798004620.276113,
+    "ast_hash": "bb98bfd9357711b69b330b3676e4866d",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/management/commands/import_media.py": {
+    "mtime": 1798004615.6921628,
+    "seen": 1798004620.2761142,
+    "ast_hash": "991143bc190e3557970a7af79522d9a4",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/migrations/0001_initial.py": {
+    "mtime": 1798004615.6921628,
+    "seen": 1798004620.276115,
+    "ast_hash": "4c26d7cb5802b0e2455460dbc3c25712",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/migrations/0002_mediagallerypage_photoreviewpage_vaulthomepage_and_more.py": {
+    "mtime": 1798004615.6925018,
+    "seen": 1798004620.276116,
+    "ast_hash": "2a33d165ac9d502465d219457820db26",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/migrations/0003_add_sha256_to_vault_models.py": {
+    "mtime": 1798004615.6925018,
+    "seen": 1798004620.2761168,
+    "ast_hash": "1f7a50c53f0981de2fb5fbb329f19b2c",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/migrations/0004_taken_at_and_photos_source.py": {
+    "mtime": 1798004615.6925018,
+    "seen": 1798004620.2761178,
+    "ast_hash": "2b5e026a4c1f53b4db982bbf7d860bb4",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/migrations/__init__.py": {
+    "mtime": 1798004615.6925018,
+    "seen": 1798004620.2761185,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/models.py": {
+    "mtime": 1798004615.6925018,
+    "seen": 1798004620.2761195,
+    "ast_hash": "341c670f4839bb302f7200d92431b6d7",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/pages.py": {
+    "mtime": 1798004615.6925018,
+    "seen": 1798004620.2761207,
+    "ast_hash": "3ed13949d4bbeb6e84ba1fe54af5d3ee",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/static/media_vault/css/wagtail.css": {
+    "mtime": 1798004615.692988,
+    "seen": 1798004620.2761214,
+    "ast_hash": "237dec316285da9e3acbc47dbe80212b",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/static/media_vault/js/listing_controls.js": {
+    "mtime": 1798004615.692988,
+    "seen": 1798004620.2761223,
+    "ast_hash": "8ff1547f845001dea1318c86df7b3647",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/tests.py": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.276123,
+    "ast_hash": "aafb36cbc26083cbc5db466a584ae73d",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/tests_library.py": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761245,
+    "ast_hash": "9388c3f3f40cb48281d52b48fcd44347",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/views.py": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761252,
+    "ast_hash": "3e8b43c9369abf93d2649e893be1b664",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/wagtail_hooks.py": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761261,
+    "ast_hash": "b12c38e5aaf05519bbb9f82ca589f8b3",
+    "semantic_hash": ""
+  },
+  "backend_django/schemas.py": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761269,
+    "ast_hash": "0f45cf0f8c5c381144b0f01ea7ee6153",
+    "semantic_hash": ""
+  },
+  "backend_django/tests_smoke.py": {
+    "mtime": 1798004615.6956186,
+    "seen": 1798004620.2761278,
+    "ast_hash": "8de999944464cbf9cc72e33c3eadb9f9",
+    "semantic_hash": ""
+  },
+  "dev.ps1": {
+    "mtime": 1798004615.6956186,
+    "seen": 1798004620.2761288,
+    "ast_hash": "2c8206d76c00ead53de387913775d04e",
+    "semantic_hash": ""
+  },
+  "dev.sh": {
+    "mtime": 1798004615.6956186,
+    "seen": 1798004620.2761297,
+    "ast_hash": "77f1099766237c8228cb480454d548c8",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1798004615.6956186,
+    "seen": 1798004620.2761307,
+    "ast_hash": "3b66b9cb41f1b759732a753db77dd76d",
+    "semantic_hash": ""
+  },
+  "docs/architecture/backdeezup.architecture.json": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2761314,
+    "ast_hash": "0303830360930f5b8b8d92080bd7fdc9",
+    "semantic_hash": ""
+  },
+  "entrypoint.sh": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2761326,
+    "ast_hash": "c745e1d9de4ff1221a5d8862ef6934f4",
+    "semantic_hash": ""
+  },
+  "main.py": {
+    "mtime": 1798004615.7072735,
+    "seen": 1798004620.2761333,
+    "ast_hash": "a9bdcc197c3deb16a3a4b9d27d4d337f",
+    "semantic_hash": ""
+  },
+  "pyproject.toml": {
+    "mtime": 1798004615.7072735,
+    "seen": 1798004620.2761345,
+    "ast_hash": "96df43e9560f0225d43c0f88d2ce503c",
+    "semantic_hash": ""
+  },
+  "run_pipeline.py": {
+    "mtime": 1798004615.7072735,
+    "seen": 1798004620.2761352,
+    "ast_hash": "92f844559e04e07748c0032b31275e38",
+    "semantic_hash": ""
+  },
+  "scripts/autostart.sh": {
+    "mtime": 1798004615.7072735,
+    "seen": 1798004620.2761362,
+    "ast_hash": "5afc88050d78ff93a01e01b208bc8215",
+    "semantic_hash": ""
+  },
+  "scripts/gen-dev-certs.sh": {
+    "mtime": 1798004615.7130876,
+    "seen": 1798004620.276137,
+    "ast_hash": "d30779cea43b39577a3754ceaecf7b33",
+    "semantic_hash": ""
+  },
+  "scripts/gen_config_ref.py": {
+    "mtime": 1798004615.7130876,
+    "seen": 1798004620.276138,
+    "ast_hash": "ae0f98a6e718d78aa05dff3191eab305",
+    "semantic_hash": ""
+  },
+  "scripts/install.sh": {
+    "mtime": 1798004615.7130876,
+    "seen": 1798004620.276139,
+    "ast_hash": "7c8d5c41410b1283745b4b483bfade0c",
+    "semantic_hash": ""
+  },
+  "scripts/local-podman.sh": {
+    "mtime": 1798004615.7130876,
+    "seen": 1798004620.2761397,
+    "ast_hash": "4383b5a7c4f4a42f5a9029afc80792d0",
+    "semantic_hash": ""
+  },
+  "scripts/mail": {
+    "mtime": 1798004615.7130876,
+    "seen": 1798004620.2761407,
+    "ast_hash": "d5f6723c4099dd6f4d8f456b7a66f32f",
+    "semantic_hash": ""
+  },
+  "scripts/upgrade.sh": {
+    "mtime": 1798004615.7130876,
+    "seen": 1798004620.2761416,
+    "ast_hash": "76547b76a1851321c3a0e0102ac222fd",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1798004615.674241,
+    "seen": 1798004620.2761426,
+    "ast_hash": "d5e0e39f21e83c43a8bf6972bc4bab9a",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798004615.674241,
+    "seen": 1798004620.2761433,
+    "ast_hash": "71944dfeb18cbfb745bbdefcf35e5bb0",
+    "semantic_hash": ""
+  },
+  "URL_INDEX.md": {
+    "mtime": 1798004615.674241,
+    "seen": 1798004620.2761443,
+    "ast_hash": "510b32d0d43cdc872561e44496482022",
+    "semantic_hash": ""
+  },
+  "backend_django/accounts/migrations/MIGRATION_GUIDE.md": {
+    "mtime": 1798004615.6757736,
+    "seen": 1798004620.2761452,
+    "ast_hash": "ac766eec1fad805a6b6e32f5300e97c7",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/_setup_checks.html": {
+    "mtime": 1798004615.6795013,
+    "seen": 1798004620.2761462,
+    "ast_hash": "43b71211626d98389858a6a474f42edb",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/_setup_fields.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.2761471,
+    "ast_hash": "72ffe2f236717c899bb6904444b715c8",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/_setup_state.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.276148,
+    "ast_hash": "2952c7c63f7e9292ae79d2cac9fd65a0",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/connect.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.276149,
+    "ast_hash": "38f273206479c985391480879ab632d0",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/dashboard.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.27615,
+    "ast_hash": "cb191d56ec7378220548192f1201fb86",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/export_status.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.2761507,
+    "ast_hash": "075edbd42175038cb29675fbf58b7db0",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/health.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.276152,
+    "ast_hash": "9b3cbe0947f435bc48e99de8ff52762f",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/partials/_status.html": {
+    "mtime": 1798004615.6795423,
+    "seen": 1798004620.2761526,
+    "ast_hash": "0cb2a34588457c6dcd893bcafae9a8a6",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/partials/_storage_guard.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761536,
+    "ast_hash": "6321e43d214cebd3c16221219a2ddeb6",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/partials/action_result.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761543,
+    "ast_hash": "3a7c70d85a9785e70758aaaea1fb2339",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/partials/dashboard_cards.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761557,
+    "ast_hash": "f6d4b0e94507e59a0acc322526931ca9",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/partials/stats.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761564,
+    "ast_hash": "8c3bf938a5c52c7de971849f9ff56037",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_admin.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761571,
+    "ast_hash": "53a753c2bc902524b16161a39b2962be",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_base.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761586,
+    "ast_hash": "a2c472cf7abedfc190cc27a53f0f6d43",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_connect.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761595,
+    "ast_hash": "1d197690b556965d93187691d2a43223",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_schedule.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761602,
+    "ast_hash": "35c90940a69f40716145cfccea4614cc",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_services.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761612,
+    "ast_hash": "95e8d0820b24fa85d2c23bd3ffb9d893",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_storage.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.2761621,
+    "ast_hash": "88e9d7d485935d4bdb7ec3905592a06c",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_test.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.276163,
+    "ast_hash": "15c7c481d44bfb58de3f3b9a1c7836f1",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/setup_welcome.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.276164,
+    "ast_hash": "6750d17f41fc5e399891f481c48ea6e8",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/core/verification.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.276165,
+    "ast_hash": "2c00568f543934a7322e2d5ad47977b3",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/_file.html": {
+    "mtime": 1798004615.679896,
+    "seen": 1798004620.276166,
+    "ast_hash": "c0524d9efac72bcf281964ba6bbf0188",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/_logo.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.276167,
+    "ast_hash": "edcaee10d9b9f05a38f5405333df7cf2",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/_mail_row.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761679,
+    "ast_hash": "379c8db2764078930591d0666990dd17",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/_menu.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.276169,
+    "ast_hash": "eefcde88213491662fcfd1f3e539ad64",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/_pager.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761698,
+    "ast_hash": "fbb8fd4fc1b9cd920acc20ce45c0ef81",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/_photo.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761707,
+    "ast_hash": "27505ebb625af46c2226f266a3a15515",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/backup.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761714,
+    "ast_hash": "ad9257da53bf14fa2589799866d3bd19",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/base.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761726,
+    "ast_hash": "8f041475e858f6d418269648c69e7f92",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/files.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761734,
+    "ast_hash": "0f7eeed5dbe9517a5e6f04b6da6f41d2",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/home.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761743,
+    "ast_hash": "2482da9628bedd3f24c336b9ff2eab3e",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/search.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.276175,
+    "ast_hash": "3b91b385ff6bc08025064bcd0529ff2f",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/settings.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761762,
+    "ast_hash": "4c9c19105fb0b5dbbdc91eb491a0eb63",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/space.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761772,
+    "ast_hash": "ce00fc2feef12050282a0f4869607e7b",
+    "semantic_hash": ""
+  },
+  "backend_django/core/templates/workspace/space_run.html": {
+    "mtime": 1798004615.6803942,
+    "seen": 1798004620.2761781,
+    "ast_hash": "e21fd8ac315fee63a8a164f60543de09",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/dashboard.html": {
+    "mtime": 1798004615.6870964,
+    "seen": 1798004620.2761793,
+    "ast_hash": "4f4c9368feccd858934604b5ff90e7a2",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/ops.html": {
+    "mtime": 1798004615.6873057,
+    "seen": 1798004620.27618,
+    "ast_hash": "bf0ab98bf3ab6aa752591886c9c49e7c",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/partials/audit_log.html": {
+    "mtime": 1798004615.6873057,
+    "seen": 1798004620.276181,
+    "ast_hash": "b80d65cef20fb1c58e2805ad8dd55ca1",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/partials/cleanup_status.html": {
+    "mtime": 1798004615.6875036,
+    "seen": 1798004620.2761817,
+    "ast_hash": "2879249969366b10a6219f44a0121502",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/partials/gmail_progress.html": {
+    "mtime": 1798004615.6875036,
+    "seen": 1798004620.276183,
+    "ast_hash": "15c864aaf7ffd24861e7c4adb5ea41a3",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/partials/paused.html": {
+    "mtime": 1798004615.6875036,
+    "seen": 1798004620.2761838,
+    "ast_hash": "0e0ca0be0144130056a5736dd4b6a5d6",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/partials/rules.html": {
+    "mtime": 1798004615.6875036,
+    "seen": 1798004620.2761846,
+    "ast_hash": "a048b6eac545457003dbfe2418ca968a",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/admin/gmail/rule_builder.html": {
+    "mtime": 1798004615.6875036,
+    "seen": 1798004620.2761855,
+    "ast_hash": "16bb3e6d6dea2f2719d5c852d1d0ad9e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/gmail_reader/_message.html": {
+    "mtime": 1798004615.6875036,
+    "seen": 1798004620.2761865,
+    "ast_hash": "b3fdba18a3d8e91d94f28a93d0164e09",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/gmail_reader/attachments.html": {
+    "mtime": 1798004615.6877878,
+    "seen": 1798004620.2761874,
+    "ast_hash": "7d4c8fba6a51550a30e78071bba4fb0a",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/gmail_reader/list.html": {
+    "mtime": 1798004615.6877878,
+    "seen": 1798004620.2761884,
+    "ast_hash": "f98aad28dc81b3e1c4553e2bec660d5e",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/templates/gmail_reader/removed.html": {
+    "mtime": 1798004615.6877878,
+    "seen": 1798004620.276189,
+    "ast_hash": "fd5de76a197e4b8c63495a1639bd68cb",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/templates/admin/ops_console.html": {
+    "mtime": 1798004615.6912158,
+    "seen": 1798004620.2761903,
+    "ast_hash": "b8e08df4e0ab2b862747e4f45dd20301",
+    "semantic_hash": ""
+  },
+  "backend_django/google_media_backup/templates/admin/reports.html": {
+    "mtime": 1798004615.6912708,
+    "seen": 1798004620.276191,
+    "ast_hash": "6dff08ca51c2ce77c8b8926e7594bb21",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/_keep_filter.html": {
+    "mtime": 1798004615.693678,
+    "seen": 1798004620.276192,
+    "ast_hash": "b36d735a816d64fa84a8e7fc81d983b6",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/base.html": {
+    "mtime": 1798004615.693732,
+    "seen": 1798004620.2761927,
+    "ast_hash": "960f49249ff8ec77b1cf906501153904",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/blocks/_kept.html": {
+    "mtime": 1798004615.693732,
+    "seen": 1798004620.2761939,
+    "ast_hash": "4645c7301ff39229d61784c1bbdb4253",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/blocks/audio_block.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761946,
+    "ast_hash": "fb889f05c1a3d2fc2cf9db3c394d4b1e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/blocks/captioned_image.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761955,
+    "ast_hash": "4e2b94744d8cc1949def53862b7304f2",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/blocks/gallery_block.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761967,
+    "ast_hash": "2293cff6bfc273254255e4fb78909abc",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/blocks/video_block.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761977,
+    "ast_hash": "321b213646a5bb14d6199cf0c5670367",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/blocks/video_gallery_block.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761984,
+    "ast_hash": "73688a08afeb0c27ae2c367bd3b9f662",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/gallery.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2761993,
+    "ast_hash": "f38b63f38b7650011b7748c6b7e6a358",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/media_vault_mediagallerypage.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2762003,
+    "ast_hash": "29a31f0b62b4376d16abfed3c6249262",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/media_vault_photoreviewpage.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2762012,
+    "ast_hash": "a7dfab5d28b7cf3a2ec5a48dcba8e814",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/media_vault_vaulthomepage.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2762022,
+    "ast_hash": "84a7202dc8c304bac0d9df4933c85855",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/media_vault_videoreviewpage.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.276203,
+    "ast_hash": "88723559355983560c8c9b47f93ae73f",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/review.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.276204,
+    "ast_hash": "12908e86bffbd7ef6ae11615064cec0e",
+    "semantic_hash": ""
+  },
+  "backend_django/media_vault/templates/media_vault/vault_ops.html": {
+    "mtime": 1798004615.6939456,
+    "seen": 1798004620.2762048,
+    "ast_hash": "5622505b7814bdd6edeb56226c61f8ca",
+    "semantic_hash": ""
+  },
+  "backend_django/templates/admin/base_site.html": {
+    "mtime": 1798004615.694815,
+    "seen": 1798004620.2762058,
+    "ast_hash": "e280f21471dc4195fb815aaa54737e85",
+    "semantic_hash": ""
+  },
+  "backend_django/templates/wagtailadmin/base.html": {
+    "mtime": 1798004615.694815,
+    "seen": 1798004620.2762067,
+    "ast_hash": "5a48c6558875a88f29e801d29cf9016f",
+    "semantic_hash": ""
+  },
+  "backend_django/templates/wagtailsnippets/snippets/media_vault/vaultimage/index_results.html": {
+    "mtime": 1798004615.6956186,
+    "seen": 1798004620.276208,
+    "ast_hash": "45444ffc964bd624ebef3b39f8bc64d3",
+    "semantic_hash": ""
+  },
+  "docs/acknowledgements.md": {
+    "mtime": 1798004615.6956186,
+    "seen": 1798004620.2762086,
+    "ast_hash": "e39d1f710a8a3acdb5bf60bb7915c7b3",
+    "semantic_hash": ""
+  },
+  "docs/ai-dev/AGENTS.md": {
+    "mtime": 1798004615.6961904,
+    "seen": 1798004620.2762096,
+    "ast_hash": "da79aa9343cd2b362206f03762160abc",
+    "semantic_hash": ""
+  },
+  "docs/ai-dev/CLAUDE.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.2762105,
+    "ast_hash": "fe915e01e1fc6ee6600fc9c899b3171a",
+    "semantic_hash": ""
+  },
+  "docs/ai-dev/GEMINI.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.2762115,
+    "ast_hash": "da79aa9343cd2b362206f03762160abc",
+    "semantic_hash": ""
+  },
+  "docs/ai-dev/GOALS.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.2762122,
+    "ast_hash": "8de3142a068e734618ca87beae686baa",
+    "semantic_hash": ""
+  },
+  "docs/ai-dev/GOALS_DONE.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.2762132,
+    "ast_hash": "817ccdaf5070522cc6a63bf05480edff",
+    "semantic_hash": ""
+  },
+  "docs/ai-dev/GOALS_TODOS.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.2762141,
+    "ast_hash": "ec07b3643d4ffff37d1c9d7ac0bcb7ab",
+    "semantic_hash": ""
+  },
+  "docs/api.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.276215,
+    "ast_hash": "e33c03101b1ec408514575bcf3441cee",
+    "semantic_hash": ""
+  },
+  "docs/architecture.md": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.276216,
+    "ast_hash": "8aacce7590c8adc7465422d09877d577",
+    "semantic_hash": ""
+  },
+  "docs/architecture/backdeezup-architecture.html": {
+    "mtime": 1798004615.6962323,
+    "seen": 1798004620.276217,
+    "ast_hash": "13b27600e3f8338f0ae92c73d9dda3d8",
+    "semantic_hash": ""
+  },
+  "docs/authentication.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762182,
+    "ast_hash": "49d49cc5726316656de28aaa7619879d",
+    "semantic_hash": ""
+  },
+  "docs/changelog.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.276219,
+    "ast_hash": "30d7b50d21ef0a826853b473148a6f75",
+    "semantic_hash": ""
+  },
+  "docs/cms.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762198,
+    "ast_hash": "2893f73eb730bd3f3d5b8e5834a7e222",
+    "semantic_hash": ""
+  },
+  "docs/configuration.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762206,
+    "ast_hash": "22c1055824e948f4b07ea77f43471319",
+    "semantic_hash": ""
+  },
+  "docs/contributing.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762218,
+    "ast_hash": "d56b817da58968a193377ad4696666ca",
+    "semantic_hash": ""
+  },
+  "docs/data-model.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762227,
+    "ast_hash": "935e4444dce2925d8450cede026fc3bb",
+    "semantic_hash": ""
+  },
+  "docs/deployment.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762234,
+    "ast_hash": "5fcc112494b84ddb4d31898c2d504b2d",
+    "semantic_hash": ""
+  },
+  "docs/dev-quickstart.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762246,
+    "ast_hash": "e0d2e4e287c762108f7d694d84879469",
+    "semantic_hash": ""
+  },
+  "docs/disaster-recovery.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762253,
+    "ast_hash": "70ac50c901d6100d9f3b679ba27363ce",
+    "semantic_hash": ""
+  },
+  "docs/handover.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762263,
+    "ast_hash": "b2ec61e409e21eafd66edcb62ab5f071",
+    "semantic_hash": ""
+  },
+  "docs/index.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.276227,
+    "ast_hash": "1d52f0a8e6f61cc4768b156413d24b92",
+    "semantic_hash": ""
+  },
+  "docs/installation.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762282,
+    "ast_hash": "99a4c7025565dea675b90f5332ebb6fc",
+    "semantic_hash": ""
+  },
+  "docs/operations.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.276229,
+    "ast_hash": "ae2d6c3b4f621672887e33e59f1ab98f",
+    "semantic_hash": ""
+  },
+  "docs/project-comparison.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762299,
+    "ast_hash": "c0887816a3e98aa159bf6019c34c63e8",
+    "semantic_hash": ""
+  },
+  "docs/quickstart.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762308,
+    "ast_hash": "8b2c3d0dc3ce53e207bd43127a2be203",
+    "semantic_hash": ""
+  },
+  "docs/releases.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762318,
+    "ast_hash": "01da9bf638e121416a02ebdec094885d",
+    "semantic_hash": ""
+  },
+  "docs/setup.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762327,
+    "ast_hash": "65b6256815f1e2938b9f050f5e25b7ec",
+    "semantic_hash": ""
+  },
+  "docs/states.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762334,
+    "ast_hash": "d75469ef915418e196c55f74d9d5dc90",
+    "semantic_hash": ""
+  },
+  "docs/upgrading.md": {
+    "mtime": 1798004615.7000573,
+    "seen": 1798004620.2762341,
+    "ast_hash": "281206d95e5d507cab766afa702acf7c",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1798004615.7072735,
+    "seen": 1798004620.2762353,
+    "ast_hash": "e6beabcc6df511db62d2a8bdb5a73a3f",
+    "semantic_hash": ""
+  },
+  "backend_django/google_gmail_backup/testdata/letter.pdf": {
+    "mtime": 1798004615.6881008,
+    "seen": 1798004620.2762363,
+    "ast_hash": "804ce08110a9533c4e071323bfd9dd18",
+    "semantic_hash": ""
+  },
+  "backend_django/core/static/workspace/icon.svg": {
+    "mtime": 1798004615.6786292,
+    "seen": 1798004620.276237,
+    "ast_hash": "fe7d7fae1f2096e594d9b19f922f8c6c",
+    "semantic_hash": ""
   }
 }
