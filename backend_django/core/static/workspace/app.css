@@ -46,7 +46,7 @@ select { max-width:220px; background:var(--panel); cursor:pointer; }
 .chip:has(:checked) { border-color:var(--green-line); color:var(--text); }
 .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
 .filters input[type=search] { flex:1 1 220px; max-width:420px; min-width:0; }
-.js [data-auto] .btn { display:none; }
+.js [data-auto] .btn:not(.keep) { display:none; }
 .small-only { display:none; }
 .seg { display:flex; gap:8px; }
 .seg a { padding:5px 12px; border:1px solid var(--line); border-radius:6px; color:var(--muted); font-size:14px; text-decoration:none; }
@@ -145,8 +145,9 @@ select { max-width:220px; background:var(--panel); cursor:pointer; }
 .t { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; }
 .t th, .t td { height:46px; padding:4px 12px; border-bottom:1px solid var(--line); text-align:left; font-weight:400; color:var(--muted); white-space:nowrap; }
 .t thead th { height:40px; font-size:13px; font-weight:500; }
-.t thead a { display:inline-flex; align-items:center; gap:5px; color:inherit; text-decoration:none; } .t thead [aria-sort] { color:var(--text); }
-.t .i.ascending { transform:rotate(180deg); } .t [aria-sort] .i { color:var(--green); }
+.t thead :is(a,button) { display:inline-flex; align-items:center; gap:5px; min-height:32px; padding:0; border:0; background:none; color:inherit; font:inherit; text-decoration:none; cursor:pointer; } .t thead :is(a,button):hover, .t thead [aria-sort] { color:var(--text); }
+.t thead :is(a,button)::after { content:""; width:14px; height:14px; background:currentColor; opacity:.55; mask:var(--sort) center/contain no-repeat; --sort:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E"); }
+.t thead [aria-sort] :is(a,button)::after { background:var(--green); opacity:1; --sort:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E"); } .t thead [aria-sort=ascending] :is(a,button)::after { transform:rotate(180deg); }
 .t tbody th { color:var(--text); } .t tbody tr:hover > * { background:var(--raised); }
 .t tbody th a { display:flex; align-items:center; gap:12px; min-height:38px; color:inherit; text-decoration:none; } .t tbody th a .i { color:var(--subtle); }
 .t th > a > span, .t td:nth-child(2) { overflow:hidden; text-overflow:ellipsis; } .t tbody th, .t td:nth-child(2) { max-width:300px; }

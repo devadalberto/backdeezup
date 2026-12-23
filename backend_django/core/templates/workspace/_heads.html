@@ -1,0 +1,1 @@
+{% for c in table.heads %}<th scope="col"{% if c.sort %} aria-sort="{{ c.sort }}"{% endif %}>{% if pick and forloop.first %}<span class="check"><input type="checkbox" data-all aria-label="{{ pick }}">{% endif %}<a href="{{ base }}?{{ c.query }}">{{ c.name }}</a>{% if pick and forloop.first %}</span>{% endif %}</th>{% endfor %}

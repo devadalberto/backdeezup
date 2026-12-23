@@ -1,23 +1,22 @@
 {% extends "workspace/base.html" %}{% load workspace humanize %}
 {% block title %}Files{% endblock %}
 {% block body_class %}split files{% if file %} open{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% url 'files' as base %}
 <section class="list" aria-label="Files">
   <div class="lh"><div class="lt"><h1>Files</h1><p>{{ page_obj.paginator.count|intcomma }} from Google Drive</p></div>
   <form class="filters" method="get" action="{% url 'files' %}" data-auto>
     <input type="search" name="q" value="{{ q }}" placeholder="File name" aria-label="File name">
     <select name="type" aria-label="Type"><option value="">All types</option>{% for t in types %}<option value="{{ t.0 }}"{% if type == t.0 %} selected{% endif %}>{{ t.1 }}</option>{% endfor %}</select>
     <label class="chip"><input type="checkbox" name="only" value="problems"{% if only == "problems" %} checked{% endif %}>Couldn't be saved</label>
-    <input type="hidden" name="order" value="{{ order }}"><button class="btn">Show</button>
+    {% include "workspace/_table_options.html" %}<button class="btn">Show</button>
   </form></div>
-  <div class="scroll" role="region" aria-label="File list" tabindex="0"><table class="t"><thead><tr>
-    {% for c in columns %}<th scope="col"{% if c.sort %} aria-sort="{{ c.sort }}"{% endif %}><a href="{% url 'files' %}?{{ c.query }}">{{ c.name }}{% if c.sort %}{% icon "arrow" 14 c.sort %}{% endif %}</a></th>{% endfor %}<th scope="col">Backup</th></tr></thead>
+  <div class="scroll" role="region" aria-label="File list" tabindex="0"><table class="t"><thead><tr>{% include "workspace/_heads.html" %}</tr></thead>
     <tbody>{% for f in page_obj %}<tr>
       <th scope="row"><a href="{% url 'file' f.pk %}{% if list_query %}?{{ list_query }}{% endif %}" data-pane{% if file.pk == f.pk %} aria-current="true"{% endif %}>{% icon f.mime_type|file_icon %}<span>{{ f.name }}</span></a></th>
       <td>{% if f.downloaded_at %}{{ f.downloaded_at|date:"M j, Y" }}{% endif %}</td><td>{% if f.size_bytes %}{{ f.size_bytes|filesizeformat }}{% endif %}</td>
       <td>{% if f.download_path %}<span class="st ok">{% icon "ok" 15 %}Saved</span>{% elif f.error %}<span class="st warn">{% icon "warn" 15 %}Couldn't save</span>{% else %}<span class="st">Waiting</span>{% endif %}</td>
     </tr>{% empty %}<tr><td colspan="4">No files match.</td></tr>{% endfor %}</tbody></table></div>
-  {% url 'files' as base %}{% include "workspace/_pager.html" %}
+  {% include "workspace/_pager.html" %}
 </section>
 <section class="pane" id="pane" aria-label="File details" aria-live="polite">{% if file %}{% include "workspace/_file.html" %}{% else %}<p class="pick">{% icon "files" 28 %}Pick a file to see its details</p>{% endif %}</section>
 {% endblock %}

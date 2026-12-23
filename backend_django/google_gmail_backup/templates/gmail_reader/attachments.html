@@ -2,8 +2,8 @@
 {% block title %}Attachments{% endblock %}
 {% block content %}
 <div class="head"><div><h1>Attachments</h1><p>{{ page_obj.paginator.count|intcomma }} file{{ page_obj.paginator.count|pluralize }} from your mail</p></div></div>
-<form class="filters" method="get"><input type="search" name="q" value="{{ q }}" placeholder="File name, sender or subject" aria-label="Search attachments"><button class="btn keep">Search</button></form>
-<section class="panel"><div class="scroll" role="region" aria-label="Attachment list" tabindex="0"><table class="t"><thead><tr><th scope="col">File</th><th scope="col">Email</th><th scope="col">Size</th><th scope="col">Date</th></tr></thead><tbody>
+<form class="filters" method="get" data-auto><input type="search" name="q" value="{{ q }}" placeholder="File name, sender or subject" aria-label="Search attachments">{% include "workspace/_table_options.html" %}<button class="btn keep">Search</button></form>
+<section class="panel"><div class="scroll" role="region" aria-label="Attachment list" tabindex="0"><table class="t"><thead><tr>{% include "workspace/_heads.html" %}</tr></thead><tbody>
   {% for a in page_obj %}<tr><th scope="row"><a href="{% url 'mail_attachment' a.message_id a.attachment_id %}" title="Download {{ a.filename }}">{% icon "down" 16 %}<span>{{ a.filename }}</span></a></th>
     <td><a href="{% url 'mail_detail' a.message_id %}">{{ a.message.subject|default:"(no subject)" }}</a>, {{ a.message.from_address|person }}</td>
     <td>{{ a.size|filesizeformat }}</td><td>{{ a.message.date|when }}</td></tr>{% empty %}<tr><td colspan="4">No attachments match.</td></tr>{% endfor %}</tbody></table></div>

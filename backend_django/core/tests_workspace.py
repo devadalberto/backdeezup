@@ -1,14 +1,16 @@
 """The pages in the side menu: who can open them, what they count, and that looking changes nothing."""
+import re
 from datetime import timedelta
 
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from core import workspace
-from google_gmail_backup.models import GmailLabel, GmailMessage, GmailSyncState
+from google_gmail_backup.models import GmailAttachment, GmailEvent, GmailLabel, GmailMessage, GmailSyncState
 from google_media_backup.models import DriveAsset
 
 pytestmark = pytest.mark.django_db
@@ -121,6 +123,72 @@ def test_files_filter_and_sort(staff):
     assert names("type=image") == names("only=problems") == names("q=PNG") == ["a.png"]
     assert names("order=nope&type=nope&page=zzz&q=%00") == ["b.pdf", "a.png"]
     assert "a.png" in staff.get("/backup/").content.decode()
+
+
+def _heads(response):
+    """{column: aria-sort} for the sortable columns of the first table on the page."""
+    head = re.search(r"<thead>(.*?)</thead>", response.content.decode(), re.S)[1]
+    return {name: sort for sort, name in re.findall(r'<th scope="col"(?: aria-sort="(\w+)")?>.*?<a href="[^"]*">([^<]+)</a>', head)}
+
+
+def _names(staff, url, field):
+    return [getattr(row, field) for row in staff.get(url).context["page_obj"]]
+
+
+def test_every_column_of_the_long_tables_sorts_the_whole_list(staff):
+    first = _mail("a", subject="alpha", from_address='"Zoe" <z@example.com>')
+    second = _mail("b", subject="Beta", from_address="ann@example.com", date=timezone.now() - timedelta(days=9))
+    for message, name, size in ((first, "B.pdf", 5), (second, "a.pdf", 7)):
+        GmailAttachment.objects.create(message=message, attachment_id="1", filename=name, size=size)
+    GmailEvent.objects.create(message=first, kind="SPAM", at=timezone.now() - timedelta(days=1))
+    GmailEvent.objects.create(message=second, kind="TRASHED")
+    _file("b.pdf", size_bytes=1, download_path="/x", downloaded_at=timezone.now())
+    _file("A.pdf", size_bytes=2, error="Download failed")
+
+    assert _heads(staff.get("/mail/attachments/")) == {"File": "", "Email": "", "Size": "", "Date": "descending"}
+    for order, expected in {"file": ["a.pdf", "B.pdf"], "email": ["B.pdf", "a.pdf"], "-size": ["a.pdf", "B.pdf"],
+                            "date": ["a.pdf", "B.pdf"], "": ["B.pdf", "a.pdf"]}.items():
+        assert _names(staff, f"/mail/attachments/?order={order}", "filename") == expected
+        assert _names(staff, f"/mail/attachments/?order={order}&rows=all", "filename") == expected
+
+    assert _heads(staff.get("/mail/removed/?order=from")) == {"Email": "", "From": "ascending", "What happened": "", "When": ""}
+    for order, expected in {"email": [first, second], "from": [second, first], "what": [second, first],
+                            "when": [first, second], "": [second, first]}.items():
+        assert _names(staff, f"/mail/removed/?order={order}", "message") == expected
+
+    assert _heads(staff.get("/files/")) == {"Name": "", "Saved": "descending", "Size": "", "Backup": ""}
+    for order, expected in {"name": ["A.pdf", "b.pdf"], "backup": ["A.pdf", "b.pdf"], "-backup": ["b.pdf", "A.pdf"],
+                            "saved": ["b.pdf", "A.pdf"], "-saved": ["b.pdf", "A.pdf"]}.items():
+        assert _names(staff, f"/files/?order={order}", "name") == expected  # a file with no date is last both ways
+
+
+def test_a_column_heading_turns_its_order_around_and_keeps_the_filters(staff):
+    _file("a.pdf")
+    html = staff.get("/files/?q=a&order=-size&rows=200&page=1").content.decode()
+    assert "?q=a&amp;rows=200&amp;order=size" in html and "?q=a&amp;rows=200&amp;order=name" in html
+
+
+def test_how_many_rows_are_shown(staff):
+    DriveAsset.objects.bulk_create(DriveAsset(drive_id=str(n), name=f"{n:03}", mime_type="x/y") for n in range(450))
+
+    def shown(query):
+        return len(staff.get(f"/files/?order=name{query}").context["page_obj"])
+    assert [shown(q) for q in ("", "&rows=200", "&rows=300", "&rows=400", "&rows=all", "&rows=7", "&page=5")] == \
+        [100, 200, 300, 400, 450, 100, 50]
+    html = staff.get("/files/?rows=all").content.decode()
+    assert re.findall(r'<option value="(\d+|all)"( selected)?>', html) == \
+        [("100", ""), ("200", ""), ("300", ""), ("400", ""), ("all", " selected")]
+
+
+def test_every_table_can_be_sorted():
+    """A table split over pages is sorted by the server, or only the rows on screen would be. app.js does all others."""
+    templates = [f for f in settings.BASE_DIR.rglob("templates/**/*.html") if "<table" in f.read_text()]
+    assert len(templates) > 10
+    for f in templates:
+        text = f.read_text()
+        assert text.count("<table") == text.count('<table class="t'), f
+        if "_pager.html" in text:
+            assert text.count("<table") == text.count("workspace/_heads.html") == text.count("workspace/_table_options.html"), f
 
 
 def test_search_covers_mail_and_files(staff):

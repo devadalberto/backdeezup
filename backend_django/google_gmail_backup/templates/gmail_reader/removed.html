@@ -7,8 +7,8 @@
     {% for value, label in kinds %}<option value="{{ value }}"{% if what == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
   <select name="by" aria-label="Who did it"><option value="">By anyone</option>
     {% for value, label in sources %}<option value="{{ value }}"{% if by == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-  <button class="btn">Show</button></form>
-<section class="panel"><div class="scroll" role="region" aria-label="Events" tabindex="0"><table class="t"><thead><tr><th scope="col">Email</th><th scope="col">From</th><th scope="col">What happened</th><th scope="col">When</th></tr></thead><tbody>
+  {% include "workspace/_table_options.html" %}<button class="btn">Show</button></form>
+<section class="panel"><div class="scroll" role="region" aria-label="Events" tabindex="0"><table class="t"><thead><tr>{% include "workspace/_heads.html" %}</tr></thead><tbody>
   {% for e in page_obj %}<tr>
     <th scope="row">{% if e.message.raw_path %}<a href="{% url 'mail_detail' e.message_id %}"><span>{{ e.message.subject|default:"(no subject)" }}</span></a>{% else %}{{ e.message.subject|default:"(no subject)" }} <span class="tag">Content not saved</span>{% endif %}</th>
     <td title="{{ e.message.from_address }}">{{ e.message.from_address|person }}</td>

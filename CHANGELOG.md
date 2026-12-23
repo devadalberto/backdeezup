@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Every table sorts by any column: click a heading, and again to turn it around. Tables split over pages (Free up
+  space, Files, Attachments, Trash, spam and deletions) sort the whole list, not only the rows on screen.
+- Those tables and the lists of a Free up space move show 100 rows, with a choice of 200, 300, 400 or all. It was 50.
+- On Free up space, picked senders stay picked when you sort, search, turn the page or show more rows. The page
+  says how many are on another page, and Clear unpicks them all. Choosing another group starts over.
 - The Photos page says why the small Mac Photos copies are hidden and that nothing was deleted.
 - New web interface: one side menu on every page (Home, Mail, Photos, Files, Backup, Free up space,
   Settings), a dark theme, and a bottom bar on phones. `/` is now Home and needs sign-in; it and

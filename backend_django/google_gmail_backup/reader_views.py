@@ -10,11 +10,19 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_safe
 
+from core.tables import Table, by_choice, by_person, date, number, text
+
 from . import labels, reader, removals
 from .models import GmailAttachment, GmailEvent, GmailLabel
 from .search import FOLDERS, GONE, add_documents, find, saved
 
 PAGE_SIZE = 50
+ATTACHMENT_COLUMNS = {"file": text("File", "filename"), "email": text("Email", "message__subject"),
+                      "size": number("Size", "size"), "date": date("Date", "message__date")}
+REMOVED_COLUMNS = {
+    "email": text("Email", "message__subject"), "from": text("From", by_person("message__from_address")),
+    "what": text("What happened", by_choice("kind", GmailEvent.Kind.choices), by_choice("source", GmailEvent.Source.choices)),
+    "when": date("When", "at")}
 BODY_CSP = (
     "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src data:; "
     "style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
@@ -156,10 +164,8 @@ def attachment_list(request):
     for word in q.split()[:8]:
         qs = qs.filter(Q(filename__icontains=word) | Q(message__from_address__icontains=word)
                        | Q(message__subject__icontains=word))
-    page = Paginator(qs.order_by(F("message__date").desc(nulls_last=True), "pk"), PAGE_SIZE) \
-        .get_page(request.GET.get("page"))
     return _private(render(request, "gmail_reader/attachments.html", {
-        "page_obj": page, "q": q, "query": _query(request)}))
+        **Table(request, qs, ATTACHMENT_COLUMNS, "-date").context(), "q": q}))
 
 
 @require_safe
@@ -168,5 +174,5 @@ def removed_list(request):
     what, by = request.GET.get("what", ""), request.GET.get("by", "")
     events = removals.find(what if what in GmailEvent.Kind else "", by if by in GmailEvent.Source else "")
     return _private(render(request, "gmail_reader/removed.html", {
-        "page_obj": Paginator(events, PAGE_SIZE).get_page(request.GET.get("page")), "what": what, "by": by,
-        "kinds": GmailEvent.Kind.choices, "sources": GmailEvent.Source.choices, "query": _query(request)}))
+        **Table(request, events, REMOVED_COLUMNS, "-when", tie="-pk").context(), "what": what, "by": by,
+        "kinds": GmailEvent.Kind.choices, "sources": GmailEvent.Source.choices}))

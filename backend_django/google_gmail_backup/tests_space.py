@@ -357,6 +357,33 @@ def test_pages_from_picking_to_putting_back(box, staff):
     assert "1 email back in Gmail" in staff.get(url).content.decode() and not box.trashed()
 
 
+def test_senders_sort_by_any_column_over_all_pages(box, staff):
+    for n in range(100):
+        box.add(f"m{n}", sender=f'"Mid {n:03}" <m{n}@example.net>')
+    box.add("z", sender="zoe@example.net", size_estimate=9000, date=timezone.now() - timedelta(days=400))
+    box.add("a1", sender='"ann" <a@example.net>', size_estimate=1, date=timezone.now() - timedelta(days=900))
+    box.add("a2", sender='"ann" <a@example.net>', size_estimate=1, date=timezone.now() - timedelta(days=900))
+
+    def first(order):
+        page = staff.get(f"/space/?order={order}").context["page_obj"]
+        assert len(page) == 100 and page.paginator.count == 102
+        return page[0]["from_email_normalized"]
+    assert {o: first(o) for o in ("", "nope", "-size", "size", "sender", "-sender", "-count", "newest", "-newest")} == {
+        "": "zoe@example.net", "nope": "zoe@example.net", "-size": "zoe@example.net", "size": "a@example.net",
+        "sender": "a@example.net", "-sender": "zoe@example.net", "-count": "a@example.net",
+        "newest": "a@example.net", "-newest": "zoe@example.net"}
+    html = staff.get("/space/?rows=all&order=sender&important=1").content.decode()
+    assert html.count('name="sender"') == 102
+    assert "?group=social&amp;" in html and "rows=all" in html.split("?group=social&amp;")[1].split('"')[0]
+
+
+def test_thousands_of_senders_can_be_picked_at_once(box, staff):
+    box.add("a")
+    picked = [f"s{n}@example.net" for n in range(5000)] + ["news@shop.example"]
+    response = staff.post("/space/review/", {"group": "all", "sender": picked})
+    assert response.status_code == 302 and outcomes(space.runs().get()) == {"a": ("WAITING", "")}
+
+
 def test_pages_refuse_strangers_and_bad_input(box, staff, client, settings, django_user_model):
     box.add("a")
     run = ready()
@@ -405,6 +432,7 @@ def test_each_state_says_what_really_happened(box, staff, status, outcomes, head
     html = staff.get(f"/space/{run.pk}/").content.decode().replace("&#x27;", "'")
     assert f"<h1>{heading}" in html
     buttons = html.split("<main")[1].split("</main>")[0].split("<button")[1:]
+    buttons = [b for b in buttons if ">Show</button>" not in b]  # how many rows to list
     assert any(button in b.split("</button>")[0] for b in buttons) if button else not buttons
     assert ("other" in html.split("<main")[1]) == (button == "Move the other 1")
     listed = staff.get("/space/").content.decode()

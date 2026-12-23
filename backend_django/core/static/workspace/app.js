@@ -98,20 +98,120 @@ document.addEventListener("click", (e) => {
   show(tile);
 });
 
-// Free up space: pick all senders on the page, and say how much is picked.
-const picks = document.querySelector("form[data-pick]");
-picks?.addEventListener("change", (e) => {
-  const boxes = [...picks.querySelectorAll("[name=sender]")];
-  const all = picks.querySelector("[data-all]");
-  if (e.target === all) boxes.forEach((box) => (box.checked = all.checked));
-  const on = boxes.filter((box) => box.checked);
-  all.checked = on.length === boxes.length;
-  all.indeterminate = on.length > 0 && !all.checked;
-  const emails = on.reduce((n, box) => n + Number(box.closest("tr").cells[1].textContent.replace(/\D/g, "")), 0);
-  picks.querySelector("[data-picked]").textContent = on.length
-    ? `${on.length} sender${on.length === 1 ? "" : "s"}, ${emails.toLocaleString("en-US")} email${emails === 1 ? "" : "s"}. Nothing moves yet.`
-    : "Pick one or more senders. You see the full list before anything moves.";
+// Every table sorts by any column. One split over pages has links in its headings, because the server has to
+// sort the whole list. All others are sorted here, also when they are loaded or refreshed later.
+const sorted = new Map(); // by the table's name, so the order survives a refresh: { column, down }
+const byText = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+// What a cell sorts by: data-sort where the text reads differently, like "Yesterday" or "2 MB".
+function sortValue(row, column) {
+  const cell = row.cells[column], text = (cell?.dataset.sort ?? cell?.textContent ?? "").trim();
+  const plain = text.replace(/,(?=\d{3})/g, "").replace(/%$/, "");
+  return text && !isNaN(plain) ? Number(plain) : text;
+}
+
+function compare(a, b, down) {
+  if (a === "" || b === "") return (a === "") - (b === ""); // nothing to sort by: last in both directions
+  const order = typeof a === "number" && typeof b === "number" ? a - b : byText.compare(a, b);
+  return down ? -order : order;
+}
+
+const tableName = (table) => table.closest("[aria-label]")?.getAttribute("aria-label");
+
+function sortTable(table) {
+  const by = sorted.get(tableName(table));
+  if (!by) return;
+  [...table.tHead.rows[0].cells].forEach((th, i) => {
+    if (i === by.column) th.setAttribute("aria-sort", by.down ? "descending" : "ascending");
+    else th.removeAttribute("aria-sort");
+  });
+  const body = table.tBodies[0], rows = [...body.rows];
+  const values = new Map(rows.map((row) => [row, sortValue(row, by.column)]));
+  const next = [...rows].sort((a, b) => compare(values.get(a), values.get(b), by.down));
+  if (next.some((row, i) => row !== rows[i])) body.append(...next);
+}
+
+function makeSortable() {
+  for (const table of document.querySelectorAll("table.t")) {
+    if (table.tHead.querySelector("a")) continue;
+    if (!table.tHead.querySelector("button")) for (const th of table.tHead.rows[0].cells) {
+      if (th.querySelector(".sr")) continue; // a column of buttons
+      const button = document.createElement("button");
+      button.type = "button";
+      button.append(...th.childNodes);
+      th.append(button);
+    }
+    sortTable(table);
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const th = e.target.closest("table.t thead button")?.closest("th");
+  if (!th) return;
+  const table = th.closest("table"), column = th.cellIndex, now = sorted.get(tableName(table));
+  const numbers = [...table.tBodies[0].rows].some((row) => typeof sortValue(row, column) === "number");
+  sorted.set(tableName(table), { column, down: now?.column === column ? !now.down : numbers });
+  sortTable(table);
 });
+
+makeSortable();
+new MutationObserver(makeSortable).observe(document.getElementById("main"), { childList: true, subtree: true });
+
+// Free up space: pick all senders on the page, and say how much is picked. Picks stay when the list is sorted,
+// filtered or turned to another page. They are handed over only by those clicks, so an old pick never comes back.
+const picks = document.querySelector("form[data-pick]");
+if (picks) {
+  const HANDOVER = "backdeezup-picks", all = picks.querySelector("[data-all]"), elsewhere = new Map();
+  const boxes = [...picks.querySelectorAll("[name=sender]")];
+  const what = ["group", "important"].map((name) => picks.elements[name]?.value ?? "").join(); // other mail, other picks
+  const count = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+  const emails = (box) => Number(box.closest("tr").cells[1].textContent.replace(/\D/g, ""));
+  const picked = () => [...elsewhere, ...boxes.filter((box) => box.checked).map((box) => [box.value, emails(box)])];
+
+  const show = () => {
+    const on = picked(), here = on.length - elsewhere.size;
+    if (all) {
+      all.checked = here > 0 && here === boxes.length;
+      all.indeterminate = here > 0 && !all.checked;
+    }
+    picks.querySelectorAll("[type=hidden][name=sender]").forEach((field) => field.remove());
+    for (const sender of elsewhere.keys()) picks.append(Object.assign(document.createElement("input"), { type: "hidden", name: "sender", value: sender }));
+    const status = picks.querySelector("[data-picked]");
+    if (!status) return;
+    status.textContent = on.length
+      ? `${count(on.length, "sender")}, ${count(on.reduce((n, [, mail]) => n + mail, 0), "email")}. ${elsewhere.size ? `${elsewhere.size.toLocaleString("en-US")} of these senders ${elsewhere.size === 1 ? "is" : "are"} on another page. ` : ""}Nothing moves yet.`
+      : "Pick one or more senders. You see the full list before anything moves.";
+    picks.querySelector("[data-clear]").hidden = !on.length;
+  };
+
+  const handOver = () => sessionStorage.setItem(HANDOVER, JSON.stringify({ what, picked: picked() }));
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href]");
+    if (picks.contains(link) && link.pathname === location.pathname && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) handOver();
+  });
+  document.addEventListener("submit", (e) => { if (e.target.matches("[data-auto]")) handOver(); });
+
+  picks.addEventListener("change", (e) => {
+    if (e.target === all) boxes.forEach((box) => (box.checked = all.checked));
+    show();
+  });
+  picks.querySelector("[data-clear]")?.addEventListener("click", () => {
+    elsewhere.clear();
+    boxes.forEach((box) => (box.checked = false));
+    show();
+  });
+
+  const handed = JSON.parse(sessionStorage.getItem(HANDOVER) || "null");
+  sessionStorage.removeItem(HANDOVER);
+  if (handed?.what === what) {
+    const here = new Map(boxes.map((box) => [box.value, box]));
+    for (const [sender, mail] of handed.picked) {
+      if (here.has(sender)) here.get(sender).checked = true;
+      else elsewhere.set(sender, mail);
+    }
+  }
+  addEventListener("pageshow", show); // after the browser has put back what was ticked
+}
 
 // Work in progress: update the numbers, and load the page again when it ends.
 const live = document.querySelector("[data-live]");

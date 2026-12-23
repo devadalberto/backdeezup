@@ -1,8 +1,7 @@
 """Home, Files, Search, Backup and Settings (staff only). Mail, Photos and Free up space have their own modules."""
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
-from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import Case, F, Q, Value, When
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,11 +10,12 @@ from django.views.decorators.http import require_POST, require_safe
 
 from core import workspace
 from core.models import is_first_run
+from core.tables import Table, date, number, text
 
-PAGE_SIZE = 50
-FILE_ORDERS = {
-    "name": ["name"], "-name": ["-name"], "size": ["size_bytes"], "-size": ["-size_bytes"],
-    "saved": [F("downloaded_at").asc(nulls_last=True)], "-saved": [F("downloaded_at").desc(nulls_last=True)],
+FILE_COLUMNS = {
+    "name": text("Name", "name"), "saved": date("Saved", "downloaded_at"), "size": number("Size", "size_bytes"),
+    "backup": text("Backup", Case(When(~Q(download_path=""), Value("Saved")), When(~Q(error=""), Value("Couldn't save")),
+                                  default=Value("Waiting"))),
 }
 
 
@@ -27,14 +27,6 @@ def _page(request, template, context):
 
 def _text(request, name):
     return request.GET.get(name, "").strip().replace("\x00", "")
-
-
-def page_query(request, *drop):
-    """The current filters as a query string, without the page number."""
-    params = request.GET.copy()
-    for name in ("page", *drop):
-        params.pop(name, None)
-    return params.urlencode()
 
 
 @require_safe
@@ -79,7 +71,7 @@ def file_list(request, file_id=None):
     asset = get_object_or_404(workspace.files(), pk=file_id) if file_id else None
     if asset and request.headers.get("X-Pane"):
         return _page(request, "workspace/_file.html", _file_context(asset))
-    q, kind, only, order = (_text(request, k) for k in ("q", "type", "only", "order"))
+    q, kind, only = (_text(request, k) for k in ("q", "type", "only"))
     qs = workspace.files()
     for word in q.split()[:8]:
         qs = qs.filter(name__icontains=word)
@@ -87,17 +79,9 @@ def file_list(request, file_id=None):
         qs = qs.filter(workspace.of_type(kind))
     if only == "problems":
         qs = qs.filter(pk__in=workspace.not_saved().values("pk"))
-    order = order if order in FILE_ORDERS else "-saved"
-    page = Paginator(qs.order_by(*FILE_ORDERS[order], "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
-    keep = page_query(request, "order")
-    columns = [
-        {"name": name, "query": f"{keep}&order={flip}" if keep else f"order={flip}",
-         "sort": {key: "ascending", f"-{key}": "descending"}.get(order)}
-        for key, name, first in (("name", "Name", "name"), ("saved", "Saved", "-saved"), ("size", "Size", "-size"))
-        for flip in [(first if order.lstrip("-") != key else key if order.startswith("-") else f"-{key}")]]
     return _page(request, "workspace/files.html", {
-        "page_obj": page, "q": q, "type": kind, "only": only, "order": order, "types": workspace.FILE_TYPES,
-        "columns": columns, "query": page_query(request), "list_query": request.GET.urlencode(),
+        **Table(request, qs, FILE_COLUMNS, "-saved").context(), "q": q, "type": kind, "only": only,
+        "types": workspace.FILE_TYPES, "list_query": request.GET.urlencode(),
         **(_file_context(asset) if asset else {}),
     })
 
@@ -183,8 +167,8 @@ def backup_now(request):
             refused.append(payload["message"])
     if started:
         messages.success(request, f"Backing up {' and '.join(started)} now. New items appear here as they are saved.")
-    for text in dict.fromkeys(refused):
-        messages.warning(request, text)
+    for reason in dict.fromkeys(refused):
+        messages.warning(request, reason)
     return redirect("backup")
 
 
