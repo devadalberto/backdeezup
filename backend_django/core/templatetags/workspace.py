@@ -34,7 +34,6 @@ ICONS = {
     "slides": '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/>',
     "play": '<path d="M8 5.5v13l10.5-6.5z"/>',
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
-    "arrow": '<path d="M12 5v14M6 13l6 6 6-6"/>',
     "history": '<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/>',
 }
 

@@ -20,6 +20,6 @@
   {% if not_saved > problems|length %}<p class="more"><a href="{% url 'files' %}?only=problems">See all {{ not_saved|intcomma }}</a></p>{% endif %}</section>{% endif %}
 <section class="panel"><div class="ph"><h2>Saved in the last 7 days</h2></div>
   <div class="scroll" role="region" aria-label="Saved in the last 7 days" tabindex="0"><table class="t plain"><thead><tr><th scope="col">Day</th><th scope="col">Emails</th><th scope="col">Files</th></tr></thead>
-  <tbody>{% for d in days %}<tr><th scope="row">{{ d.day|date:"l, M j" }}</th><td>{{ d.mail|intcomma }}</td><td>{{ d.files|intcomma }}</td></tr>{% endfor %}</tbody></table></div></section>
+  <tbody>{% for d in days %}<tr><th scope="row" data-sort="{{ d.day|date:'Ymd' }}">{{ d.day|date:"l, M j" }}</th><td>{{ d.mail|intcomma }}</td><td>{{ d.files|intcomma }}</td></tr>{% endfor %}</tbody></table></div></section>
 <p class="dim">Google My Maps files can't be saved by any app and are not listed here. Export them yourself: in My Maps, choose Export to KML.</p>
 {% endblock %}

@@ -1,13 +1,13 @@
-{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% extends "workspace/base.html" %}{% load workspace humanize l10n %}
 {% block title %}Drive report{% endblock %}
 {% block content %}
 <a class="up" href="{% url 'settings' %}">{% icon "left" 16 %}Settings</a>
 <div class="head"><div><h1>Drive report</h1><p>Files found in Google Drive and Photos, and how far each one got</p></div><a class="btn" href="{% url 'admin_ops' %}">Drive operations</a></div>
 <section class="panel"><dl class="four"><div><dt>Files found</dt><dd>{{ totals.assets|intcomma }}</dd></div><div><dt>Imported photos and videos</dt><dd>{{ totals.media_items|intcomma }}</dd></div><div><dt>Total size</dt><dd>{{ totals.bytes_total|filesizeformat }}</dd></div></dl></section>
 <section class="panel"><div class="ph"><h2>By state</h2></div><div class="scroll" role="region" aria-label="By state" tabindex="0"><table class="t plain"><thead><tr><th scope="col">State</th><th scope="col">Files</th><th scope="col">Size</th></tr></thead>
-  <tbody>{% for row in summary %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.n|intcomma }}</td><td>{{ row.bytes|default:0|filesizeformat }}</td></tr>{% empty %}<tr><td colspan="3">No files yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  <tbody>{% for row in summary %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.n|intcomma }}</td><td data-sort="{{ row.bytes|default:0|unlocalize }}">{{ row.bytes|default:0|filesizeformat }}</td></tr>{% empty %}<tr><td colspan="3">No files yet.</td></tr>{% endfor %}</tbody></table></div></section>
 <section class="panel"><div class="ph"><h2>Most common types</h2></div><div class="scroll" role="region" aria-label="Most common types" tabindex="0"><table class="t plain"><thead><tr><th scope="col">Type</th><th scope="col">Files</th></tr></thead>
   <tbody>{% for m in top_mimes %}<tr><th scope="row">{{ m.mime_type|default:"Unknown" }}</th><td>{{ m.n|intcomma }}</td></tr>{% empty %}<tr><td colspan="2">No files yet.</td></tr>{% endfor %}</tbody></table></div></section>
 <section class="panel"><div class="ph"><h2>Recent runs</h2></div><div class="scroll" role="region" aria-label="Recent runs" tabindex="0"><table class="t plain"><thead><tr><th scope="col">Started</th><th scope="col">Result</th><th scope="col">Finished</th><th scope="col">Counts</th></tr></thead>
-  <tbody>{% for r in runs %}<tr><th scope="row">{{ r.started_at|when_full }}</th><td>{{ r.status|lower|capfirst }}</td><td>{% if r.finished_at %}{{ r.finished_at|when_full }}{% else %}Not finished{% endif %}</td><td>{% for k, v in r.totals.items %}{{ k }}: {{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% empty %}<tr><td colspan="4">No runs yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  <tbody>{% for r in runs %}<tr><th scope="row" data-sort="{{ r.started_at|date:'U' }}">{{ r.started_at|when_full }}</th><td>{{ r.status|lower|capfirst }}</td><td data-sort="{{ r.finished_at|date:'U' }}">{% if r.finished_at %}{{ r.finished_at|when_full }}{% else %}Not finished{% endif %}</td><td>{% for k, v in r.totals.items %}{{ k }}: {{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% empty %}<tr><td colspan="4">No runs yet.</td></tr>{% endfor %}</tbody></table></div></section>
 {% endblock %}

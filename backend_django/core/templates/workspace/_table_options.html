@@ -1,0 +1,2 @@
+{% if table.columns %}<select name="order" class="small-only" aria-label="Sort by">{% for o in table.orders %}<option value="{{ o.key }}"{% if o.on %} selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>{% endif %}
+<select name="rows" aria-label="Rows to show">{% for s in table.sizes %}<option value="{{ s.key }}"{% if s.on %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
