@@ -42,7 +42,7 @@ from google_media_backup.admin_views import reports_view, ops_console
 # Admin custom pages — Gmail
 from google_gmail_backup.admin_views import gmail_dashboard, gmail_ops, gmail_rule_builder
 from google_gmail_backup.reader_views import (
-    attachment_list, mail_attachment, mail_body, mail_detail, mail_list,
+    attachment_list, mail_attachment, mail_body, mail_detail, mail_list, removed_list,
 )
 from google_gmail_backup.htmx_views import htmx_audit_log, htmx_cleanup_status, htmx_gmail_progress
 
@@ -97,6 +97,7 @@ urlpatterns = [
 
     # Saved mail, read-only (staff only)
     path("mail/", mail_list, name="mail_list"),
+    path("mail/removed/", removed_list, name="mail_removed"),
     path("mail/attachments/", attachment_list, name="mail_attachments"),
     path("mail/<int:message_id>/", mail_detail, name="mail_detail"),
     path("mail/<int:message_id>/body/", mail_body, name="mail_body"),

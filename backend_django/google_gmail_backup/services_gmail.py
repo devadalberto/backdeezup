@@ -67,7 +67,7 @@ def get_message_metadata(msg_id: str) -> Optional[dict]:
         userId="me",
         id=msg_id,
         format="metadata",
-        metadataHeaders=["Subject", "From", "To", "Date"],
+        metadataHeaders=["Subject", "From", "To", "Date", "Message-ID"],
     ).execute()
 
 
@@ -134,6 +134,11 @@ def list_history(start_history_id: str, history_types=None):
 
 # ── Cleanup actions ───────────────────────────────────────────────────────────
 
+def _log(kind: str, msg_ids: list) -> None:
+    from .removals import record_ours
+    record_ours(kind, msg_ids)
+
+
 def trash_message(msg_id: str, user_id: str = "me") -> bool:
     """Move a single message to Gmail trash. Logs errors instead of silently returning False."""
     ensure_not_paused()
@@ -142,6 +147,7 @@ def trash_message(msg_id: str, user_id: str = "me") -> bool:
         return False
     try:
         svc.users().messages().trash(userId=user_id, id=msg_id).execute()
+        _log("TRASHED", [msg_id])
         return True
     except HttpError as exc:
         if exc.resp.status == 429:
@@ -170,6 +176,7 @@ def untrash_message(msg_id: str, user_id: str = "me") -> bool:
         return False
     try:
         svc.users().messages().untrash(userId=user_id, id=msg_id).execute()
+        _log("RESTORED", [msg_id])
         return True
     except HttpError as exc:
         if exc.resp.status == 404:
@@ -195,6 +202,7 @@ def batch_trash_messages(msg_ids: list, user_id: str = "me") -> int:
             userId=user_id,
             body={"ids": msg_ids, "addLabelIds": ["TRASH"], "removeLabelIds": ["INBOX"]},
         ).execute()
+        _log("TRASHED", msg_ids)
         return len(msg_ids)
     except HttpError as exc:
         if exc.resp.status == 400 and 'failedPrecondition' in str(exc):
@@ -217,6 +225,7 @@ def delete_message_permanent(msg_id: str, user_id: str = "me") -> bool:
         return False
     try:
         svc.users().messages().delete(userId=user_id, id=msg_id).execute()
+        _log("DELETED", [msg_id])
         return True
     except HttpError as exc:
         if exc.resp.status == 400 and 'failedPrecondition' in str(exc):
@@ -235,6 +244,7 @@ def batch_delete_messages(svc, msg_ids: list, user_id: str = "me") -> None:
     """Permanently delete up to 1000 messages in one call. Raises on failure."""
     ensure_not_paused()
     svc.users().messages().batchDelete(userId=user_id, body={"ids": msg_ids}).execute()
+    _log("DELETED", msg_ids)
 
 
 def modify_labels(msg_id: str, add_labels=None, remove_labels=None, user_id: str = "me") -> bool:
@@ -318,6 +328,7 @@ def extract_headers(msg: dict) -> dict:
         "from": headers.get("from", ""),
         "to": headers.get("to", ""),
         "date": headers.get("date", ""),
+        "message_id": headers.get("message-id", ""),
     }
 
 

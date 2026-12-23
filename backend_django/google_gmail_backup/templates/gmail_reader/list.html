@@ -17,6 +17,7 @@
   <button>Show</button>
   <span>{{ page_obj.paginator.count }} message{{ page_obj.paginator.count|pluralize }}</span>
   <a href="{% url 'mail_attachments' %}">All attachments</a>
+  <a href="{% url 'mail_removed' %}">Trash, spam and deletions</a>
 </form>
 <table class="mail">
   {% for m in page_obj %}<tr>

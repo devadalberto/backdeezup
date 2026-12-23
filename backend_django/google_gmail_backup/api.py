@@ -14,6 +14,7 @@ from google_media_backup.services_google import CleanupPaused, ensure_not_paused
 
 from .models import CleanupRule, GmailMessage, GmailSyncState
 from .reader import index_attachments
+from .removals import log_if_spam, mark_if_trashed
 from .search import index_message
 from .services_gmail import (
     get_authenticated_email,
@@ -169,21 +170,22 @@ def gmail_download(request, limit: int = 20):
 
     for msg in qs:
         try:
-            # Fetch metadata if not yet populated (fast discover skips this)
-            if not msg.subject and not msg.from_address:
-                meta = get_message_metadata(msg.gmail_id)
-                if meta:
-                    headers = extract_headers(meta)
-                    msg.thread_id = meta.get("threadId", "")
-                    msg.history_id = meta.get("historyId")
-                    msg.subject = headers["subject"]
-                    msg.from_address = headers["from"]
-                    msg.to_address = headers["to"]
-                    msg.date = parse_date(headers["date"])
-                    msg.snippet = meta.get("snippet", "")
-                    msg.labels = meta.get("labelIds", [])
-                    msg.size_estimate = meta.get("sizeEstimate", 0)
-                    msg.has_attachments = has_attachments(meta)
+            # Always asked: a message may have gone to spam since it was found.
+            meta = get_message_metadata(msg.gmail_id)
+            if meta and log_if_spam(msg, meta):
+                continue
+            if meta:
+                headers = extract_headers(meta)
+                msg.thread_id = meta.get("threadId", "")
+                msg.history_id = meta.get("historyId")
+                msg.subject = headers["subject"]
+                msg.from_address = headers["from"]
+                msg.to_address = headers["to"]
+                msg.date = parse_date(headers["date"])
+                msg.snippet = meta.get("snippet", "")
+                msg.labels = meta.get("labelIds", [])
+                msg.size_estimate = meta.get("sizeEstimate", 0)
+                msg.has_attachments = has_attachments(meta)
 
             raw = get_message_raw(msg.gmail_id)
             if not raw:
@@ -202,10 +204,12 @@ def gmail_download(request, limit: int = 20):
             msg.downloaded_at = timezone.now()
             msg.state = GmailMessage.STATE_DOWNLOADED
             msg.error = ""  # Phase 52: field is NOT NULL on Postgres; "" matches its own default
+            mark_if_trashed(msg)
             msg.save(update_fields=[
                 "thread_id", "history_id", "subject", "from_address", "to_address",
                 "date", "snippet", "labels", "size_estimate", "has_attachments",
                 "raw_path", "sha256", "downloaded_at", "state", "error",
+                "deleted_at", "deletion_source", "metadata_snapshot",
             ])
             index_attachments(msg)
             index_message(msg)
@@ -221,8 +225,8 @@ def gmail_download(request, limit: int = 20):
             # `errors`, matching gmail_pipeline.py's counter semantics (a soft-
             # deleted message is not "downloaded" either).
             exc_str = str(e)
+            # Only the status counts: the text holds the URL, and a message id can contain "404".
             is_gone = isinstance(e, HttpError) and e.resp.status == 404
-            is_gone = is_gone or "404" in exc_str or "notFound" in exc_str
             if is_gone:
                 from google_gmail_backup.tasks import _mark_soft_deleted
                 _mark_soft_deleted(msg.gmail_id, "gmail_404_on_download", timezone.now())

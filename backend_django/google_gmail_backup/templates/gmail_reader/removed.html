@@ -1,0 +1,24 @@
+{% extends "media_vault/base.html" %}
+{% block title %}Trash, spam and deletions{% endblock %}
+{% block extra_css %}{% include "gmail_reader/_style.html" %}{% endblock %}
+{% block content %}
+<h1>Trash, spam and deletions</h1>
+<form class="filters" method="get">
+  <select name="what" aria-label="What happened"><option value="">Everything</option>
+    {% for value, label in kinds %}<option value="{{ value }}"{% if what == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="by" aria-label="Who did it"><option value="">By anyone</option>
+    {% for value, label in sources %}<option value="{{ value }}"{% if by == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button>Show</button>
+  <span>{{ page_obj.paginator.count }} event{{ page_obj.paginator.count|pluralize }}</span>
+  <a href="{% url 'mail_list' %}">All mail</a>
+</form>
+<table class="mail">
+  {% for e in page_obj %}<tr>
+    <td class="who" title="{{ e.message.from_address }}">{{ e.message.from_address|default:"Unknown sender" }}</td>
+    <td>{% if e.message.raw_path %}<a href="{% url 'mail_detail' e.message_id %}">{{ e.message.subject|default:"(no subject)" }}</a>{% else %}{{ e.message.subject|default:"(no subject)" }} <span class="tag">content not saved</span>{% endif %}</td>
+    <td>{{ e.get_kind_display }} <small>by {{ e.get_source_display }}</small></td>
+    <td class="when">{% if e.late %}before {% endif %}{{ e.at|date:"M j, Y" }}</td>
+  </tr>{% empty %}<tr><td>Nothing matches.</td></tr>{% endfor %}
+</table>
+{% include "gmail_reader/_pager.html" %}
+{% endblock %}

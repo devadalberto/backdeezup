@@ -14,7 +14,7 @@ from googleapiclient.http import MediaIoBaseUpload
 
 from google_media_backup.services_google import ensure_not_paused
 
-from . import reader, services_gmail
+from . import reader, removals, services_gmail
 from .labels import RETRIES, SYSTEM_NAMES
 from .models import GmailLabel, GmailMessage
 from .schemas import snapshot_from_message
@@ -191,10 +191,12 @@ def _restore(svc, message, raw):
         if "TRASH" in now.get("labelIds", []):
             return False, "Gmail left it in the trash"
         _back_in_gmail(message, live, now.get("labelIds", label_ids))
+        removals.record_ours("RESTORED", [live["id"]])
         return True, "Taken out of the trash" + note
 
     new = _upload(svc, message, raw, label_ids)
     _back_in_gmail(message, new, new.get("labelIds", label_ids))
+    removals.record_ours("RESTORED", [new["id"]])
     return True, "Uploaded again" + note
 
 

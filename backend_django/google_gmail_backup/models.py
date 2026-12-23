@@ -33,6 +33,10 @@ class GmailSyncState(models.Model):
         blank=True, null=True,
         help_text="When every message's labels were last compared with Gmail. Empty = due at the next sync.",
     )
+    removals_checked_at = models.DateTimeField(
+        blank=True, null=True,
+        help_text="When saved mail was last checked for having left Gmail unnoticed. Empty = due at the next sync.",
+    )
     last_error          = models.TextField(blank=True, default="")
     last_error_at       = models.DateTimeField(blank=True, null=True)
     token_path = models.CharField(
@@ -60,6 +64,7 @@ class GmailMessage(models.Model):
         TRASHED      = "TRASHED",      "Trashed in Gmail"
         DELETED      = "DELETED",      "Permanently Deleted"
         SOFT_DELETED = "SOFT_DELETED", "Soft Deleted (gone from Gmail, backup retained)"
+        SPAM         = "SPAM",         "Spam (details logged, content not saved)"
 
     # Keep old-style constants as aliases so existing code doesn't break
     STATE_DISCOVERED    = State.DISCOVERED
@@ -90,6 +95,8 @@ class GmailMessage(models.Model):
     labels       = models.JSONField(default=list, validators=[_validate_list_of_strings])
     size_estimate     = models.IntegerField(default=0)
     has_attachments   = models.BooleanField(default=False)
+    rfc_message_id    = models.TextField(
+        blank=True, default="", help_text="Message-ID header. Only filled for spam, which has no saved file.")
 
     # Local backup
     raw_path = models.TextField(blank=True, default="")
@@ -153,6 +160,38 @@ class GmailMessage(models.Model):
                 name="gmail_message_id_not_empty",
             ),
         ]
+
+
+# ── Gmail Event ───────────────────────────────────────────────────────────────
+
+class GmailEvent(models.Model):
+    """Something that happened to a message in Gmail. Rows are only ever added."""
+
+    class Kind(models.TextChoices):
+        TRASHED  = "TRASHED",  "Moved to the trash"
+        RESTORED = "RESTORED", "Put back"
+        SPAM     = "SPAM",     "Went to spam"
+        NOT_SPAM = "NOT_SPAM", "Taken out of spam"
+        DELETED  = "DELETED",  "Deleted for good"
+
+    class Source(models.TextChoices):
+        GMAIL      = "GMAIL",      "You or Gmail"
+        BACKDEEZUP = "BACKDEEZUP", "backdeezup"
+
+    message    = models.ForeignKey(GmailMessage, on_delete=models.CASCADE, related_name="events")
+    kind       = models.CharField(max_length=10, choices=Kind)
+    source     = models.CharField(max_length=10, choices=Source, default=Source.GMAIL)
+    at         = models.DateTimeField(default=timezone.now, db_index=True, help_text="When backdeezup did or noticed it")
+    late       = models.BooleanField(default=False, help_text="Found by a full check, so it happened at an unknown time before")
+    history_id = models.CharField(max_length=64, blank=True, default="", help_text="Gmail's change record")
+    confirmed  = models.BooleanField(default=False, help_text="Gmail's change history has passed this event")
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} {self.at:%Y-%m-%d}"
+
+    class Meta:
+        verbose_name        = "Gmail Event"
+        verbose_name_plural = "Gmail Events"
 
 
 # ── Gmail Label ───────────────────────────────────────────────────────────────

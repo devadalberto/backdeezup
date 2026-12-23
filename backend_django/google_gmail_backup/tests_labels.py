@@ -5,6 +5,7 @@ Everything runs against a small in-memory Gmail; nothing here can reach a real a
 import base64
 import io
 import json
+from email import message_from_bytes
 from email.message import EmailMessage
 from unittest.mock import MagicMock
 
@@ -44,10 +45,13 @@ class FakeGmail:
         self.messages, self.history_log, self.writes = {}, [], []
         self.fail, self.reject_sent, self.lose_answer, self.during_list = {}, False, False, None
 
+    def _changed(self, record):
+        self.history_log.append({"id": str(len(self.history_log) + 1), **record})
+
     # Test helpers: what the user does in Gmail
     def add(self, gmail_id, *ids, raw=b"", thread="t"):
         self.messages[gmail_id] = {"labelIds": list(ids), "threadId": thread, "raw": raw}
-        self.history_log.append({"messagesAdded": [{"message": {"id": gmail_id}}]})
+        self._changed({"messagesAdded": [{"message": {"id": gmail_id}}]})
 
     def change(self, gmail_id, add=(), remove=()):
         m = self.messages[gmail_id]
@@ -57,7 +61,7 @@ class FakeGmail:
             record["labelsAdded"] = [{"message": {"id": gmail_id}, "labelIds": list(add)}]
         if remove:
             record["labelsRemoved"] = [{"message": {"id": gmail_id}, "labelIds": list(remove)}]
-        self.history_log.append(record)
+        self._changed(record)
 
     def delete_label(self, label_id):
         del self.labels[label_id]
@@ -67,7 +71,7 @@ class FakeGmail:
 
     def delete(self, gmail_id):
         del self.messages[gmail_id]
-        self.history_log.append({"messagesDeleted": [{"message": {"id": gmail_id}}]})
+        self._changed({"messagesDeleted": [{"message": {"id": gmail_id}}]})
 
     # The API
     def users(self):
@@ -122,13 +126,14 @@ class FakeGmail:
             raise _error(404)
         return self.messages[gmail_id]
 
-    def _get(self, userId, id, format):
+    def _get(self, userId, id, format, metadataHeaders=()):
         m = self._live(id)
-        return {"id": id, "threadId": m["threadId"], "labelIds": list(m["labelIds"]),
+        return {"id": id, "threadId": m["threadId"], "labelIds": list(m["labelIds"]), "snippet": "some text",
+                "payload": {"headers": [{"name": k, "value": v} for k, v in message_from_bytes(m["raw"]).items()]},
                 **({"raw": base64.urlsafe_b64encode(m["raw"]).decode().rstrip("=")} if format == "raw" else {})}
 
     def _list(self, userId, labelIds=(), q="", includeSpamTrash=False, **k):
-        if labelIds and self.during_list:
+        if self.during_list and labelIds and labelIds[0] not in ("TRASH", "SPAM"):
             action, self.during_list = self.during_list, None
             action()
         ids = [i for i, m in self.messages.items()
@@ -314,7 +319,7 @@ def test_catch_up_runs_once_and_corrects_old_labels(gmail, save):
     _position(gmail, labels_synced_at=None)
     assert task_gmail_incremental_sync()["labels_corrected"] == 2
     assert _labels("a") == {"INBOX", "Label_2"} and _labels("b") == set() and _labels("same") == {"SENT"}
-    assert _labels("trash") == {"INBOX"} and _labels("gone") == {"Label_1"} and _labels("old") == {"INBOX", "Label_99"}
+    assert _labels("trash") == {"INBOX", "TRASH"} and _labels("gone") == {"Label_1"} and _labels("old") == {"INBOX", "Label_99"}
     assert "labels_corrected" not in task_gmail_incremental_sync()
     assert gmail.writes == []
 
@@ -335,6 +340,7 @@ def test_a_failing_catch_up_loses_nothing(gmail, save, monkeypatch):
     _position(gmail, labels_synced_at=None)
     gmail.add("new", "INBOX")
     gmail.fail["list"] = _error(404)
+    monkeypatch.setattr("google_gmail_backup.removals.check_trash_and_spam", lambda e: 0)
     real = labels.refresh_labels
     calls = []
     monkeypatch.setattr(labels, "refresh_labels", lambda e: calls.append(e) or {"INBOX"})

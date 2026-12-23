@@ -193,6 +193,15 @@ python manage.py index_mail_text
 
 Sync follows label changes made in Gmail and only reads. Filtering by a label includes the labels nested under it. A renamed label shows its new name. A label deleted in Gmail stays on the saved messages that had it, marked "deleted in Gmail". The first sync also compares every saved message with Gmail once; to repeat that, run `python manage.py gmail_pipeline labels`.
 
+### Trash, spam and deletions
+
+`/mail/removed/` lists what went to the trash or spam, was put back, or was deleted for good. A message's page shows its own history. Nothing here removes a saved copy.
+
+- Mail in the trash is saved in full, like other mail.
+- Spam is only logged, because it can carry harmful files: sender, subject, date and Message-ID. If it leaves spam, it is saved in full. Mail that was saved before it went to spam keeps its file.
+- "By backdeezup" means the app did it. "By You or Gmail" is everything else, including other apps, filters, and Gmail emptying the trash or spam after about 30 days. Gmail does not say which.
+- Gmail does not report when a change happened, so the date is when the sync noticed it. "Before" a date means a full check found it, and it may have happened long before. That check runs once after upgrading, and again if syncing was off for longer than Gmail keeps its history.
+
 ### Putting mail back into Gmail
 
 In the admin, under Gmail Messages, select messages and choose "Restore selected to Gmail". This changes your Gmail account, so it is refused while `CLEANUP_PAUSED` is on.
@@ -219,6 +228,7 @@ scripts/mail export invoice --year 2024 > invoices.mbox
 scripts/mail export invoice --format zip > invoices.zip
 scripts/mail search --label Work/Jobs --json
 scripts/mail labels
+scripts/mail removed --what deleted --after 2026-12-01
 scripts/mail status --json
 ```
 

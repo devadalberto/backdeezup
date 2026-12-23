@@ -71,6 +71,7 @@ def _record_task_failure(task_name: str, exc: Exception) -> None:
 def _full_sync(email: str, replace_cursor: bool = False) -> dict:
     from django.utils import timezone
 
+    from . import removals
     from .labels import catch_up_if_needed
     from .models import GmailSyncState
     from .sync import full_sync
@@ -78,7 +79,9 @@ def _full_sync(email: str, replace_cursor: bool = False) -> dict:
     result = full_sync(email, replace_cursor=replace_cursor)
     GmailSyncState.objects.filter(email=email).update(last_incremental_at=timezone.now(), last_error="")
     log.info("task_gmail_incremental_sync: full listing found %d new messages", result["discovered"])
+    removals.check_trash_and_spam(email)
     catch_up_if_needed(email)
+    removals.catch_up_if_needed(email)
     return {"added": result["discovered"], "soft_deleted": 0, "restored": 0, "full_sync": True}
 
 
@@ -88,6 +91,7 @@ def task_gmail_incremental_sync(self):
     try:
         from googleapiclient.errors import HttpError
 
+        from . import removals
         from .labels import catch_up_if_needed
         from .models import GmailSyncState
         from .services_gmail import get_authenticated_email
@@ -115,6 +119,7 @@ def task_gmail_incremental_sync(self):
         log.info("task_gmail_incremental_sync: complete, %s", result)
         # Last, so trouble here never holds up new mail.
         labels = catch_up_if_needed(email)
+        result["deleted"] += removals.catch_up_if_needed(email)
         return {**result, "labels_corrected": labels["changed"]} if labels else result
 
     except Exception as exc:
@@ -273,8 +278,8 @@ def task_gmail_reconcile(self):
                     else:
                         confirmed += 1  # exists in archive/sent/other label
                 except Exception as exc:
-                    exc_str = str(exc)
-                    if "404" in exc_str or "notFound" in exc_str:
+                    # Only the status counts: the text holds the URL, and a message id can contain "404".
+                    if getattr(getattr(exc, "resp", None), "status", None) == 404:
                         _mark_soft_deleted(gmail_id, "gmail_sync", now)
                         soft_deleted += 1
                     else:
@@ -308,6 +313,7 @@ def task_gmail_reconcile(self):
 def _mark_soft_deleted(gmail_id: str, source: str, now) -> None:
     """Mark a single GmailMessage as SOFT_DELETED with metadata snapshot."""
     from .models import GmailMessage
+    from .removals import record
     from .sync import STILL_THERE
     try:
         msg = GmailMessage.objects.get(gmail_id=gmail_id)
@@ -317,6 +323,7 @@ def _mark_soft_deleted(gmail_id: str, source: str, now) -> None:
         msg.deleted_at = now
         msg.deletion_source = source
         msg.save(update_fields=["state", "deleted_at", "deletion_source", "metadata_snapshot"])
+        record(msg, "TRASHED" if source == "gmail_user" else "DELETED")
     except GmailMessage.DoesNotExist:
         pass
 

@@ -9,8 +9,8 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_safe
 
-from . import labels, reader
-from .models import GmailAttachment, GmailLabel
+from . import labels, reader, removals
+from .models import GmailAttachment, GmailEvent, GmailLabel
 from .search import FOLDERS, GONE, find, saved
 
 PAGE_SIZE = 50
@@ -82,6 +82,7 @@ def mail_detail(request, message_id):
         "headers": [(n, v) for n in ("From", "To", "Cc", "Bcc", "Reply-To") if (v := reader.header(msg, n))],
         "attachments": reader.attachments(msg), "blocked": blocked, "others": others,
         "gone": message.state in GONE, "labels": [labels.names().get(i, i) for i in message.labels],
+        "events": message.events.order_by("at", "pk"),
     }))
 
 
@@ -123,3 +124,13 @@ def attachment_list(request):
         .get_page(request.GET.get("page"))
     return _private(render(request, "gmail_reader/attachments.html", {
         "page_obj": page, "q": q, "query": _query(request)}))
+
+
+@require_safe
+@staff_member_required
+def removed_list(request):
+    what, by = request.GET.get("what", ""), request.GET.get("by", "")
+    events = removals.find(what if what in GmailEvent.Kind else "", by if by in GmailEvent.Source else "")
+    return _private(render(request, "gmail_reader/removed.html", {
+        "page_obj": Paginator(events, PAGE_SIZE).get_page(request.GET.get("page")), "what": what, "by": by,
+        "kinds": GmailEvent.Kind.choices, "sources": GmailEvent.Source.choices, "query": _query(request)}))
