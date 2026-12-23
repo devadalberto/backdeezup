@@ -65,6 +65,11 @@ Checks all VERIFIED messages against live Gmail. Marks missing as SOFT_DELETED.
 
 ## Gmail Cleanup
 
+### Free up space (pick senders yourself)
+Set `SPACE_TRASH_ENABLED=1` and restart the web app and the worker. At `/space/`, pick senders, review
+the exact list, then move it to Gmail's trash. **Put back in Gmail** undoes a run. `CLEANUP_PAUSED`
+can stay on: it keeps the rules below off and does not affect this page.
+
 ### Run all rules (real execution)
 Visit `/admin/gmail/ops/` → "Execute All Enabled Rules"
 

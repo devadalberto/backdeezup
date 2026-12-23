@@ -485,6 +485,33 @@ class CleanupAuditLog(models.Model):
         ]
 
 
+# ── Cleanup Item ──────────────────────────────────────────────────────────────
+
+class CleanupItem(models.Model):
+    """One message in a run of the Free up space page, and what became of it. See space.py."""
+
+    class Outcome(models.TextChoices):
+        WAITING      = "WAITING",      "Waiting"
+        MOVED        = "MOVED",        "Moved to the trash"
+        KEPT         = "KEPT",         "Left in Gmail"
+        RESTORED     = "RESTORED",     "Put back"
+        NOT_RESTORED = "NOT_RESTORED", "Could not be put back"
+
+    run       = models.ForeignKey(CleanupAuditLog, on_delete=models.CASCADE, related_name="items")
+    message   = models.ForeignKey(GmailMessage, on_delete=models.CASCADE, related_name="+")
+    outcome   = models.CharField(max_length=12, choices=Outcome, default=Outcome.WAITING)
+    important = models.BooleanField(default=False, help_text="Was marked important when the list was reviewed")
+    reason    = models.CharField(max_length=200, blank=True, default="", help_text="Why it was left alone")
+    at        = models.DateTimeField(blank=True, null=True)
+
+    def __str__(self) -> str:
+        return f"{self.message_id}: {self.get_outcome_display()}"
+
+    class Meta:
+        unique_together = [("run", "message")]
+        indexes         = [models.Index(fields=["run", "outcome"])]
+
+
 # ── Suggested Rule (Phase 70) ───────────────────────────────────────────────────
 
 class SuggestedRule(models.Model):

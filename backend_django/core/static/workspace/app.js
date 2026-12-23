@@ -97,3 +97,30 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   show(tile);
 });
+
+// Free up space: pick all senders on the page, and say how much is picked.
+const picks = document.querySelector("form[data-pick]");
+picks?.addEventListener("change", (e) => {
+  const boxes = [...picks.querySelectorAll("[name=sender]")];
+  const all = picks.querySelector("[data-all]");
+  if (e.target === all) boxes.forEach((box) => (box.checked = all.checked));
+  const on = boxes.filter((box) => box.checked);
+  all.checked = on.length === boxes.length;
+  all.indeterminate = on.length > 0 && !all.checked;
+  const emails = on.reduce((n, box) => n + Number(box.closest("tr").cells[1].textContent.replace(/\D/g, "")), 0);
+  picks.querySelector("[data-picked]").textContent = on.length
+    ? `${on.length} sender${on.length === 1 ? "" : "s"}, ${emails.toLocaleString("en-US")} email${emails === 1 ? "" : "s"}. Nothing moves yet.`
+    : "Pick one or more senders. You see the full list before anything moves.";
+});
+
+// Work in progress: update the numbers, and load the page again when it ends.
+const live = document.querySelector("[data-live]");
+if (live) setInterval(async () => {
+  try {
+    const response = await fetch(location.href);
+    const next = new DOMParser().parseFromString(await response.text(), "text/html").querySelector("[data-live]");
+    if (!next) return location.reload();
+    const parts = next.querySelectorAll("[data-part]");
+    live.querySelectorAll("[data-part]").forEach((el, i) => el.replaceWith(parts[i]));
+  } catch { /* the server is restarting; try again next time */ }
+}, 3000);

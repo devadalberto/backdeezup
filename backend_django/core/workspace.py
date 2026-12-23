@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import timedelta
 
 from django.conf import settings
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
@@ -12,7 +12,6 @@ from core import storage
 from core.errors import humanize_error
 
 BEHIND_AFTER = timedelta(hours=24)
-BIG_EMAIL = 10 * 1024 * 1024
 GOOGLE = "application/vnd.google-apps."
 OFFICE = "application/vnd.openxmlformats-officedocument."
 # key, name in the filter, icon, name for one file, what the MIME type has to start with
@@ -219,38 +218,3 @@ def problems(limit=50):
                      "text": f"{info['title']}. {info['hint']}" if known else
                      "Google didn't give a reason. It is tried again with the next file backup."})
     return rows
-
-
-# ── Free up space ────────────────────────────────────────────────────────────
-
-def space_groups():
-    """Groups of mail still in Gmail that has a checked copy here: {key: (name, queryset)}.
-
-    Starred and important mail and protected senders are left out. Only for looking: nothing here,
-    or on the page that shows it, changes Gmail.
-    """
-    from django.db.models import TextField
-    from django.db.models.functions import Cast
-    from google_gmail_backup.models import GmailMessage, ProtectedSender
-    from google_gmail_backup.search import saved
-
-    year_ago = timezone.now() - timedelta(days=365)
-    base = (saved().filter(state=GmailMessage.State.VERIFIED)
-            .exclude(from_email_normalized__in=[e.lower() for e in ProtectedSender.objects.values_list("email", flat=True)])
-            .annotate(label_text=Cast("labels", TextField()))
-            .exclude(label_text__contains='"STARRED"').exclude(label_text__contains='"IMPORTANT"')
-            .exclude(label_text__contains='"SENT"'))
-
-    def labeled(label_id):
-        return base.filter(label_text__contains=f'"{label_id}"', date__lt=year_ago)
-
-    return {
-        "promotions": ("Promotions older than 1 year", labeled("CATEGORY_PROMOTIONS")),
-        "social": ("Social mail older than 1 year", labeled("CATEGORY_SOCIAL")),
-        "big": ("Emails over 10 MB", base.filter(size_estimate__gt=BIG_EMAIL)),
-    }
-
-
-def size_and_count(qs):
-    found = qs.aggregate(n=Count("pk"), size=Sum("size_estimate"))
-    return {"count": found["n"], "size": found["size"] or 0}

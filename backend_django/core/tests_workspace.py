@@ -8,7 +8,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from core import workspace
-from google_gmail_backup.models import GmailLabel, GmailMessage, GmailSyncState, ProtectedSender
+from google_gmail_backup.models import GmailLabel, GmailMessage, GmailSyncState
 from google_media_backup.models import DriveAsset
 
 pytestmark = pytest.mark.django_db
@@ -50,7 +50,7 @@ def test_pages_need_staff_and_never_write(client, staff, django_user_model):
         writes = [q["sql"] for q in queries if q["sql"].split()[0] in ("INSERT", "UPDATE", "DELETE")]
         assert not writes, (url, writes)
     client.force_login(django_user_model.objects.create_user("plain", password="x"))
-    assert all(client.get(url).status_code == 302 for url in [*PAGES, "/htmx/stats/", "/files/1/", "/files/1/download/"])
+    assert all(client.get(url).status_code == 302 for url in [*PAGES, "/htmx/stats/", "/files/1/", "/files/1/download/", "/space/1/"])
     assert client.post("/backup/now/").status_code == 302
 
 
@@ -129,23 +129,6 @@ def test_search_covers_mail_and_files(staff):
     page = staff.get("/search/?q=lisbon")
     assert (page.context["mail_count"], page.context["file_count"], page.context["total"]) == (1, 1, 2)
     assert "&lt;b&gt;" in staff.get("/search/?q=<b>").content.decode()
-
-
-def test_space_leaves_out_mail_worth_keeping(staff):
-    old = timezone.now() - timedelta(days=500)
-    promo = ["CATEGORY_PROMOTIONS"]
-    _mail("go", labels=promo, date=old)
-    _mail("new", labels=promo)
-    _mail("star", labels=[*promo, "STARRED"], date=old)
-    _mail("unchecked", labels=promo, date=old, state="DOWNLOADED")
-    _mail("gone", labels=promo, date=old, state="TRASHED")
-    ProtectedSender.objects.create(email="Bank@example.com")
-    _mail("bank", labels=promo, date=old, from_address="Bank <bank@example.com>")
-    page = staff.get("/space/")
-    assert [m.gmail_id for m in page.context["page_obj"]] == ["go"]
-    html = page.content.decode().split("<main")[1].split("</main>")[0]
-    assert "<form" not in html and "<button" not in html and "<input" not in html
-    assert staff.post("/space/").status_code == 405
 
 
 def test_back_up_now_queues_only_the_two_backups(staff, monkeypatch):

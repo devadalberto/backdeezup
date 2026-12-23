@@ -17,6 +17,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 
 # Home, Files, Search, Backup, Free up space, Settings
 from core import workspace_views
+from google_gmail_backup import space_views
 
 from core.views import (
     htmx_stats, health_page, health_json,
@@ -64,7 +65,10 @@ urlpatterns = [
     path("search/", workspace_views.search, name="search"),
     path("backup/", workspace_views.backup, name="backup"),
     path("backup/now/", workspace_views.backup_now, name="backup_now"),
-    path("space/", workspace_views.space, name="space"),
+    path("space/", space_views.space, name="space"),
+    path("space/review/", space_views.review, name="space_review"),
+    path("space/<int:run_id>/", space_views.run_page, name="space_run"),
+    path("space/<int:run_id>/<str:action>/", space_views.run_action, name="space_action"),
     path("settings/", workspace_views.settings_page, name="settings"),
 
     path("htmx/stats/", htmx_stats, name="htmx_stats"),

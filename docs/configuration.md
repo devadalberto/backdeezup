@@ -132,6 +132,7 @@ Do not hand-edit between these markers; rerun the script instead.
 | `CLEANUP_DRY_RUN_MAX_AGE_HOURS` | `int` | `24` | no | `backend_django/config/settings.py:186` |
 | `CLEANUP_PAUSED` | `bool` | `False` | no | `backend_django/config/settings.py:182` |
 | `CLEANUP_REQUIRE_DRY_RUN` | `bool` | `True` | no | `backend_django/config/settings.py:185` |
+| `SPACE_TRASH_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:196` |
 | `CORS_ALLOWED_ORIGINS` | `str` | `''` | no | `backend_django/config/settings.py:29` |
 | `CSRF_TRUSTED_ORIGINS` | `str` | `''` | no | `backend_django/config/settings.py:41` |
 | `DATABASE_URL` | `str` | `''` | no | `backend_django/config/settings.py:128` |

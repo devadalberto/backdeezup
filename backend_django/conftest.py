@@ -10,6 +10,7 @@ os.environ["DATABASE_URL"] = ""
 def _cleanup_not_paused(settings):
     """The developer's .env may set CLEANUP_PAUSED=1; tests opt in to the pause explicitly."""
     settings.CLEANUP_PAUSED = False
+    settings.SPACE_TRASH_ENABLED = False
 
 
 @pytest.fixture

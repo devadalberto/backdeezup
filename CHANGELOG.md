@@ -34,9 +34,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- Free up space (`/space/`) can move mail to Gmail's trash: pick senders, review the exact list, move it,
+  stop it, put it back. No limit of 100, and attachments are fine. It leaves out starred, sent,
+  labelled, important (unless included) and protected mail, and mail about accounts or purchases. Off until
+  `SPACE_TRASH_ENABLED=1`, which is separate from `CLEANUP_PAUSED`. Needs `python manage.py migrate`.
 - `/search/` searches mail, Drive files and photos together. `/files/` lists the Drive files, with their
   saved copy to download and the ones that could not be saved. `/backup/` says in words whether the
-  backup is healthy. `/space/` shows old and large mail that could go. It is for looking only.
+  backup is healthy. `/space/` shows old and large mail that could go.
 - Download a saved message as an `.eml` file.
 - Mail in Gmail's trash is now saved in full, even when a filter trashed it on arrival. Spam is only
   logged (sender, subject, date, Message-ID), and saved in full if it leaves spam.

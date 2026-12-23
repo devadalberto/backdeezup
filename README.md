@@ -244,8 +244,10 @@ Gmail-only, and off by default in every sense that matters:
   disabled) — review and enable only what you want.
 - The dashboard's **Execute All Enabled Rules** button requires a dry run younger
   than 24 hours whose exact item count you confirm before it'll run for real
-  (`CLEANUP_REQUIRE_DRY_RUN=1` by default). `CLEANUP_PAUSED=1` is a global kill
-  switch for every real cleanup run.
+  (`CLEANUP_REQUIRE_DRY_RUN=1` by default). `CLEANUP_PAUSED=1` stops every
+  rule and delete tool except **Free up space**, which has its own switch.
+- **Free up space** (`/space/`) moves only mail you picked and reviewed to Gmail's trash, and
+  can put it back. It is off until you set `SPACE_TRASH_ENABLED=1`. It never runs by itself.
 - **Protected senders** are starred and labeled, and are skipped by any rule that
   respects protection — the deliberate exemption list nothing else touches.
 - A trash run can be undone once (a per-run flag, not a time-boxed window) — check
