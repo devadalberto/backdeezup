@@ -139,7 +139,7 @@ class Command(BaseCommand):
             if r["excerpt"]:
                 self._line(f"    {r['excerpt']}")
             for document in r["found_in"]:
-                self._line(f"    {document['name']}: {document['excerpt']}")
+                self._line(f"    {document['name']}{' (read from a scan)' if document['recognized'] else ''}: {document['excerpt']}")
         self._line(f"{len(results)} of {total} shown")
 
     def _read(self, o):
@@ -239,8 +239,12 @@ class Command(BaseCommand):
             oldest=Min("date", filter=~Q(raw_path="")), newest=Max("date", filter=~Q(raw_path="")))
         counts["searchable"] = search.saved().filter(text__isnull=False).count()
         read = GmailAttachmentText.objects.exclude(text="").count()
-        reasons = GmailAttachmentText.objects.filter(text="").values_list("error").annotate(n=Count("pk")).order_by("error")
-        counts["documents"] = {"searchable": read, "waiting": search.unread_documents().count(), **dict(reasons)}
+        reasons = GmailAttachmentText.objects.exclude(error="").values_list("error").annotate(n=Count("pk")).order_by("error")
+        reasons = dict(reasons)
+        counts["documents"] = {
+            "searchable": read, "read from a scan": GmailAttachmentText.objects.filter(recognized=True).count(),
+            "waiting": search.unread_documents().count(),
+            "waiting for text recognition": reasons.pop(GmailAttachmentText.NO_TEXT, 0), **reasons}
         accounts = [{"email": s.email, "last_sync": s.last_incremental_at, "last_full_sync": s.last_full_sync_at,
                      "last_label_check": s.labels_synced_at, "last_error": s.last_error} for s in GmailSyncState.objects.all()]
         data = json.loads(json.dumps({**counts, "accounts": accounts},

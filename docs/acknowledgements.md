@@ -54,6 +54,14 @@ License: MIT
 Efficient static file serving directly from Django without a separate static file server.
 License: MIT
 
+**[Tesseract](https://github.com/tesseract-ocr/tesseract)**
+Reads the text in scanned attachments, on your own machine.
+License: Apache-2.0
+
+**[Poppler](https://poppler.freedesktop.org/)**
+Its `pdftoppm` program draws the pages of scanned PDF files for Tesseract. Installed as a separate program.
+License: GPL
+
 **[psycopg2](https://www.psycopg.org/)**
 PostgreSQL adapter for Python, used for production database connectivity.
 License: LGPL-3.0

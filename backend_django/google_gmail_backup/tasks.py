@@ -196,6 +196,31 @@ def task_free_space(run_id: int):
         task_free_space.delay(run_id)
 
 
+@shared_task(name="google_gmail_backup.tasks.task_recognize_scans")
+def task_recognize_scans(minutes: float = 20):
+    """Start text recognition for scanned attachments. Reads saved files only.
+
+    It runs next to the worker, not in it: the job ends at once, so mail sync, downloads and moves never
+    wait for it. It stops by itself, or with the container.
+    """
+    import subprocess
+    import sys
+
+    from django.conf import settings
+
+    from . import recognize, scans
+
+    if not settings.RECOGNIZE_SCANS:  # the scheduler keeps a job it once had, so check here as well
+        return {"skipped": True, "reason": "RECOGNIZE_SCANS=0"}
+    waiting = scans.waiting().count()
+    if not waiting:
+        return {"skipped": True, "reason": "nothing waiting"}
+    recognize.check()  # so that missing programs show up as a failed job
+    subprocess.Popen(["nice", "-n", "19", sys.executable, "manage.py", "recognize_mail_documents", f"--minutes={minutes}"],
+                     cwd=settings.BASE_DIR, stdin=subprocess.DEVNULL, start_new_session=True)
+    return {"started": True, "waiting": waiting}
+
+
 @shared_task(name="google_gmail_backup.tasks.task_gmail_download_batch")
 @storage_guard
 def task_gmail_download_batch(limit: int = 500, workers: int = 10):
