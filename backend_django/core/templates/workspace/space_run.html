@@ -1,0 +1,32 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Free up space{% endblock %}
+{% block content %}
+<a class="up" href="{% url 'space' %}">{% icon "left" 16 %}Free up space</a>
+<div class="head"><div><h1>{% if run.status == "READY" %}Review before moving{% elif run.status == "UNDOING" or run.status == "UNDONE" %}Put back in Gmail{% elif now.working %}Move to Gmail's trash{% else %}Moved to Gmail's trash{% endif %}</h1><p>{{ what }}</p></div></div>
+<section class="panel"{% if now.working %} data-live{% endif %}>
+{% if now.working %}
+  <div class="big ok">{% icon "history" 34 %}<div><h2>{% if run.status == "UNDOING" %}Putting mail back{% else %}Moving mail to the trash{% endif %}</h2><p data-part>{{ now.done|intcomma }} of {{ now.total|intcomma }} done. You can leave this page.</p></div>
+    <form method="post" action="{% url 'space_action' run.pk 'stop' %}">{% csrf_token %}<button class="btn">Stop</button></form></div>
+  <div class="pad" data-part><div class="meter" role="img" aria-label="{{ now.pct }}% done"><i style="width:{{ now.pct }}%"></i></div></div>
+{% elif run.status == "READY" %}
+  <div class="big ok">{% icon "space" 34 %}<div><h2>{{ now.waiting.count|intcomma }} email{{ now.waiting.count|pluralize }}, {{ now.waiting.size|filesizeformat }}</h2><p>Only the emails listed below move. Each one's saved copy is checked first. If a copy is missing or damaged, that email stays in Gmail.</p></div>
+    <div class="acts">{% if enabled %}<form method="post" action="{% url 'space_action' run.pk 'start' %}">{% csrf_token %}<button class="btn pri">Move {{ now.waiting.count|intcomma }} to Gmail's trash</button></form>{% else %}<span class="dim">Moving mail is turned off. Set <code>SPACE_TRASH_ENABLED=1</code> to turn it on.</span>{% endif %}
+    <form method="post" action="{% url 'space_action' run.pk 'discard' %}">{% csrf_token %}<button class="btn">Cancel</button></form></div></div>
+  <p class="more dim">You can put them back later. Google frees the space when Gmail empties the trash, about 30 days after the move, or sooner if you empty it yourself in Gmail.</p>
+{% else %}
+  <div class="big{% if not now.waiting.count and not now.failed.count and not now.stalled %} ok{% endif %}">{% if now.waiting.count or now.failed.count or now.stalled %}{% icon "warn" 34 %}{% else %}{% icon "ok" 34 %}{% endif %}<div>
+    {% if run.status == "ERROR" %}<h2>Stopped by a problem</h2><p>{{ run.error_text }}</p>
+    {% elif now.stalled %}<h2>No progress for a while</h2><p>The background worker may have been restarted. You can carry on where it stopped.</p>
+    {% elif run.status == "STOPPED" %}<h2>Stopped</h2>
+    {% elif run.status == "UNDONE" %}<h2>{{ now.back.count|intcomma }} email{{ now.back.count|pluralize }} back in Gmail</h2>
+    {% else %}<h2>{{ now.moved.count|intcomma }} email{{ now.moved.count|pluralize }} moved, {{ now.moved.size|filesizeformat }}</h2>{% endif %}
+    <p>{% if now.in_trash and run.status != "OK" %}{{ now.in_trash|intcomma }} moved to the trash.{% endif %}{% if now.waiting.count and not now.back.count %} {{ now.waiting.count|intcomma }} not moved.{% endif %}{% if now.back.count and run.status != "UNDONE" %} {{ now.back.count|intcomma }} put back.{% endif %}{% if now.failed.count %} {{ now.failed.count|intcomma }} couldn't be put back.{% endif %}</p></div>
+    {% if enabled %}<div class="acts">{% if now.can_move %}<form method="post" action="{% url 'space_action' run.pk 'start' %}">{% csrf_token %}<button class="btn pri">Move the other {{ now.waiting.count|intcomma }}</button></form>{% endif %}
+    {% if now.can_undo %}<form method="post" action="{% url 'space_action' run.pk 'undo' %}">{% csrf_token %}<button class="btn">Put {{ now.in_trash|intcomma }} back in Gmail</button></form>{% endif %}</div>{% endif %}</div>
+  {% if now.in_trash and now.emptied %}<p class="more dim">{% if now.expired %}Gmail has probably emptied these from the trash by now. Putting them back uploads the saved copies again.{% else %}Gmail empties these from the trash around {{ now.emptied|date:"M j, Y" }}, and that is when Google frees the space. After that, putting them back uploads the saved copies again.{% endif %}</p>{% endif %}
+{% endif %}</section>
+<section class="panel"><div class="ph"><nav class="seg" aria-label="Lists">{% for t in tabs %}<a href="?show={{ t.key }}"{% if t.key == shown %} aria-current="true"{% endif %}>{{ t.name }}{% if not now.working %} {{ t.count|intcomma }}{% endif %}</a>{% endfor %}</nav></div>
+  {% if reasons %}<p class="tags pad">{% for r in reasons %}<span class="tag">{{ r.reason }}: {{ r.n|intcomma }}</span>{% endfor %}</p>{% endif %}
+  <ul class="rows">{% for i in page_obj %}<li><a class="row one" href="{% url 'mail_detail' i.message.pk %}"><b>{{ i.message|who }}</b><span>{{ i.message.subject|default:"(no subject)" }}</span>{% if i.reason and shown != "go" and shown != "back" %}<small>{{ i.reason }}</small>{% endif %}{% if i.message.has_attachments %}<small>{% icon "clip" 14 %}<span class="sr">Has attachments</span></small>{% endif %}<small>{{ i.message.size_estimate|filesizeformat }}</small><time>{{ i.message.date|when }}</time></a></li>{% empty %}<li class="empty">Nothing here.</li>{% endfor %}</ul>
+  {% include "workspace/_pager.html" %}</section>
+{% endblock %}

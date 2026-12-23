@@ -1,4 +1,4 @@
-"""Put a saved message back into Gmail, as it was. Refused while CLEANUP_PAUSED is on."""
+"""Put a saved message back into Gmail, as it was. Refused while CLEANUP_PAUSED is on, except by space.py."""
 import base64
 import hashlib
 import io
@@ -133,13 +133,15 @@ def _back_in_gmail(message, live, label_ids):
                                     "metadata_snapshot", "error"])
 
 
-def restore_to_gmail(message) -> tuple[bool, str]:
+def restore_to_gmail(message, by_owner=False) -> tuple[bool, str]:
     """Returns (whether the message is in Gmail now, what happened).
 
     Still in Gmail: left alone. In the trash: taken out, with its labels. Gone: uploaded again
-    with its original date and labels.
+    with its original date and labels. `by_owner`: undoing a run of the Free up space page, which has
+    its own switch and has checked it.
     """
-    ensure_not_paused()
+    if not by_owner:
+        ensure_not_paused()
     try:
         with open(message.raw_path, "rb") as f:
             raw = f.read()

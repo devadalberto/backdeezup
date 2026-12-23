@@ -191,6 +191,9 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='backdeezup@localhost'
 # Global pause: skips every REAL cleanup run (run-all, Beat, make cleanup-run,
 # the Execute API) with a log line. Dry runs are unaffected.
 CLEANUP_PAUSED = config('CLEANUP_PAUSED', cast=bool, default=False)
+# Lets a signed-in person move the mail they picked on the Free up space page to Gmail's trash.
+# Separate from CLEANUP_PAUSED: neither turns the other on, and no schedule uses this one.
+SPACE_TRASH_ENABLED = config('SPACE_TRASH_ENABLED', cast=bool, default=False)
 # Dry-run-required + exact-count confirm — applies ONLY to the Execute UI path,
 # not to run_all_enabled_rules / make cleanup-run / Beat (see services_rules.py).
 CLEANUP_REQUIRE_DRY_RUN = config('CLEANUP_REQUIRE_DRY_RUN', cast=bool, default=True)

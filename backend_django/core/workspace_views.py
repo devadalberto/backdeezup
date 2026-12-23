@@ -1,4 +1,4 @@
-"""Home, Files, Search, Backup, Free up space and Settings (staff only). Mail and Photos have their own modules."""
+"""Home, Files, Search, Backup and Settings (staff only). Mail, Photos and Free up space have their own modules."""
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
@@ -188,24 +188,6 @@ def backup_now(request):
     return redirect("backup")
 
 
-# ── Free up space ────────────────────────────────────────────────────────────
-
-@require_safe
-@staff_member_required
-def space(request):
-    """Shows what could go. There is no way to remove anything from here."""
-    groups = workspace.space_groups()
-    picked = _text(request, "group")
-    picked = picked if picked in groups else "promotions"
-    page = Paginator(groups[picked][1].order_by(F("date").desc(nulls_last=True), "-pk"), 25) \
-        .get_page(request.GET.get("page"))
-    return _page(request, "workspace/space.html", {
-        "groups": [{"key": key, "name": name, "on": key == picked, **workspace.size_and_count(qs)}
-                   for key, (name, qs) in groups.items()],
-        "page_obj": page, "query": page_query(request), "picked": groups[picked][0],
-    })
-
-
 # ── Settings ─────────────────────────────────────────────────────────────────
 
 ADVANCED = [
@@ -237,6 +219,6 @@ def settings_page(request):
     return _page(request, "workspace/settings.html", {
         "connection": status(), "accounts": GmailSyncState.objects.values_list("email", flat=True),
         "jobs": PeriodicTask.objects.filter(enabled=True).exclude(task="celery.backend_cleanup").order_by("name"),
-        "removing_paused": settings.CLEANUP_PAUSED,
+        "removing_paused": settings.CLEANUP_PAUSED, "space_on": settings.SPACE_TRASH_ENABLED,
         "advanced": [(title, [(url if url.startswith("/") else reverse(url), name, text) for url, name, text in links]) for title, links in ADVANCED],
     })

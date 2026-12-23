@@ -1,11 +1,24 @@
 {% extends "workspace/base.html" %}{% load workspace humanize %}
 {% block title %}Free up space{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Free up space</h1><p>Old mail that takes up room in Google and is already saved here</p></div></div>
-<section class="panel info">{% icon "eye" 22 %}<div><h2>This page is for looking only</h2><p>Nothing here can remove mail. Every email listed has a saved copy that was checked. Starred, important and sent mail, and senders you protected, are left out.</p></div></section>
-<nav class="cards" aria-label="Groups">{% for g in groups %}<a href="?group={{ g.key }}"{% if g.on %} aria-current="true"{% endif %}><span><b>{{ g.name }}</b>{{ g.count|intcomma }} email{{ g.count|pluralize }}</span><strong>{{ g.size|filesizeformat }}</strong></a>{% endfor %}</nav>
-<section class="panel"><div class="ph"><h2>{{ picked }}</h2></div>
-  <ul class="rows">{% for m in page_obj %}<li><a class="row one" href="{% url 'mail_detail' m.pk %}"><b>{{ m|who }}</b><span>{{ m.subject|default:"(no subject)" }}</span><small>{{ m.size_estimate|filesizeformat }}</small><time>{{ m.date|when }}</time></a></li>{% empty %}<li class="empty">Nothing in this group.</li>{% endfor %}</ul>
-  {% include "workspace/_pager.html" %}</section>
-<p class="dim">See what has already left Gmail in <a href="{% url 'mail_removed' %}">Trash, spam and deletions</a>. Google doesn't let any app remove items from Google Photos.</p>
+<div class="head"><div><h1>Free up space</h1><p>Pick senders and move their mail to Gmail's trash. Your saved copies stay here.</p></div></div>
+{% if not enabled %}<section class="panel info">{% icon "eye" 22 %}<div><h2>Moving mail is turned off</h2><p>You can look and review, but nothing can move. To turn it on, set <code>SPACE_TRASH_ENABLED=1</code> in the server's settings file and restart backdeezup.</p></div></section>{% endif %}
+<nav class="cards" aria-label="Groups">{% for g in groups %}<a href="?group={{ g.key }}{% if important %}&amp;important=1{% endif %}"{% if g.on %} aria-current="true"{% endif %}><span><b>{{ g.name }}</b>{{ g.count|intcomma }} email{{ g.count|pluralize }}</span><strong>{{ g.size|filesizeformat }}</strong></a>{% endfor %}</nav>
+<form class="filters" data-auto role="search"><input type="hidden" name="group" value="{{ group }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Find a sender" aria-label="Find a sender">
+  <select name="order" aria-label="Order">{% for key, name in orders %}<option value="{{ key }}"{% if key == order %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <label class="chip"><input type="checkbox" name="important" value="1"{% if important %} checked{% endif %}>Include mail Gmail marked important</label>
+  <button class="btn">Show</button></form>
+<form method="post" action="{% url 'space_review' %}" class="panel" data-pick>{% csrf_token %}
+  <input type="hidden" name="group" value="{{ group }}">{% if important %}<input type="hidden" name="important" value="1">{% endif %}
+  <div class="ph"><h2>{{ group_name }}, by sender</h2></div>
+  {% if page_obj.object_list %}<div class="scroll" role="region" aria-label="Senders" tabindex="0"><table class="t senders"><thead><tr><th scope="col"><label class="check"><input type="checkbox" data-all aria-label="Pick every sender on this page"><span>Sender</span></label></th><th scope="col">Emails</th><th scope="col">Size</th><th scope="col">Newest</th><th scope="col"><span class="sr">Look</span></th></tr></thead>
+  <tbody>{% for s in page_obj %}<tr><th scope="row"><label class="check"><input type="checkbox" name="sender" value="{{ s.from_email_normalized }}"><span><b>{{ s.name|person }}</b>{% if s.name|address %}<small>{{ s.from_email_normalized }}</small>{% endif %}</span></label></th>
+    <td>{{ s.count|intcomma }}</td><td>{{ s.size|filesizeformat }}</td><td>{{ s.newest|when }}</td><td><a href="{% url 'mail_list' %}?q={{ s.from_email_normalized|urlencode }}" aria-label="See mail from {{ s.name|person }}">See mail</a></td></tr>{% endfor %}</tbody></table></div>
+  <div class="go"><p data-picked role="status">Pick one or more senders. You see the full list before anything moves.</p><button class="btn pri">Review</button></div>
+  {% else %}<p class="empty">{% if q %}No sender here matches “{{ q }}”.{% else %}Nothing in this group.{% endif %}</p>{% endif %}
+  {% include "workspace/_pager.html" %}</form>
+{% if runs %}<section class="panel"><div class="ph"><h2>What you moved from here</h2></div>
+  <ul class="rows runs">{% for r in runs %}<li><a class="row one" href="{% url 'space_run' r.pk %}"><b>{{ r.what }}</b><span>{% if r.now.working %}{% if r.status == "UNDOING" %}Putting back{% else %}Moving{% endif %}, {{ r.now.done|intcomma }} of {{ r.now.total|intcomma }}{% elif r.status == "UNDONE" %}{{ r.now.back.count|intcomma }} put back{% if r.now.failed.count %}, {{ r.now.failed.count|intcomma }} couldn't be{% endif %}{% else %}{{ r.now.in_trash|intcomma }} moved{% if r.now.back.count %}, {{ r.now.back.count|intcomma }} put back{% endif %}{% if r.now.waiting.count %}. Stopped early{% endif %}{% endif %}</span><time>{{ r.started_at|when }}</time></a></li>{% endfor %}</ul></section>{% endif %}
+<p class="dim">Always left out: starred and sent mail, mail with one of your own labels, senders you protected, and mail that looks like it is about an account, security or a purchase. See everything that has left Gmail in <a href="{% url 'mail_removed' %}">Trash, spam and deletions</a>. Google doesn't let any app remove items from Google Photos.</p>
 {% endblock %}

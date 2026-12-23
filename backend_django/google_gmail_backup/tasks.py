@@ -187,6 +187,15 @@ def task_run_cleanup_rules(self):
         _release_lock("cleanup_rules")
 
 
+@shared_task(name="google_gmail_backup.tasks.task_free_space")
+def task_free_space(run_id: int):
+    """Carry on with a run the owner started on the Free up space page. Never scheduled."""
+    from .space import work
+
+    if work(run_id):
+        task_free_space.delay(run_id)
+
+
 @shared_task(name="google_gmail_backup.tasks.task_gmail_download_batch")
 @storage_guard
 def task_gmail_download_batch(limit: int = 500, workers: int = 10):
