@@ -74,7 +74,7 @@ def test_verification_page_renders_real_data(staff_client, tmp_path):
 
     resp = staff_client.get("/dashboard/verification/")
     assert resp.status_code == 200
-    assert b"VERIFICATION REPORT" in resp.content
+    assert b"Saved file check" in resp.content
     assert b"1" in resp.content  # backed-up total shows up somewhere
 
 

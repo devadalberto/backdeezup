@@ -1,0 +1,11 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Free up space{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Free up space</h1><p>Old mail that takes up room in Google and is already saved here</p></div></div>
+<section class="panel info">{% icon "eye" 22 %}<div><h2>This page is for looking only</h2><p>Nothing here can remove mail. Every email listed has a saved copy that was checked. Starred, important and sent mail, and senders you protected, are left out.</p></div></section>
+<nav class="cards" aria-label="Groups">{% for g in groups %}<a href="?group={{ g.key }}"{% if g.on %} aria-current="true"{% endif %}><span><b>{{ g.name }}</b>{{ g.count|intcomma }} email{{ g.count|pluralize }}</span><strong>{{ g.size|filesizeformat }}</strong></a>{% endfor %}</nav>
+<section class="panel"><div class="ph"><h2>{{ picked }}</h2></div>
+  <ul class="rows">{% for m in page_obj %}<li><a class="row one" href="{% url 'mail_detail' m.pk %}"><b>{{ m|who }}</b><span>{{ m.subject|default:"(no subject)" }}</span><small>{{ m.size_estimate|filesizeformat }}</small><time>{{ m.date|when }}</time></a></li>{% empty %}<li class="empty">Nothing in this group.</li>{% endfor %}</ul>
+  {% include "workspace/_pager.html" %}</section>
+<p class="dim">See what has already left Gmail in <a href="{% url 'mail_removed' %}">Trash, spam and deletions</a>. Google doesn't let any app remove items from Google Photos.</p>
+{% endblock %}

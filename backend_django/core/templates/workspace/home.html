@@ -1,0 +1,26 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Home</h1><p>{% now "l, F j" %}</p></div></div>
+<div class="cols">
+  <section class="panel wide"><div class="ph"><h2>Newest mail</h2><a href="{% url 'mail_list' %}">All mail</a></div>
+    <ul class="rows">{% for m in mail %}{% include "workspace/_mail_row.html" %}{% empty %}<li class="empty">No mail saved yet.</li>{% endfor %}</ul></section>
+  <div class="stack">
+    <section class="panel pad">
+      <div class="verdict {{ ws.backup.level }}">{% if ws.backup.level == "ok" %}{% icon "ok" 26 %}{% else %}{% icon "warn" 26 %}{% endif %}<h2>{{ ws.backup.title }}</h2></div>
+      {% if ws.backup.level != "ok" %}<p class="dim">{{ ws.backup.text }}</p>{% endif %}
+      <dl class="facts">
+        <div><dt>Last backup</dt><dd>{% if ws.backup.last %}{{ ws.backup.last|when_full }}{% else %}Never{% endif %}</dd></div>
+        <div><dt>Saved today</dt><dd>{{ today.mail|intcomma }} email{{ today.mail|pluralize }}, {{ today.files|intcomma }} file{{ today.files|pluralize }}</dd></div>
+        <div><dt>Next backup</dt><dd>{% if next %}{{ next|when_full }}{% else %}Not scheduled{% endif %}</dd></div>
+      </dl>
+      {% if not_saved %}<p class="attention">{% icon "warn" 18 %}<span><b>{{ not_saved|intcomma }} file{{ not_saved|pluralize }} couldn't be saved</b> <a href="{% url 'backup' %}#problems">See why</a></span></p>{% endif %}
+    </section>
+    <section class="panel pad"><h2>Backup disk</h2>
+      <div class="meter" role="img" aria-label="{{ disk.pct }}% used"><i style="width:{{ disk.pct }}%"></i></div>
+      <p class="dim">{{ disk.used|filesizeformat }} used, {{ disk.free|filesizeformat }} free</p></section>
+  </div>
+</div>
+<section class="panel"><div class="ph"><h2>Newest photos</h2><a href="{% url 'photos' %}">All photos</a></div>
+  <div class="photos strip">{% for item in photos %}{% include "workspace/_photo.html" %}{% empty %}<p class="empty">No photos saved yet.</p>{% endfor %}</div></section>
+{% endblock %}

@@ -1,34 +1,24 @@
-{% extends "media_vault/base.html" %}
-{% block title %}Mail{% endblock %}
-{% block extra_css %}{% include "gmail_reader/_style.html" %}{% endblock %}
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}{% if message %}{{ subject|default:"(no subject)" }}{% else %}Mail{% endif %}{% endblock %}
+{% block body_class %}split mail{% if message %} open{% endif %}{% endblock %}
 {% block content %}
-<h1>Mail</h1>
-<form class="filters" method="get">
-  <input type="search" name="q" value="{{ q }}" placeholder="Search text, people, subjects, file names" title="Use &quot;quotes&quot; for an exact phrase, -word to leave a word out, or between words for either" aria-label="Search">
-  <select name="folder" aria-label="Folder or label"><option value="">All mail</option>
-    {% for value, label in folders %}<option value="{{ value }}"{% if folder == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-    {% if own_labels %}<optgroup label="Your labels">{% for l in own_labels %}<option value="{{ l.label_id }}"{% if folder == l.label_id %} selected{% endif %}>{{ l.name }}{% if l.deleted_at %} (deleted in Gmail){% endif %}</option>{% endfor %}</optgroup>{% endif %}</select>
-  <select name="year" aria-label="Year"><option value="">All years</option>
-    {% for y in years %}<option value="{{ y }}"{% if year == y|stringformat:"d" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
-  <select name="gone" aria-label="Still in Gmail"><option value="">In Gmail or not</option>
-    <option value="no"{% if gone == "no" %} selected{% endif %}>Not removed from Gmail</option>
-    <option value="yes"{% if gone == "yes" %} selected{% endif %}>Removed from Gmail</option></select>
-  <label><input type="checkbox" name="attached" value="1"{% if attached %} checked{% endif %}> Has attachments</label>
-  <button>Show</button>
-  <span>{{ page_obj.paginator.count }} message{{ page_obj.paginator.count|pluralize }}</span>
-  <a href="{% url 'mail_attachments' %}">All attachments</a>
-  <a href="{% url 'mail_removed' %}">Trash, spam and deletions</a>
-</form>
-<table class="mail">
-  {% for m in page_obj %}<tr>
-    <td class="who" title="{{ m.from_address }}">{{ m.from_address }}</td>
-    <td><a href="{% url 'mail_detail' m.pk %}">{{ m.subject|default:"(no subject)" }}</a>
-      {% if m.state in gone_states %}<span class="tag">removed from Gmail</span>{% endif %}
-      {% if m.has_attachments %}<span class="tag">files</span>{% endif %}
-      {% for name in m.own_labels %}<span class="tag">{{ name }}</span> {% endfor %}
-      <small>{{ m.preview|truncatechars:120 }}</small></td>
-    <td class="when">{{ m.date|date:"M j, Y"|default:"No date" }}</td>
-  </tr>{% empty %}<tr><td>Nothing matches.</td></tr>{% endfor %}
-</table>
-{% include "gmail_reader/_pager.html" %}
+<section class="list" aria-label="Messages">
+  <div class="lh"><div class="lt"><h1>{{ folder_name|default:"Mail" }}</h1><p>{{ page_obj.paginator.count|intcomma }} message{{ page_obj.paginator.count|pluralize }}</p></div>
+  <form class="filters" method="get" action="{% url 'mail_list' %}" data-auto>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search mail" title="Use &quot;quotes&quot; for an exact phrase, -word to leave a word out, or between words for either" aria-label="Search mail">
+    <select class="small-only" name="folder" aria-label="Folder or label"><option value="">All mail</option>
+      {% for value, label in folders %}<option value="{{ value }}"{% if folder == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      {% if own_labels %}<optgroup label="Your labels">{% for l in own_labels %}<option value="{{ l.label_id }}"{% if folder == l.label_id %} selected{% endif %}>{{ l.name }}{% if l.deleted_at %} (deleted in Gmail){% endif %}</option>{% endfor %}</optgroup>{% endif %}</select>
+    <select name="year" aria-label="Year"><option value="">Any year</option>
+      {% for y in years %}<option value="{{ y }}"{% if year == y|stringformat:"d" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+    <select name="gone" aria-label="Still in Gmail"><option value="">In Gmail or not</option>
+      <option value="no"{% if gone == "no" %} selected{% endif %}>Still in Gmail</option>
+      <option value="yes"{% if gone == "yes" %} selected{% endif %}>No longer in Gmail</option></select>
+    <label class="chip"><input type="checkbox" name="attached" value="1"{% if attached %} checked{% endif %}>Attachments</label>
+    <button class="btn">Show</button>
+  </form></div>
+  <ul class="rows scroll">{% for m in page_obj %}{% include "workspace/_mail_row.html" with pane=1 %}{% empty %}<li class="empty">No messages match. <a href="{% url 'mail_list' %}">Show all mail</a></li>{% endfor %}</ul>
+  {% url 'mail_list' as base %}{% include "workspace/_pager.html" %}
+</section>
+<section class="pane" id="pane" aria-label="Open message" aria-live="polite">{% if message %}{% include "gmail_reader/_message.html" %}{% else %}<p class="pick">{% icon "mail" 28 %}Pick a message to read it</p>{% endif %}</section>
 {% endblock %}

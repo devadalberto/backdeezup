@@ -1,0 +1,16 @@
+{% load workspace humanize %}<article>
+  <a class="back" href="{% url 'files' %}{% if list_query %}?{{ list_query }}{% endif %}">{% icon "left" 17 %}All files</a>
+  <div class="preview">{% if preview %}<img src="{{ preview }}" alt="">{% else %}{% icon file.mime_type|file_icon 44 %}{% endif %}</div>
+  <h2>{{ file.name }}</h2>
+  <div class="acts">{% if has_copy %}<a class="btn pri" href="{% url 'file_download' file.pk %}">{% icon "down" 16 %}Download</a>{% endif %}
+    {% if file.state != "DELETED" %}<a class="btn" href="https://drive.google.com/open?id={{ file.drive_id|urlencode }}" target="_blank" rel="noopener noreferrer">{% icon "ext" 16 %}Open in Drive</a>{% endif %}</div>
+  {% if not has_copy %}<p class="attention">{% icon "warn" 18 %}<span>{% if file.download_path %}The saved copy is missing from the disk.{% elif file.error %}This file couldn't be saved. <a href="{% url 'backup' %}#problems">See why</a>{% else %}Not saved yet. It is downloaded with the next file backup.{% endif %}</span></p>{% endif %}
+  <dl class="facts">
+    <div><dt>Type</dt><dd>{{ file.mime_type|file_kind }}</dd></div>
+    {% if file.size_bytes %}<div><dt>Size</dt><dd>{{ file.size_bytes|filesizeformat }}</dd></div>{% endif %}
+    <div><dt>Found in Drive</dt><dd>{{ file.discovered_at|when_full }}</dd></div>
+    {% if file.downloaded_at %}<div><dt>Saved</dt><dd>{{ file.downloaded_at|when_full }}</dd></div>{% endif %}
+    {% if file.state == "DELETED" %}<div><dt>Google Drive</dt><dd>No longer there</dd></div>{% endif %}
+  </dl>
+  {% if file.download_path %}<p class="dim">Saved copy</p><p class="mono">{{ file.download_path }}</p>{% endif %}
+</article>
