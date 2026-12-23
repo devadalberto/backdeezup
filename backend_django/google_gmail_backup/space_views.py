@@ -32,6 +32,8 @@ def space(request):
     group, important = request.GET.get("group"), bool(request.GET.get("important"))
     group = group if group in service.groups() else "promotions"
     table = Table(request, service.senders(group, q, important), COLUMNS, "-size", tie="from_email_normalized")
+    if table.wants_picks:
+        return table.picks("from_email_normalized", "count")
     runs = list(service.runs().exclude(status=service.READY).order_by("-started_at")[:10])
     for run in runs:
         run.now = service.summary(run)

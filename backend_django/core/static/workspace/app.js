@@ -157,23 +157,29 @@ document.addEventListener("click", (e) => {
 makeSortable();
 new MutationObserver(makeSortable).observe(document.getElementById("main"), { childList: true, subtree: true });
 
-// Free up space: pick all senders on the page, and say how much is picked. Picks stay when the list is sorted,
+// Lists with boxes: pick all senders on the page or on every page, and say how much is picked. Picks stay when the list is sorted,
 // filtered or turned to another page. They are handed over only by those clicks, so an old pick never comes back.
 const picks = document.querySelector("form[data-pick]");
 if (picks) {
   const HANDOVER = "backdeezup-picks", all = picks.querySelector("[data-all]"), elsewhere = new Map();
+  const every = picks.querySelector("[data-every]"); // the box for all pages
   const boxes = [...picks.querySelectorAll("[name=sender]")];
+  const here = new Map(boxes.map((box) => [box.value, box]));
+  const filters = new URLSearchParams(location.search); // which senders "every" means
+  ["page", "order", "rows"].forEach((name) => filters.delete(name));
+  let whole = false; // every sender these filters let through is picked
   const what = ["group", "important"].map((name) => picks.elements[name]?.value ?? "").join(); // other mail, other picks
   const count = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
   const emails = (box) => Number(box.closest("tr").cells[1].textContent.replace(/\D/g, ""));
   const picked = () => [...elsewhere, ...boxes.filter((box) => box.checked).map((box) => [box.value, emails(box)])];
 
   const show = () => {
-    const on = picked(), here = on.length - elsewhere.size;
+    const on = picked(), ticked = on.length - elsewhere.size;
     if (all) {
-      all.checked = here > 0 && here === boxes.length;
-      all.indeterminate = here > 0 && !all.checked;
+      all.checked = ticked > 0 && ticked === boxes.length;
+      all.indeterminate = ticked > 0 && !all.checked;
     }
+    if (every) every.checked = whole &&= ticked === boxes.length;
     picks.querySelectorAll("[type=hidden][name=sender]").forEach((field) => field.remove());
     for (const sender of elsewhere.keys()) picks.append(Object.assign(document.createElement("input"), { type: "hidden", name: "sender", value: sender }));
     const status = picks.querySelector("[data-picked]");
@@ -185,19 +191,42 @@ if (picks) {
     picks.querySelector("[data-clear]").hidden = !on.length;
   };
 
-  const handOver = () => sessionStorage.setItem(HANDOVER, JSON.stringify({ what, picked: picked() }));
+  const handOver = () => sessionStorage.setItem(HANDOVER, JSON.stringify({ what, picked: picked(), whole: whole && filters.toString() }));
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[href]");
     if (picks.contains(link) && link.pathname === location.pathname && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) handOver();
   });
   document.addEventListener("submit", (e) => { if (e.target.matches("[data-auto]")) handOver(); });
 
+  // Asked for when needed: the exact senders are listed, so what is counted here is what gets sent.
+  async function pickEvery(on) {
+    every.disabled = true;
+    try {
+      const response = await fetch(`?${new URLSearchParams([...filters, ["picks", "1"]])}`);
+      if (!response.ok || response.redirected) throw new Error(response.status);
+      for (const [sender, mail] of (await response.json()).picks) {
+        if (here.has(sender)) here.get(sender).checked = on;
+        else if (on) elsewhere.set(sender, mail);
+        else elsewhere.delete(sender);
+      }
+      whole = on;
+      show();
+    } catch {
+      show();
+      picks.querySelector("[data-picked]").textContent = "Couldn't get the full list, so nothing changed. Try again.";
+    }
+    every.disabled = false;
+  }
+  if (every) every.closest("label").hidden = false;
+
   picks.addEventListener("change", (e) => {
+    if (e.target === every) return pickEvery(every.checked);
     if (e.target === all) boxes.forEach((box) => (box.checked = all.checked));
     show();
   });
   picks.querySelector("[data-clear]")?.addEventListener("click", () => {
     elsewhere.clear();
+    whole = false;
     boxes.forEach((box) => (box.checked = false));
     show();
   });
@@ -205,7 +234,7 @@ if (picks) {
   const handed = JSON.parse(sessionStorage.getItem(HANDOVER) || "null");
   sessionStorage.removeItem(HANDOVER);
   if (handed?.what === what) {
-    const here = new Map(boxes.map((box) => [box.value, box]));
+    whole = handed.whole === filters.toString();
     for (const [sender, mail] of handed.picked) {
       if (here.has(sender)) here.get(sender).checked = true;
       else elsewhere.set(sender, mail);

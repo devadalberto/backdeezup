@@ -377,6 +377,24 @@ def test_senders_sort_by_any_column_over_all_pages(box, staff):
     assert "?group=social&amp;" in html and "rows=all" in html.split("?group=social&amp;")[1].split('"')[0]
 
 
+def test_select_all_covers_every_page_and_follows_the_filters(box, staff):
+    for n in range(120):
+        box.add(f"m{n}", sender=f"Shop {n} <m{n}@{'red' if n < 5 else 'blue'}.example>")
+    box.add("extra", sender="Shop 0 <m0@red.example>")
+    box.add("kept", sender="Friend <f@red.example>", labels=[*PROMO, "STARRED"])
+    box.add("new", sender="New <new@red.example>", date=timezone.now())
+
+    def picks(query):
+        return dict(staff.get(f"/space/?picks=1{query}").json()["picks"])
+    assert len(picks("")) == 120 and len(picks("&group=all&page=2&rows=100")) == 121
+    assert picks("&q=red") == {"m0@red.example": 2, **{f"m{n}@red.example": 1 for n in range(1, 5)}}
+    assert "Select all 120 senders<" in staff.get("/space/").content.decode()
+    assert "Select all 115 senders matching “blue”" in staff.get("/space/?q=blue").content.decode()
+    assert "Select all" not in staff.get("/space/?q=red").content.decode()  # one page: the box in the heading does it
+    staff.logout()
+    assert staff.get("/space/?picks=1").status_code == 302
+
+
 def test_thousands_of_senders_can_be_picked_at_once(box, staff):
     box.add("a")
     picked = [f"s{n}@example.net" for n in range(5000)] + ["news@shop.example"]

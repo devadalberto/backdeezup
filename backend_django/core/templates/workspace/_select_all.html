@@ -1,0 +1,1 @@
+{% load humanize %}{% if page_obj.has_other_pages %}<label class="check every" hidden><input type="checkbox" data-every>Select all {{ page_obj.paginator.count|intcomma }} senders{% if q %} matching “{{ q }}”{% endif %}</label>{% endif %}

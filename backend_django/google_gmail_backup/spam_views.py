@@ -32,6 +32,8 @@ def spam_senders(request):
     status = status if status in Status.values else Status.FOUND
     counts = dict(SpamSender.objects.values_list("status").annotate(Count("pk")))
     table = Table(request, spam.senders(status), COLUMNS, "-count")
+    if table.wants_picks:
+        return table.picks("email", "count")
     for row in table.page:
         row.lists = spam.named_by(row)
     return _page(request, "gmail_reader/spam.html", {

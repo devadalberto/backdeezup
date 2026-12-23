@@ -211,3 +211,13 @@ def test_the_page(site, client):
     assert status() == {"win@mail.scam.example": "SPAM"}
     assert "gmail.com is shared" in client.post("/mail/spam/add/", {"entry": "gmail.com"}, follow=True).content.decode()
     assert client.post("/mail/spam/nope/").status_code == 404
+
+
+def test_every_sender_with_a_status_can_be_selected(client, django_user_model):
+    SpamSender.objects.bulk_create(SpamSender(email=f"s{n}@scam.example", status="SPAM" if n < 3 else "FOUND") for n in range(110))
+    client.force_login(django_user_model.objects.create_superuser("s2", password="x"))
+    assert "Select all 107 senders" in client.get("/mail/spam/").content.decode()
+    picks = client.get("/mail/spam/?picks=1").json()["picks"]
+    assert len(picks) == 107 and ["s0@scam.example", 0] in client.get("/mail/spam/?picks=1&show=SPAM").json()["picks"]
+    client.post("/mail/spam/spam/", {"sender": [sender for sender, _ in picks]})
+    assert set(SpamSender.objects.values_list("status", flat=True)) == {"SPAM"}

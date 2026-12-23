@@ -1,4 +1,5 @@
 from email.utils import parseaddr
+from functools import lru_cache
 
 from django import template
 from django.utils import timezone
@@ -9,6 +10,7 @@ from django.utils.safestring import mark_safe
 from core.workspace import file_type
 
 register = template.Library()
+parse = lru_cache(maxsize=4096)(parseaddr)  # long lists repeat the same senders
 
 ICONS = {
     "home": '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
@@ -75,14 +77,14 @@ def when_full(value):
 @register.filter
 def person(address):
     """The name in "Ann <ann@example.com>", or the address when there is no name."""
-    name, email = parseaddr(address or "")
+    name, email = parse(address or "")
     return name or email or address or "Unknown sender"
 
 
 @register.filter
 def address(value):
     """The bare address in "Ann <ann@example.com>", when a name is shown next to it."""
-    name, email = parseaddr(value or "")
+    name, email = parse(value or "")
     return email if name else ""
 
 

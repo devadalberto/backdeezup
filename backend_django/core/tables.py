@@ -10,6 +10,12 @@ the shared templates:
     <table class="t"><thead><tr>{% include "workspace/_heads.html" %}</tr></thead>...</table>
     {% include "workspace/_pager.html" %}
 
+A table with a box in front of each row can offer to select every row, on all pages. The page asks for them
+with `picks` in the address, so the view answers that first, and the template says what they are called:
+
+    if table.wants_picks: return table.picks("email", "count")
+    {% include "workspace/_select_all.html" %}
+
 Short tables, with all their rows on the page, need none of this: app.js makes them sortable.
 """
 from dataclasses import dataclass
@@ -17,6 +23,7 @@ from dataclasses import dataclass
 from django.core.paginator import Paginator
 from django.db.models import Case, F, Value, When
 from django.db.models.functions import Lower, Replace
+from django.http import JsonResponse
 
 ROWS = {"100": 100, "200": 200, "300": 300, "400": 400, "all": 10**9}
 DEFAULT_ROWS = "100"
@@ -78,6 +85,8 @@ class Table:
             key, down = self._parts(self.order)
             rows = rows.order_by(
                 *(e.desc(nulls_last=True) if down else e.asc(nulls_last=True) for e in self.columns[key].by), tie)
+        self.wants_picks = "picks" in request.GET
+        self._all = rows
         self.page = Paginator(rows, ROWS[self.rows]).get_page(request.GET.get("page"))
 
     @staticmethod
@@ -103,6 +112,12 @@ class Table:
     def sizes(self):
         return [{"key": key, "name": "All rows" if key == "all" else f"{key} rows", "on": key == self.rows}
                 for key in ROWS]
+
+    def picks(self, value, emails):
+        """Every row the filters let through, as [value of its box, its number of emails]."""
+        response = JsonResponse({"picks": list(self._all.values_list(value, emails))})
+        response["Cache-Control"] = "private, no-store"
+        return response
 
     def context(self):
         return {"table": self, "page_obj": self.page, "query": self.query}
