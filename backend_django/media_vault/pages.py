@@ -1,6 +1,6 @@
 """
 Wagtail page models for the Media Vault.
-Templates use the Matrix theme and match the existing admin aesthetic.
+Templates extend workspace/base.html, like every other page.
 """
 from django.db import models
 from wagtail.models import Page
@@ -112,11 +112,6 @@ class MediaGalleryPage(Page):
 
     class Meta:
         verbose_name = "Media Gallery Page"
-
-    def get_context(self, request, *args, **kwargs):
-        ctx = super().get_context(request, *args, **kwargs)
-        ctx["filter_keep"] = request.GET.get("keep", "")
-        return ctx
 
 
 class PhotoReviewPage(Page):

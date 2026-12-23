@@ -62,7 +62,7 @@ def test_recent_items_and_page_render_chips(client, tmp_path):
 
     client.force_login(get_user_model().objects.create_user("s", password="x", is_staff=True))
     html = client.get("/dashboard/cards/").content.decode()
-    assert SAFE_TO_DELETE in html and "chip-fail" in html
+    assert SAFE_TO_DELETE in html and f'<span class="tag fail">{FAILED}</span>' in html
     page = client.get("/dashboard/").content.decode()
     assert "/photos/" in page and "/admin/gmail/dashboard/" in page
     assert "/photos/" in client.get("/health/").content.decode()

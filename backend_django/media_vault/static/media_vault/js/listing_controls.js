@@ -17,13 +17,13 @@
     var label = document.createElement("label");
     label.textContent = "Per page:";
     label.htmlFor = "w-limit-" + id_suffix;
-    label.style.cssText = "font-size:0.8125rem;white-space:nowrap;color:var(--w-color-text-label,#ccc);";
+    label.style.cssText = "font-size:0.8125rem;white-space:nowrap;color:var(--w-color-text-label);";
 
     var sel = document.createElement("select");
     sel.id = "w-limit-" + id_suffix;
     sel.style.cssText = [
-      "background:var(--w-color-surface-menus,#1a1a2e)",
-      "color:var(--w-color-text-label,#00ff41)",
+      "background:var(--w-color-surface-menus)",
+      "color:var(--w-color-text-label)",
       "border:1px solid currentColor",
       "border-radius:4px",
       "padding:2px 8px",

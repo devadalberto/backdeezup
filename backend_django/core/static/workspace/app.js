@@ -10,9 +10,9 @@ document.addEventListener("change", (e) => {
 // Leave empty filters out of the address.
 document.addEventListener("submit", (e) => {
   if (e.target.method !== "get") return;
-  for (const el of e.target.elements) if (el.name && !el.value) el.disabled = true;
+  for (const el of e.target.elements) if (el.name && !el.value) { el.disabled = true; el.dataset.empty = ""; }
 });
-addEventListener("pageshow", () => document.querySelectorAll("form :disabled").forEach((el) => (el.disabled = false)));
+addEventListener("pageshow", () => document.querySelectorAll("form [data-empty]").forEach((el) => { el.disabled = false; delete el.dataset.empty; }));
 
 // Open a message or file next to the list, so the list keeps its place.
 const pane = document.getElementById("pane");

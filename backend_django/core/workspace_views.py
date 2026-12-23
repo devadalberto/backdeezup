@@ -193,6 +193,8 @@ def backup_now(request):
 ADVANCED = [
     ("Look", [
         ("health", "System health", "Database, workers, disk and Google sign-in"),
+        ("admin_gmail_dashboard", "Gmail backup details", "Counts by state, accounts and top senders"),
+        ("admin_reports", "Drive report", "Counts by state, file types and recent runs"),
         ("dashboard_verification", "Saved file check", "Every saved file, checked against the disk. Slow with many files"),
         ("/api/docs", "API docs", "For scripts"),
     ]),
@@ -201,6 +203,7 @@ ADVANCED = [
         ("admin_gmail_ops", "Gmail operations", "Cleanup rules and Gmail trash"),
         ("admin_gmail_rule_builder", "Rule builder", "Write cleanup rules"),
         ("admin_ops", "Drive operations", "Import, check and delete Drive files"),
+        ("vault_ops", "Photo library operations", "Import saved files into the library"),
         ("vault_review", "Photo review", "Mark photos to keep or not"),
         ("wagtailadmin_home", "Site editor", "Albums and pages (Wagtail)"),
         ("admin:index", "Database admin", "Every record (Django)"),

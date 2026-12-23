@@ -1,62 +1,13 @@
-{% extends "workspace/base.html" %}
+{% extends "workspace/base.html" %}{% load static workspace %}
 {% block title %}Google account{% endblock %}
-{% block extra_css %}
-<style>main {
-.card{background:var(--g1);border:1px solid var(--ga);border-radius:4px;padding:16px;margin-bottom:16px;}
-.badge{display:inline-block;padding:2px 10px;border-radius:3px;font-weight:bold;color:var(--bg);}
-.ok{background:var(--gx);} .warn{background:var(--gy);} .fail{background:var(--gr);}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th{background:var(--gb);color:var(--gx);text-align:left;padding:6px 8px;}
-td{overflow-wrap:anywhere;padding:6px 8px;border-bottom:1px solid var(--ga);}
-.msg{margin-bottom:16px;padding:10px 14px;border-radius:4px;font-size:13px;}
-.msg-ok{background:rgba(62,207,142,.08);border:1px solid var(--gd);color:var(--gx);}
-.msg-fail{background:rgba(248,113,113,.08);border:1px solid var(--gr);color:var(--gr);}
-button{background:var(--g1);color:var(--gm);border:1px solid var(--gd);border-radius:3px;padding:8px 16px;font-size:13px;cursor:pointer;}
-button:hover{color:var(--gx);border-color:var(--gx);}
-button.danger:hover{color:var(--gr);border-color:var(--gr);}
-.sub{color:var(--subtle);font-size:14px;margin:4px 0 20px;}
-}</style>{% endblock %}
+{% block extra_css %}<script src="{% static 'workspace/ops.js' %}" defer></script>{% endblock %}
 {% block content %}
-<h1>Google account</h1>
-<div class="sub"><a href="{% url 'settings' %}">Settings</a></div>
-
-{% if result %}
-<div class="msg {% if result.ok %}msg-ok{% else %}msg-fail{% endif %}">{{ result.message }}</div>
-{% endif %}
-
-<div class="card">
-  <div>Status: <span class="badge {{ connection.status }}">{{ connection.status|upper }}</span></div>
-  <div style="margin-top:6px;font-size:13px;">{{ connection.detail }}</div>
-  {% if connection.scopes %}
-  <div style="margin-top:10px;font-size:13px;color:var(--subtle);">Granted scopes:</div>
-  <ul style="font-size:13px;margin:4px 0 0 18px;">
-    {% for s in connection.scopes %}<li>{{ s }}</li>{% endfor %}
-  </ul>
-  {% endif %}
-</div>
-
-<div class="card">
-  <div style="font-size:13px;color:var(--gd);margin-bottom:8px;">Permissions this app will request</div>
-  <table>
-    <thead><tr><th>Scope</th><th>Why</th></tr></thead>
-    <tbody>
-    {% for s in scopes %}
-      <tr><td>{{ s.scope }}</td><td>{{ s.reason }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<div class="card" style="display:flex;gap:10px;">
-  <form method="post" action="{% url 'dashboard_connect_start' %}">
-    {% csrf_token %}
-    <button type="submit">{% if connection.status == 'ok' %}Reconnect{% else %}Connect Google account{% endif %}</button>
-  </form>
-  {% if connection.status != 'fail' %}
-  <form method="post" action="{% url 'dashboard_disconnect' %}" onsubmit="return confirm('Disconnect the Google account? Backed-up data is never touched, but backups will stop until you reconnect.');">
-    {% csrf_token %}
-    <button type="submit" class="danger">Disconnect</button>
-  </form>
-  {% endif %}
-</div>
+<a class="up" href="{% url 'settings' %}">{% icon "left" 16 %}Settings</a>
+<div class="head"><div><h1>Google account</h1><p>The account this app backs up, and what it is allowed to do.</p></div></div>
+{% if result %}<p class="note{% if result.ok %} success{% endif %}" role="status">{% if result.ok %}{% icon "ok" %}{% else %}{% icon "warn" %}{% endif %}<span>{{ result.message }}</span></p>{% endif %}
+<section class="panel set"><div><h2>Connection {% include "core/partials/_status.html" with status=connection.status %}</h2><p>{{ connection.detail }}</p></div>
+  <form method="post" action="{% url 'dashboard_connect_start' %}">{% csrf_token %}<button class="btn pri">{% if connection.status == "ok" %}Reconnect{% else %}Connect Google account{% endif %}</button></form>
+  {% if connection.status != "fail" %}<form method="post" action="{% url 'dashboard_disconnect' %}" data-title="Disconnect the Google account?" data-text="Saved copies stay. Backups stop until you connect again." data-yes="Disconnect">{% csrf_token %}<button class="btn danger">Disconnect</button></form>{% endif %}</section>
+{% if connection.scopes %}<section class="panel"><div class="ph"><h2>What Google allows now</h2></div><ul class="todo">{% for s in connection.scopes %}<li><code>{{ s }}</code></li>{% endfor %}</ul></section>{% endif %}
+<section class="panel"><div class="ph"><h2>What connecting asks for</h2></div><ul class="todo">{% for s in scopes %}<li><div><p>{{ s.reason }}</p><code>{{ s.scope }}</code></div></li>{% endfor %}</ul></section>
 {% endblock %}

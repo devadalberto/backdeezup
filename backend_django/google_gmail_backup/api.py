@@ -469,14 +469,16 @@ def rule_builder_preview(request):
     Returns the compiled Gmail query string (no DB write, no Gmail API call).
     """
     import json as _json
-    from .query_compiler import preview_query
+    from .query_compiler import conditions_error, preview_query
     try:
         body = _json.loads(request.body)
     except Exception:
         return {"error": "Invalid JSON"}
     conditions = body.get("conditions", [])
-    query = preview_query(conditions)
-    return {"query": query, "condition_count": len(conditions)}
+    answer = {"query": preview_query(conditions), "condition_count": len(conditions)}
+    if error := conditions_error(conditions):
+        answer["error"] = error
+    return answer
 
 
 @gmail_api.post("/rule-builder/dry-run")
@@ -522,10 +524,12 @@ def rule_builder_save(request):
         ]
     }
     Creates CleanupRule + RuleCondition rows, compiles gmail_query.
+    Refuses conditions Gmail can't search for, because the rule would match more than it says.
     """
     import json as _json
+    from django.db import transaction
     from .models import CleanupRule, RuleCondition
-    from .query_compiler import preview_query
+    from .query_compiler import conditions_error, preview_query
     try:
         body = _json.loads(request.body)
     except Exception:
@@ -536,28 +540,31 @@ def rule_builder_save(request):
         return {"error": "name is required"}
 
     conditions_data = body.get("conditions", [])
+    if error := conditions_error(conditions_data):
+        return {"error": error}
     compiled_query = preview_query(conditions_data)
 
-    rule = CleanupRule.objects.create(
-        name=name,
-        description=body.get("description", ""),
-        gmail_query=compiled_query,
-        action=body.get("action", CleanupRule.ACTION_TRASH),
-        label_name=body.get("label_name", ""),
-        min_age_days=int(body.get("min_age_days", 0)),
-        enabled=bool(body.get("enabled", False)),
-        dry_run_default=True,
-    )
-
-    for i, cdata in enumerate(sorted(conditions_data, key=lambda x: x.get("order", i))):
-        RuleCondition.objects.create(
-            rule=rule,
-            order=cdata.get("order", i),
-            field=cdata.get("field", ""),
-            operator=cdata.get("operator", ""),
-            value=cdata.get("value", ""),
-            logic=cdata.get("logic", "AND"),
+    with transaction.atomic():  # a rule never stays without its conditions
+        rule = CleanupRule.objects.create(
+            name=name,
+            description=body.get("description", ""),
+            gmail_query=compiled_query,
+            action=body.get("action", CleanupRule.ACTION_TRASH),
+            label_name=body.get("label_name", ""),
+            min_age_days=int(body.get("min_age_days", 0)),
+            enabled=bool(body.get("enabled", False)),
+            dry_run_default=True,
         )
+
+        for i, cdata in enumerate(sorted(conditions_data, key=lambda c: c.get("order", 0))):
+            RuleCondition.objects.create(
+                rule=rule,
+                order=cdata.get("order", i),
+                field=cdata.get("field", ""),
+                operator=cdata.get("operator", ""),
+                value=cdata.get("value", ""),
+                logic=cdata.get("logic", "AND"),
+            )
 
     return {
         "id": rule.id,

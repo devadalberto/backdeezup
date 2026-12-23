@@ -1,19 +1,6 @@
-{% extends "media_vault/base.html" %}
-{% load wagtailcore_tags %}
-
+{% extends "media_vault/base.html" %}{% load wagtailcore_tags %}
 {% block content %}
-<h1>{{ page.title }}</h1>
-{% if page.intro %}<p style="color:var(--gm);margin-bottom:16px;">{{ page.intro }}</p>{% endif %}
-
-<div class="filter-bar">
-  <span style="color:var(--gd);font-size:12px;align-self:center;">Filter:</span>
-  <a href="?" class="{% if not filter_keep %}active{% endif %}">All</a>
-  <a href="?keep=keep" class="{% if filter_keep == 'keep' %}active{% endif %}">&#10003; Keep</a>
-  <a href="?keep=delete" class="{% if filter_keep == 'delete' %}active{% endif %}">&#10007; Delete</a>
-  <a href="?keep=undecided" class="{% if filter_keep == 'undecided' %}active{% endif %}">? Undecided</a>
-</div>
-
-{% for block in page.body %}
-  {% include_block block %}
-{% endfor %}
+<div class="head"><div><h1>{{ page.title }}</h1>{% if page.intro %}<p>{{ page.intro }}</p>{% endif %}</div></div>
+{% include "media_vault/_keep_filter.html" %}
+<div data-show="{{ request.GET.keep }}">{% for block in page.body %}{% include_block block %}{% endfor %}</div>
 {% endblock %}

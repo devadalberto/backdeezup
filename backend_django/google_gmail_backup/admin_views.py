@@ -35,34 +35,37 @@ def gmail_dashboard(request):
         "with_attachments": agg["with_attachments"] or 0,
         "bytes_total":      agg["bytes_total"] or 0,
     }
+    names = dict(GmailMessage.State.choices)
     ctx = {
         "title": "Gmail Dashboard",
         "accounts": accounts,
-        "by_state": by_state,
+        "by_state": [{**row, "label": names.get(row["state"], row["state"])} for row in by_state],
         "top_senders": top_senders,
         "totals": totals,
     }
     return render(request, "admin/gmail/dashboard.html", ctx)
 
 
+def _rules():
+    """What the rule list needs. A rule only runs when it is on and cleanup is not paused."""
+    return {"rules": CleanupRule.objects.order_by("name"), "cleanup_paused": is_cleanup_paused()}
+
+
 @staff_member_required
 def gmail_rule_builder(request):
-    return render(request, "admin/gmail/rule_builder.html", {"title": "Rule Builder"})
+    from .query_compiler import condition_choices
+    return render(request, "admin/gmail/rule_builder.html", {**_rules(), "fields": condition_choices()})
 
 
 @staff_member_required
 def gmail_ops(request):
     from .models import CleanupAuditLog, ProtectedSender
-    accounts = GmailSyncState.objects.all()
-    rules = CleanupRule.objects.all().order_by("name")
     audit_log = CleanupAuditLog.objects.order_by("-started_at")[:20]
     protected_senders = ProtectedSender.objects.all().order_by("email")
     ctx = {
-        "title": "Gmail Operations",
-        "accounts": accounts,
-        "rules": rules,
+        **_rules(),
+        "formats": ["csv", "xlsx", "json", "xml", "pdf"],
         "audit_log": audit_log,
         "protected_senders": protected_senders,
-        "cleanup_paused": is_cleanup_paused(),
     }
     return render(request, "admin/gmail/ops.html", ctx)

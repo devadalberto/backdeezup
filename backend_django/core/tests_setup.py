@@ -13,7 +13,7 @@ from core.setup import validators as v
 def test_wizard_reachable_on_fresh_db(client):
     resp = client.get("/setup/")
     assert resp.status_code == 200
-    assert b"SETUP" in resp.content
+    assert b"step 1 of 7" in resp.content
 
 
 @pytest.mark.django_db

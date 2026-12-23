@@ -73,25 +73,20 @@ def record_decision(request):
 
 
 @vault_api.get("/next-undecided")
-def next_undecided(request, item_type: str = "image"):
-    """Returns the next undecided item for the review UI."""
+def next_undecided(request, item_type: str = "image", after: int = 0):
+    """The next undecided item for the review page, past id `after`, and how many are left in all."""
     if item_type == "image":
-        item = VaultImage.objects.filter(keep__isnull=True).order_by("id").first()
-        if not item:
-            return {"done": True}
-        return {
-            "done": False, "id": item.id, "title": item.title,
-            "url": item.file.url if item.file else None,
-            "source_type": item.source_type, "source_id": item.source_id, "type": "image",
-        }
-    item = VaultMedia.objects.filter(keep__isnull=True, type="video").order_by("id").first()
+        waiting = VaultImage.objects.filter(keep__isnull=True)
+    else:
+        waiting = VaultMedia.objects.filter(keep__isnull=True, type="video")
+    left = waiting.count()
+    item = waiting.filter(id__gt=after).order_by("id").first()
     if not item:
-        return {"done": True}
-    sources = [{"src": s["src"], "type": s["type"]} for s in item.sources] if hasattr(item, "sources") else []
-    return {
-        "done": False, "id": item.id, "title": item.title,
-        "sources": sources, "source_type": item.source_type, "type": "video",
-    }
+        return {"done": True, "left": left}
+    found = {"done": False, "left": left, "id": item.id, "title": item.title, "source_type": item.source_type}
+    if item_type == "image":
+        return {**found, "type": "image", "url": item.file.url if item.file else None, "source_id": item.source_id}
+    return {**found, "type": "video", "sources": [{"src": s["src"], "type": s["type"]} for s in item.sources]}
 
 
 @vault_api.post("/import")

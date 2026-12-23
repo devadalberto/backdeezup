@@ -93,7 +93,7 @@ def test_storage_guard_banner_shown_when_paused(staff_client, settings, monkeypa
     settings.STORAGE_PAUSE_PCT = 1
     monkeypatch.setattr(storage.shutil, "disk_usage", lambda p: Usage(100, 50, 50))
     html = staff_client.get("/dashboard/cards/").content.decode()
-    assert "STORAGE GUARD: PAUSED" in html
+    assert "The disk is almost full" in html
 
 
 @pytest.mark.django_db

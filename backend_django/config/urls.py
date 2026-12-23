@@ -32,13 +32,6 @@ from core.setup.views import (
     setup_connect, setup_connect_start, setup_storage, setup_schedule, setup_test,
 )
 
-# Optional query page
-try:
-    from google_media_backup.views import query_page
-    HAS_QUERY_PAGE = True
-except Exception:
-    HAS_QUERY_PAGE = False
-
 # Admin custom pages — Drive/Photos
 from google_media_backup.admin_views import reports_view, ops_console
 
@@ -139,9 +132,6 @@ urlpatterns = [
     path("vault/stream/<int:media_id>/", stream_view, name="vault_stream"),
     path("documents/<int:document_id>/", document_by_id, name="vault_document"),
 ]
-
-if HAS_QUERY_PAGE:
-    urlpatterns += [path("", query_page, name="query")]
 
 # OAuth callback — CSRF exempt because OAuth providers cannot set CSRF tokens.
 # Two paths land here:

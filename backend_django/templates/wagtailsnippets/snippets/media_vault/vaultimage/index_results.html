@@ -13,7 +13,7 @@
             {% trans "Per page:" %}
         </label>
         <select id="id_limit" name="limit" onchange="this.form.submit()"
-                style="background:var(--w-color-surface-menus,#1a1a2e); color:var(--w-color-text-label,#00ff41); border:1px solid var(--w-color-border-field,#00ff41); border-radius:4px; padding:2px 6px; font-size:0.875rem; cursor:pointer;">
+                style="background:var(--w-color-surface-menus); color:var(--w-color-text-label); border:1px solid var(--w-color-border-field-default); border-radius:4px; padding:2px 6px; font-size:0.875rem; cursor:pointer;">
             {% for choice in limit_choices %}
                 <option value="{{ choice }}" {% if choice == current_limit %}selected{% endif %}>{{ choice }}</option>
             {% endfor %}

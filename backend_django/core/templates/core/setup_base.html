@@ -1,0 +1,10 @@
+{% extends "workspace/base.html" %}{# First-run setup: the shared look, without the side menu #}
+{% block title %}Setup{% endblock %}
+{% block body_class %}setup{% endblock %}
+{% block menu %}{% endblock %}
+{% block content %}
+<p class="logo">{% include "workspace/_logo.html" %}</p>
+<div class="head"><div><h1>{% block step_title %}{% endblock %}</h1><p>Setup, step {% block step %}{% endblock %} of 7</p></div></div>
+{% if error %}<p class="note" role="alert">{{ error }}</p>{% endif %}
+{% block body %}{% endblock %}
+{% endblock %}

@@ -12,10 +12,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Settings), a dark theme, and a bottom bar on phones. `/` is now Home and needs sign-in; it and
   `/htmx/stats/` used to show counts to anyone. Django admin, Wagtail, API docs and the operations pages
   moved to Settings > Advanced. All old addresses still work.
+- The pages that still had their own colors and menu now use the shared theme and side menu: Gmail and Drive
+  operations, rule builder, Gmail backup details, Drive report, photo library operations, photo review, setup,
+  job dashboard, system health, Google account, saved file check, export,
+  album pages and Django admin (its theme switcher is gone). The site editor (Wagtail) has the same colors and
+  keeps its own menu. Colors are set in one file, `workspace/theme.css`.
+- Rules that are turned on read "Paused", not "ON", while `CLEANUP_PAUSED` is on, and the operations pages hide
+  what can remove things. When it is off, each of those asks first.
+- Removed from the pages: "Execute All Enabled Rules", which never worked because of a script error, and the rule
+  builder's dry run, which counted all mail of that age whatever the conditions were. Use "Count matches" on a
+  saved rule, or for every rule that is on. Also removed: the "Search (q)" box for Download and Verify, which
+  the server ignored.
 - `/mail/` shows the open message next to the list, with labels and counts in the menu.
 - `/photos/` (also `/vault/gallery/`) groups by month and opens photos and videos on the page.
 
 ### Fixed
+- The rule builder failed on every rule with conditions: it saved the rule without them and showed an error.
+- The rule builder left out conditions Gmail can't search for, such as "category contains" or an empty value, without
+  saying so. A rule with only such conditions matched all mail. They are now refused when you preview or save (also
+  through the API), the builder offers only tests that work, and saved rules without a search are marked.
+- The Keep, Don't keep and Undecided filter on album pages now filters.
+- The page shown while a large export is made failed when it reloaded itself. It now updates until the download is ready.
+- Skip in photo review showed the same photo again. It now moves on.
+- "Try again" after a failed test backup in setup was refused (missing form token).
 - Label changes made in Gmail now reach the backup with the normal sync, with label names,
   including nested, renamed and deleted labels. Labels that changed earlier are corrected once, at the
   first sync after upgrading, or with `python manage.py gmail_pipeline labels`.

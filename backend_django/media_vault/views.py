@@ -158,7 +158,7 @@ def document_by_id(request, document_id):
 
 @staff_member_required
 def review_view(request):
-    return render(request, "media_vault/review.html", {"title": "Media Review"})
+    return render(request, "media_vault/review.html", {"kind": "video" if request.GET.get("type") == "video" else "image"})
 
 
 @staff_member_required

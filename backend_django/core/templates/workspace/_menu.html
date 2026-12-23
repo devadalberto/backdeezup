@@ -1,0 +1,43 @@
+{% load workspace humanize %}<div class="side">
+  <a class="logo" href="{% url 'home' %}">{% include "workspace/_logo.html" %}</a>
+  {% if ws %}
+  <form class="find" role="search" action="{% url 'search' %}">
+    <button aria-label="Search">{% icon "search" 17 %}</button>
+    <input type="search" name="q" value="{% if ws.section == 'search' %}{{ q }}{% endif %}" placeholder="Search everything" aria-label="Search mail, photos and files">
+  </form>
+  <nav class="menu" aria-label="Main">
+    <a href="{% url 'home' %}"{% if ws.section == "home" %} aria-current="page"{% endif %}>{% icon "home" %}<span>Home</span></a>
+    <a href="{% url 'mail_list' %}"{% if ws.section == "mail" %} aria-current="page"{% endif %}>{% icon "mail" %}<span>Mail</span><small>{{ ws.mail|intcomma }}</small></a>
+    <a href="{% url 'photos' %}"{% if ws.section == "photos" %} aria-current="page"{% endif %}>{% icon "photos" %}<span>Photos</span><small>{{ ws.photos|intcomma }}</small></a>
+    <a href="{% url 'files' %}"{% if ws.section == "files" %} aria-current="page"{% endif %}>{% icon "files" %}<span>Files</span><small>{{ ws.files|intcomma }}</small></a>
+    <hr>
+    <a href="{% url 'backup' %}"{% if ws.section == "backup" %} aria-current="page"{% endif %}>{% icon "backup" %}<span>Backup</span><small class="state {{ ws.backup.level }}">{{ ws.backup.word }}</small></a>
+    <a href="{% url 'space' %}"{% if ws.section == "space" %} aria-current="page"{% endif %}>{% icon "space" %}<span>Free up space</span></a>
+  </nav>
+  {% if ws.section == "mail" %}
+  <nav class="menu labels" aria-label="Folders and labels">
+    {% for f in ws.folders %}<a href="{% url 'mail_list' %}?folder={{ f.id|urlencode }}"{% if f.on %} aria-current="true"{% endif %}><span>{{ f.name }}</span><small>{{ f.count|intcomma }}</small></a>{% endfor %}
+    {% if ws.more %}<details{% for f in ws.more %}{% if f.on %} open{% endif %}{% endfor %}><summary>More folders</summary>
+      {% for f in ws.more %}<a href="{% url 'mail_list' %}?folder={{ f.id|urlencode }}"{% if f.on %} aria-current="true"{% endif %}><span>{{ f.name }}</span><small>{{ f.count|intcomma }}</small></a>{% endfor %}</details>{% endif %}
+    <a href="{% url 'mail_attachments' %}"{% if request.resolver_match.url_name == "mail_attachments" %} aria-current="page"{% endif %}><span>All attachments</span></a>
+    <a href="{% url 'mail_removed' %}"{% if request.resolver_match.url_name == "mail_removed" %} aria-current="page"{% endif %}><span>Trash, spam and deletions</span></a>
+    {% if ws.labels %}<p>Your labels</p>
+    {% for f in ws.labels %}<a href="{% url 'mail_list' %}?folder={{ f.id|urlencode }}"{% if f.on %} aria-current="true"{% endif %}{% if f.child %} class="child"{% endif %}>{% if not f.child %}{% icon "tag" 15 %}{% endif %}<span title="{{ f.name }}">{{ f.name }}</span><small>{{ f.count|intcomma }}</small></a>{% endfor %}{% endif %}
+  </nav>
+  {% endif %}
+  <nav class="menu last" aria-label="Settings"><a href="{% url 'settings' %}"{% if ws.section == "settings" %} aria-current="page"{% endif %}>{% icon "settings" %}<span>Settings</span></a></nav>
+  {% else %}<nav class="menu" aria-label="Main"><a href="{% url 'admin:login' %}?next={{ request.path|urlencode }}"><span>Sign in</span></a></nav>{% endif %}
+</div>
+{% if ws %}<header class="top">
+  <a class="logo" href="{% url 'home' %}">{% include "workspace/_logo.html" %}</a>
+  <a href="{% url 'search' %}" aria-label="Search">{% icon "search" 21 %}</a>
+  <a href="{% url 'space' %}" aria-label="Free up space">{% icon "space" 21 %}</a>
+  <a href="{% url 'settings' %}" aria-label="Settings">{% icon "settings" 21 %}</a>
+</header>{% endif %}
+{% if ws %}<nav class="tabs" aria-label="Main, phone">
+  <a href="{% url 'home' %}"{% if ws.section == "home" %} aria-current="page"{% endif %}>{% icon "home" 22 %}Home</a>
+  <a href="{% url 'mail_list' %}"{% if ws.section == "mail" %} aria-current="page"{% endif %}>{% icon "mail" 22 %}Mail</a>
+  <a href="{% url 'photos' %}"{% if ws.section == "photos" %} aria-current="page"{% endif %}>{% icon "photos" 22 %}Photos</a>
+  <a href="{% url 'files' %}"{% if ws.section == "files" %} aria-current="page"{% endif %}>{% icon "files" 22 %}Files</a>
+  <a href="{% url 'backup' %}" aria-label="Backup, {{ ws.backup.word }}"{% if ws.section == "backup" %} aria-current="page"{% endif %}><span class="{{ ws.backup.level }}">{% icon "backup" 22 %}</span>Backup</a>
+</nav>{% endif %}

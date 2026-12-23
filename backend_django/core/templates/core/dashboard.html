@@ -1,103 +1,28 @@
-{% extends "workspace/base.html" %}
+{% extends "workspace/base.html" %}{% load workspace %}
 {% block title %}Job dashboard{% endblock %}
-{% block extra_css %}<script src="https://unpkg.com/htmx.org@2.0.3" integrity="sha384-0895/pl2MU10Hqc6jd4RvrthNlDiE9U1tWmX7WRESftEDRosgxNsQG/Ze9YMRzHq" crossorigin="anonymous"></script>
-<style>main {
-.section-label{color:var(--gd);font-size:13px;margin:24px 0 10px;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
-.stat-card,.card{background:var(--g1);border:1px solid var(--ga);border-radius:4px;padding:16px;}
-.stat-card:hover,.card:hover{border-color:var(--gd);}
-.stat-value{font-size:2rem;font-weight:bold;color:var(--gx);}
-.stat-label{font-size:13px;color:var(--gd);margin-top:4px;}
-.stat-bar{height:4px;background:var(--ga);border-radius:2px;margin-top:10px;overflow:hidden;}
-.stat-bar-fill{height:4px;background:var(--gx);border-radius:2px;}
-.stat-badge{display:inline-block;padding:2px 8px;font-size:13px;border-radius:2px;margin-top:8px;}
-.badge-ok{background:rgba(62,207,142,.08);color:var(--gx);border:1px solid var(--gd);}
-.badge-running{background:rgba(229,181,103,.08);color:var(--gy);border:1px solid var(--gy);}
-.badge-fail{background:rgba(248,113,113,.08);color:var(--gr);border:1px solid var(--gr);}
-.small{font-size:13px;color:var(--subtle);margin-top:4px;}
-.err{color:var(--gr);font-size:13px;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th{background:var(--gb);color:var(--gx);text-align:left;padding:6px 8px;}
-td{padding:6px 8px;border-bottom:1px solid var(--ga);vertical-align:top;}
-.progress-card{background:var(--g1);border:1px solid var(--gm);border-radius:4px;padding:20px;}
-.progress-label{font-size:13px;color:var(--gd);margin-bottom:6px;}
-.progress-pct{font-size:32px;font-weight:bold;color:var(--gx);}
-.progress-detail{font-size:13px;color:var(--gm);margin-top:4px;}
-.progress-bar-wrap{background:var(--ga);border-radius:6px;height:12px;margin:10px 0 6px;overflow:hidden;}
-.progress-bar-fill{background:var(--gx);height:12px;border-radius:6px;}
-.progress-blocked{color:var(--gr);} .progress-ready{color:var(--gx);}
-.chip{display:inline-block;padding:1px 8px;font-size:13px;border-radius:9px;border:1px solid var(--gd);color:var(--fw);white-space:nowrap;}
-.chip-ok{color:var(--gx);border-color:var(--gx);background:rgba(62,207,142,.08);}
-.chip-warn{color:var(--gy);border-color:var(--gy);background:rgba(229,181,103,.08);}
-.chip-fail{color:var(--gr);border-color:var(--gr);background:rgba(248,113,113,.08);}
-.chip-muted{color:var(--subtle);border-color:var(--subtle);}
-.actions{display:flex;flex-wrap:wrap;gap:8px;}
-.actions button{background:var(--g1);color:var(--gm);border:1px solid var(--gd);border-radius:3px;padding:7px 14px;font-size:13px;cursor:pointer;}
-.actions button:hover{color:var(--gx);border-color:var(--gx);}
-.actions button.warn:hover{color:var(--gy);border-color:var(--gy);}
-#action-result{margin-top:10px;font-size:13px;min-height:16px;}
-.msg-ok{color:var(--gx);} .msg-err{color:var(--gy);}
-.export-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-.export-form select,.export-form button{background:var(--g1);color:var(--gm);border:1px solid var(--gd);border-radius:3px;padding:7px 12px;font-size:13px;}
-.export-form button{cursor:pointer;}
-.export-form button:hover{color:var(--gx);border-color:var(--gx);}
-.sub{color:var(--subtle);font-size:14px;margin:4px 0 20px;}
-}</style>{% endblock %}
+{% block extra_css %}<script src="https://unpkg.com/htmx.org@2.0.3" integrity="sha384-0895/pl2MU10Hqc6jd4RvrthNlDiE9U1tWmX7WRESftEDRosgxNsQG/Ze9YMRzHq" crossorigin="anonymous"></script>{% endblock %}
 {% block content %}
-<h1>Job dashboard</h1>
-<div class="sub">Read-only &middot; refreshes every 30s &middot;
-  <a href="{% url 'settings' %}">Settings</a> &middot; <a href="{% url 'health' %}">System health</a>
-  &middot; <a href="{% url 'dashboard_connect' %}">Connect account</a>
-  &middot; <a href="/admin/gmail/dashboard/">Gmail</a> &middot; <a href="/admin/ops/">Drive</a></div>
-
-<div class="section-label">Overview</div>
-<div class="grid" hx-get="{% url 'htmx_stats' %}" hx-trigger="load, every 30s" hx-swap="innerHTML">
-  <div class="stat-card"><div class="stat-label">Loading...</div></div>
-</div>
-
-<div class="section-label">Gmail progress</div>
-<div class="progress-card" hx-get="{% url 'htmx_gmail_progress' %}" hx-trigger="load, every 30s" hx-swap="innerHTML">
-  <div class="stat-label">Loading...</div>
-</div>
-
-<div class="section-label">Actions</div>
-<div class="actions" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-target="#action-result" hx-swap="innerHTML">
-  <button hx-post="{% url 'dashboard_action' 'gmail-backup' %}">Gmail backup</button>
-  <button hx-post="{% url 'dashboard_action' 'drive-backup' %}">Drive backup</button>
-  <button hx-post="{% url 'dashboard_action' 'photos-backup' %}">Photos backup</button>
-  <button hx-post="{% url 'dashboard_action' 'verify-files' %}">Verify files</button>
-  <button hx-post="{% url 'dashboard_action' 'import-media' %}">Import media</button>
-  <button hx-post="{% url 'dashboard_action' 'retry-failed' %}">Retry failed</button>
-  <button hx-post="{% url 'dashboard_action' 'restore-smoke-test' %}">Can I restore a file?</button>
-  <button class="warn" hx-post="{% url 'dashboard_action' 'pause' %}">Pause all</button>
-  <button hx-post="{% url 'dashboard_action' 'resume' %}">Resume all</button>
-</div>
-<div id="action-result" aria-live="polite"></div>
-
-<div class="section-label">Export</div>
-<form class="export-form" method="post" action="{% url 'dashboard_export' %}">
-  {% csrf_token %}
-  <input type="hidden" name="ui" value="1">
-  <select name="scope" id="exp-scope" aria-label="What to export" onchange="document.getElementById('exp-source').style.display = this.value === 'source' ? '' : 'none'">
-    <option value="source">One source</option>
-    <option value="everything">Everything</option>
-  </select>
-  <select name="source" id="exp-source" aria-label="Source">
-    <option value="gmail">Gmail</option>
-    <option value="media">Drive/Photos</option>
-  </select>
-  <select name="format" aria-label="Format">
-    <option value="zip">ZIP</option>
-    <option value="tar">TAR.GZ</option>
-  </select>
-  <button type="submit">&#9654; Export</button>
-</form>
-<div class="small">Exports every backed-up, still-on-disk file as .eml / original file + a manifest.json (sha256 per file).
-  Large exports run in the background — you'll land on a status page with a download link.
-  To export a hand-picked set of messages or assets, use "Export selected" from their admin change-list instead.</div>
-
-<div class="section-label">Status</div>
-<div id="dash-cards" hx-get="{% url 'dashboard_cards' %}" hx-trigger="load, every 30s" hx-swap="innerHTML">
-  <div class="stat-card"><div class="stat-label">Loading...</div></div>
-</div>
+<a class="up" href="{% url 'settings' %}">{% icon "left" 16 %}Settings</a>
+<div class="head"><div><h1>Job dashboard</h1><p>Start single jobs and see how they went. The numbers update every 30 seconds.</p></div>
+  <div class="acts"><a class="btn" href="{% url 'admin_gmail_dashboard' %}">Gmail details</a> <a class="btn" href="/admin/ops/">Drive operations</a> <a class="btn" href="{% url 'health' %}">System health</a> <a class="btn" href="{% url 'dashboard_connect' %}">Google account</a></div></div>
+<section class="panel"><dl class="four" hx-get="{% url 'htmx_stats' %}" hx-trigger="load, every 30s"><div><dt>Overview</dt><dd>Loading</dd></div></dl>
+  <div class="more" hx-get="{% url 'htmx_gmail_progress' %}" hx-trigger="load, every 30s"><p class="dim">Loading progress</p></div></section>
+<section class="panel"><div class="ph"><h2>Start a job</h2></div><div class="pad" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-target="#action-result">
+  <div class="acts"><button class="btn" hx-post="{% url 'dashboard_action' 'gmail-backup' %}">Back up Gmail</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'drive-backup' %}">Back up Drive</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'photos-backup' %}">Back up Photos</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'import-media' %}">Import media</button></div>
+  <div class="acts"><button class="btn" hx-post="{% url 'dashboard_action' 'verify-files' %}">Check saved files</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'retry-failed' %}">Retry what failed</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'restore-smoke-test' %}">Test a restore</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'pause' %}">Pause all jobs</button>
+    <button class="btn" hx-post="{% url 'dashboard_action' 'resume' %}">Resume all jobs</button></div>
+  <p class="dim" id="action-result" role="status"></p></div></section>
+<section class="panel"><div class="ph"><h2>Export</h2></div><form class="pad" method="post" action="{% url 'dashboard_export' %}">
+  <div class="inline"><label class="field">What<select name="scope" onchange="document.getElementById('exp-source').hidden = this.value !== 'source'"><option value="source">One source</option><option value="everything">Everything</option></select></label>
+    <label class="field" id="exp-source">Source<select name="source"><option value="gmail">Gmail</option><option value="media">Drive and Photos</option></select></label>
+    <label class="field">Format<select name="format"><option value="zip">ZIP</option><option value="tar">TAR.GZ</option></select></label></div>
+  <p class="dim">Every saved file in its original format, with a manifest.json that lists checksums. Large exports run in the background, and you get a page with the download link. To export only some items, use Export selected in the database admin.</p>
+  {% csrf_token %}<input type="hidden" name="ui" value="1"><div class="acts"><button class="btn">Export</button></div></form></section>
+<div id="dash-cards" hx-get="{% url 'dashboard_cards' %}" hx-trigger="load, every 30s"><section class="panel"><p class="pad dim">Loading status</p></section></div>
 {% endblock %}

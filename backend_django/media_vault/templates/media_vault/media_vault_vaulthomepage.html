@@ -1,29 +1,13 @@
-{% extends "media_vault/base.html" %}
-{% load wagtailcore_tags %}
-
-{% block extra_css %}<style>
-.vault-card { display:block; padding:20px; border:1px solid var(--ga); border-radius:4px; background:var(--g1); text-decoration:none; }
-.vault-card strong { display:block; color:var(--gx); font-size:15px; margin-bottom:6px; }
-.vault-card span { color:var(--gm); font-size:12px; }
-</style>{% endblock %}
-
+{% extends "media_vault/base.html" %}{% load wagtailcore_tags %}
 {% block content %}
-<h1>{{ page.title }}</h1>
-{% if page.tagline %}<p style="color:var(--gm);margin-bottom:16px;font-size:14px;">{{ page.tagline }}</p>{% endif %}
-{% if page.intro %}<p style="color:var(--fw);margin-bottom:24px;">{{ page.intro }}</p>{% endif %}
-
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px;">
-  <a href="/vault/gallery/" class="vault-card"><strong>Gallery</strong><span>Every backed-up photo and video, by date</span></a>
-  <a href="/cms/documents/" class="vault-card"><strong>Documents</strong><span>Search and open backed-up files</span></a>
-  <a href="/vault/review/" class="vault-card"><strong>Review</strong><span>Mark photos and videos to keep or not</span></a>
-  <a href="/mail/" class="vault-card"><strong>Mail</strong><span>Read saved messages and download attachments</span></a>
-  <a href="/admin/gmail/dashboard/" class="vault-card"><strong>Gmail backup</strong><span>Mail backup status</span></a>
-  {% for child in page.get_children.live %}
-  <a href="{% pageurl child %}"
-     style="display:block;padding:20px;border:1px solid var(--ga);border-radius:4px;background:var(--g1);text-decoration:none;transition:all .15s;">
-    <div style="color:var(--gx);font-size:15px;font-weight:bold;margin-bottom:6px;">{{ child.title }}</div>
-    <div style="color:var(--gd);font-size:12px;">{{ child.page_type_display_name }}</div>
-  </a>
-  {% endfor %}
-</div>
+<div class="head"><div><h1>{{ page.title }}</h1>{% if page.tagline %}<p>{{ page.tagline }}</p>{% endif %}</div></div>
+{% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+<nav class="cards" aria-label="Parts of the library">
+  <a href="{% url 'vault_gallery' %}"><span><b>Photos</b>Every saved photo and video, by date</span></a>
+  <a href="{% url 'files' %}"><span><b>Files</b>Search and open saved files</span></a>
+  <a href="{% url 'vault_review' %}"><span><b>Photo review</b>Mark photos and videos to keep or not</span></a>
+  <a href="{% url 'mail_list' %}"><span><b>Mail</b>Read saved mail and get attachments</span></a>
+  <a href="{% url 'admin_gmail_dashboard' %}"><span><b>Gmail backup details</b>What is saved, and from whom</span></a>
+  {% for child in page.get_children.live %}<a href="{% pageurl child %}"><span><b>{{ child.title }}</b>{{ child.page_type_display_name }}</span></a>{% endfor %}
+</nav>
 {% endblock %}

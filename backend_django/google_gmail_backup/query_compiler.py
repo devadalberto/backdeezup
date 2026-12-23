@@ -37,6 +37,9 @@ def _term(cond: "RuleCondition") -> str | None:
 
     RC = cond.__class__
 
+    if not v and f != RC.FIELD_HAS_ATTACH:
+        return None  # "from:" on its own would match all mail
+
     # ── sender ────────────────────────────────────────────────────────────────
     if f == RC.FIELD_SENDER:
         if op == RC.OP_CONTAINS:     return f"from:{v}"
@@ -88,6 +91,8 @@ def _term(cond: "RuleCondition") -> str | None:
             days = int(v)
         except ValueError:
             return None
+        if days < 1:
+            return None
         if op == RC.OP_OLDER_THAN:   return f"older_than:{days}d"
         if op == RC.OP_NEWER_THAN:   return f"newer_than:{days}d"
 
@@ -135,6 +140,43 @@ def compile_conditions(conditions) -> str:
             and_parts.append(f"({' OR '.join(or_group)})")
 
     return " ".join(and_parts)
+
+
+def conditions_error(conditions_data: list[dict]) -> str | None:
+    """
+    Why these conditions can't become a rule, or None when they can.
+    compile_conditions leaves out what Gmail can't search for, and every condition left out
+    makes the rule match more, up to all mail. So a rule is refused instead.
+    """
+    from .models import RuleCondition
+
+    if not conditions_data:
+        return "Add at least one condition. A rule without one would match all mail."
+    fields, tests = dict(RuleCondition.FIELD_CHOICES), dict(RuleCondition.OP_CHOICES)
+    for number, data in enumerate(sorted(conditions_data, key=lambda x: x.get("order", 0)), 1):
+        if preview_query([data]):
+            continue
+        field, test = data.get("field", ""), data.get("operator", "")
+        what = f"{fields.get(field, field)} {tests.get(test, test)}"
+        if not str(data.get("value", "")).strip():
+            return f"Condition {number} ({what}) needs a value."
+        return f"Condition {number} ({what} {data['value']}) isn't something Gmail can search for. Change or remove it."
+    return None
+
+
+def condition_choices() -> list[dict]:
+    """The fields the builder offers, each with only the tests Gmail can search for."""
+    from .models import RuleCondition
+
+    yes_no = {RuleCondition.OP_IS_TRUE: "yes", RuleCondition.OP_NOT_EQUALS: "no"}
+    return [
+        {"value": field, "label": label, "tests": [
+            {"value": test, "label": yes_no[test] if field == RuleCondition.FIELD_HAS_ATTACH else name}
+            for test, name in sorted(RuleCondition.OP_CHOICES, key=lambda choice: choice[0] != RuleCondition.OP_IS_TRUE)
+            if preview_query([{"field": field, "operator": test, "value": "1"}])
+        ]}
+        for field, label in RuleCondition.FIELD_CHOICES
+    ]
 
 
 def conditions_to_dict(conditions) -> list[dict]:

@@ -1,28 +1,12 @@
-{% extends "workspace/base.html" %}
-{% block title %}Archive{% endblock %}
-{% block extra_css %}{% if job and job.status != 'DONE' and job.status != 'ERROR' %}<meta http-equiv="refresh" content="5">{% endif %}
-<style>main {
-.card{background:var(--g1);border:1px solid var(--ga);border-radius:4px;padding:20px;max-width:560px;margin-top:16px;}
-.msg-ok{color:var(--gx);} .msg-err{color:var(--gr);} .small{color:var(--subtle);font-size:13px;}
-.sub{color:var(--subtle);font-size:14px;margin:4px 0 20px;}
-}</style>{% endblock %}
+{% extends "workspace/base.html" %}{% load workspace %}
+{% block title %}Export{% endblock %}
+{% block extra_css %}{% if job and job.status != "DONE" and job.status != "ERROR" %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block content %}
-<h1>Archive</h1>
-<div class="card">
-{% if error %}
-  <span class="msg-err">{{ error }}</span>
-{% elif job %}
-  <p>Job #{{ job.id }} &mdash; scope <b>{{ job.scope }}</b>{% if job.source %} ({{ job.source }}){% endif %},
-     format <b>{{ job.format }}</b>, {{ job.item_count }} item(s).</p>
-  <p>Status: <b class="{% if job.status == 'DONE' %}msg-ok{% elif job.status == 'ERROR' %}msg-err{% endif %}">{{ job.status }}</b></p>
-  {% if job.status == 'DONE' %}
-    <p><a href="/dashboard/export/{{ job.id }}/?download=1">&#9654; Download archive</a></p>
-  {% elif job.status == 'ERROR' %}
-    <p class="small">{{ job.error }}</p>
-  {% else %}
-    <p class="small">Running in the background &mdash; this page refreshes every 5s.</p>
-  {% endif %}
-{% endif %}
-</div>
-<p style="margin-top:16px"><a href="{% url 'settings' %}">Settings</a></p>
+<a class="up" href="{% url 'dashboard' %}">{% icon "left" 16 %}Job dashboard</a>
+<div class="head"><div><h1>Export</h1></div></div>
+{% if error %}<p class="note">{% icon "warn" %}<span>{{ error }}</span></p>
+{% elif job %}<section class="panel set"><div><h2>{% if job.status == "DONE" %}Ready to download{% elif job.status == "ERROR" %}The export failed{% else %}Making the archive{% endif %}</h2>
+  <p>Export {{ job.id }}: {{ job.scope }}{% if job.source %}, {{ job.source }}{% endif %}, {{ job.item_count }} item{{ job.item_count|pluralize }}, {{ job.format }}.</p>
+  {% if job.status == "ERROR" %}<p class="bad">{{ job.error }}</p>{% elif job.status != "DONE" %}<p>It runs in the background. This page updates every 5 seconds.</p>{% endif %}</div>
+  {% if job.status == "DONE" %}<a class="btn pri" href="/dashboard/export/{{ job.id }}/?download=1">{% icon "down" %}Download</a>{% endif %}</section>{% endif %}
 {% endblock %}

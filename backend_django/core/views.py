@@ -174,7 +174,6 @@ def dashboard_export(request):
     run as a Celery task writing to MEDIA_ROOT/exports/.
     """
     from django.http import JsonResponse, StreamingHttpResponse
-    from django.shortcuts import render
 
     from core.export import (
         archive_content_type, archive_filename, async_item_threshold,
@@ -217,7 +216,7 @@ def dashboard_export(request):
         )
         task_run_export.delay(job.id)
         if is_ui:
-            return render(request, "core/export_status.html", {"job": job})
+            return redirect(f"/dashboard/export/{job.id}/?ui=1")
         return JsonResponse({
             "ok": True, "async": True, "job_id": job.id, "item_count": len(items),
             "status_url": f"/dashboard/export/{job.id}/",
@@ -245,9 +244,8 @@ def dashboard_export_status(request, job_id):
             return JsonResponse({"ok": False, "message": "Export file no longer exists on disk."}, status=404)
         return FileResponse(open(job.file_path, "rb"), as_attachment=True, filename=os.path.basename(job.file_path))
 
-    if request.headers.get("HX-Request") or request.GET.get("ui") == "1":
-        from django.shortcuts import render
-        return render(request, "core/partials/export_status.html", {"job": job})
+    if request.GET.get("ui") == "1":
+        return render(request, "core/export_status.html", {"job": job})
 
     return JsonResponse({
         "job_id": job.id, "scope": job.scope, "source": job.source, "format": job.format,

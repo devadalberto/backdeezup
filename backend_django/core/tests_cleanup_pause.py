@@ -13,6 +13,7 @@ from django.core.management import call_command
 from django.utils import timezone
 from googleapiclient.errors import HttpError
 
+import core.oauth  # noqa: F401 -- load it before a test mocks _load_creds, or it keeps the mock
 from google_gmail_backup import restore, services_gmail, services_rules
 from google_gmail_backup.models import CleanupAuditLog, CleanupRule, GmailMessage, ProtectedSender
 from google_media_backup import services_google
@@ -310,20 +311,18 @@ def test_admin_actions(model, action, pk_filter, before, after, method, google, 
 
 # ── Ops pages ─────────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("view, disabled", [
-    ("google_gmail_backup.admin_views.gmail_ops", 7),   # apply, run-all, execute, 2x empty, undo, JS undo
-    ("google_media_backup.admin_views.ops_console", 2),
+@pytest.mark.parametrize("url, removing", [
+    ("/admin/gmail/ops/", ["protected-senders/apply", "/execute?", "empty-trash?dry_run=false", "/undo"]),
+    ("/admin/ops/", ["sync/mark-delete", "sync/commit-delete"]),
 ])
-def test_ops_pages_show_notice_and_disable_buttons(view, disabled, rf, staff, everything, settings):
-    from django.utils.module_loading import import_string
-    request = rf.get("/admin/")
-    request.user = get_user_model().objects.get(username="staff")
-
+def test_ops_pages_offer_nothing_that_removes_while_paused(url, removing, staff, everything, settings, monkeypatch):
+    monkeypatch.setattr("core.workspace._signed_in", lambda: True)  # for the side menu
     settings.CLEANUP_PAUSED = True
-    html = import_string(view)(request).content.decode()
-    assert "Cleanup is paused (CLEANUP_PAUSED)" in html
-    assert html.count('" disabled') == disabled
+    html = staff.get(url).content.decode()
+    assert "Cleanup is paused" in html
+    assert [call for call in removing if call in html] == []
 
     settings.CLEANUP_PAUSED = False
-    html = import_string(view)(request).content.decode()
-    assert "Cleanup is paused" not in html and '" disabled' not in html
+    html = staff.get(url).content.decode()
+    assert "Cleanup is paused" not in html
+    assert [call for call in removing if call in html] == removing

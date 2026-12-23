@@ -1,12 +1,14 @@
 """
 Wagtail hooks for media_vault:
-- Matrix CSS theme injection
+- The backdeezup theme, and a way back to the app
 - SnippetViewSet registrations for keep/delete review
 - Custom menu items
 """
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.html import format_html
 from wagtail import hooks
+from wagtail.admin.menu import MenuItem
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup, IndexView as SnippetIndexView
 from wagtail.images.views.images import IndexView as ImagesIndexView
@@ -31,14 +33,19 @@ def _patched_images_paginate_by(self, queryset):
 ImagesIndexView.get_paginate_by = _patched_images_paginate_by
 
 
-# ── Matrix theme + listing controls injection ─────────────────────────────────
+# ── Theme + listing controls ──────────────────────────────────────────────────
 
 @hooks.register("insert_global_admin_css")
-def matrix_admin_css():
+def theme_css():
     return format_html(
-        '<link rel="stylesheet" href="{}">',
-        static("media_vault/css/matrix_wagtail.css"),
+        '<link rel="stylesheet" href="{}"><link rel="stylesheet" href="{}">',
+        static("workspace/theme.css"), static("media_vault/css/wagtail.css"),
     )
+
+
+@hooks.register("register_admin_menu_item")
+def back_to_app():
+    return MenuItem("Back to backdeezup", reverse("settings"), icon_name="arrow-left", order=1)
 
 
 @hooks.register("insert_global_admin_js")

@@ -1,30 +1,5 @@
-{% for entry in audit_log %}
-<tr>
-  <td>{{ entry.rule_name }}</td>
-  <td>
-    {% if entry.action == "trash" %}<code style="color:var(--gt)">Trash</code>
-    {% elif entry.action == "permanent_delete" %}<code style="color:var(--gr)">Permanent Delete</code>
-    {% else %}<code style="color:var(--gt)">{{ entry.action }}</code>{% endif %}
-  </td>
-  <td>{% if entry.dry_run %}<span class="tag tag-dry">dry</span>{% else %}<b>REAL</b>{% endif %}</td>
-  <td>{{ entry.affected_count }}</td>
-  <td>{{ entry.actor_label }}</td>
-  <td>
-    {% if entry.status == "OK" or entry.status == "DRY_RUN" %}<span class="tag tag-ok">{{ entry.status }}</span>
-    {% elif entry.status == "ERROR" %}<span class="tag tag-err">ERROR</span>
-    {% elif entry.status == "RUNNING" %}<span class="tag" style="background:#2a2000;color:var(--gy);border:1px solid var(--gy);">RUNNING</span>
-    {% elif entry.status == "PAUSED" %}<span class="tag" style="background:#2a2000;color:var(--gy);border:1px solid var(--gy);">PAUSED</span>
-    {% else %}<span class="tag">{{ entry.status }}</span>{% endif %}
-  </td>
-  <td>{{ entry.started_at|date:"M d H:i:s" }}</td>
-  <td>{% if entry.finished_at %}{{ entry.started_at|timesince:entry.finished_at }}{% else %}—{% endif %}</td>
-  <td>
-    {% if entry.action == "trash" and not entry.dry_run and not entry.undone_at %}
-    <button class="btn btn-sm btn-warn" onclick="undoAuditLog({{ entry.id }}, this)">Undo</button>
-    {% elif entry.undone_at %}<span style="color:var(--gd);font-size:11px">undone</span>
-    {% else %}—{% endif %}
-  </td>
-</tr>
-{% empty %}
-<tr><td colspan="9" style="color:var(--gd);padding:8px">No audit entries yet.</td></tr>
-{% endfor %}
+{% load workspace humanize %}{% for e in audit_log %}<tr><th scope="row">{{ e.rule_name }}</th><td>{% if e.dry_run %}Counted only{% elif e.action == "permanent_delete" %}Deleted for good{% else %}{{ e.get_action_display }}{% endif %}</td><td>{{ e.affected_count|intcomma }}</td>
+  <td>{% if e.status == "OK" or e.status == "DRY_RUN" %}<span class="tag ok">Done</span>{% elif e.status == "ERROR" %}<span class="tag bad">Failed</span>{% elif e.status == "PAUSED" %}<span class="tag warn">Not run, paused</span>{% elif e.status == "RUNNING" %}<span class="tag warn">Running</span>{% else %}<span class="tag">{{ e.status|lower|capfirst }}</span>{% endif %}</td>
+  <td>{{ e.started_at|when_full }}{% if e.finished_at %}, took {{ e.started_at|timesince:e.finished_at }}{% endif %}</td><td>{{ e.actor_label }}</td>
+  <td>{% if e.undone_at %}Undone{% elif e.action == "trash" and not e.dry_run and e.status != "PAUSED" and not cleanup_paused %}<button class="btn" data-call="/api/gmail/audit-log/{{ e.pk }}/undo" data-after="activity" data-title="Put this mail back?" data-text="Emails from this run that are still in Gmail's trash go back to where they were." data-yes="Put back" aria-label="Undo {{ e.rule_name }}">Undo</button>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">No rule has run yet.</td></tr>{% endfor %}
