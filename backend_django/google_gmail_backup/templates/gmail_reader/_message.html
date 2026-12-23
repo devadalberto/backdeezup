@@ -1,0 +1,16 @@
+{% load workspace %}<article class="message">
+  <a class="back" href="{% url 'mail_list' %}{% if list_query %}?{{ list_query }}{% endif %}">{% icon "left" 17 %}All mail</a>
+  <div class="acts end"><span class="st ok">{% icon "ok" 16 %}Saved. {% if gone %}No longer in Gmail.{% else %}Also still in Gmail.{% endif %}</span>
+    {% if not gone %}<a class="btn" href="https://mail.google.com/mail/?authuser={{ message.account_email|urlencode:"" }}#all/{{ message.gmail_id|urlencode:"" }}" target="_blank" rel="noopener noreferrer">{% icon "ext" 16 %}Open in Gmail</a>{% endif %}
+    <a class="btn" href="{% url 'mail_download' message.pk %}">{% icon "down" 16 %}Download</a></div>
+  <h2>{{ subject|default:"(no subject)" }}</h2>
+  {% if labels %}<p class="tags">{% for name in labels %}<span class="tag">{{ name }}</span> {% endfor %}</p>{% endif %}
+  {% if others %}<details class="thread"{% if others|length < 4 %} open{% endif %}><summary>Same conversation ({{ others|length }} more)</summary>
+    <ul>{% for m in others %}<li><a href="{% url 'mail_detail' m.pk %}{% if list_query %}?{{ list_query }}{% endif %}" data-pane><b>{{ m|who }}</b><span>{{ m.preview|truncatechars:120 }}</span><time>{{ m.date|when }}</time></a></li>{% endfor %}</ul></details>{% endif %}
+  <div class="from"><div><b>{{ sender|person }}</b> <span>{{ sender|address }}</span></div><time>{{ message.date|when_full }}</time>
+    {% for name, value in headers %}<p>{{ name }}: {{ value }}</p>{% endfor %}</div>
+  {% if events %}<p class="hist">{% icon "history" 15 %}<span>{% for e in events %}{{ e.get_kind_display }} by {{ e.get_source_display }}, {% if e.late %}before {% endif %}{{ e.at|date:"M j, Y" }}{% if not forloop.last %}; {% endif %}{% endfor %}</span></p>{% endif %}
+  {% if attachments %}<ul class="atts" aria-label="Attachments">{% for a in attachments %}<li><a href="{% url 'mail_attachment' message.pk a.part_id %}" aria-label="Download {{ a.filename }}, {{ a.size|filesizeformat }}">{% icon "clip" 18 %}<span><b>{{ a.filename }}</b>{{ a.size|filesizeformat }}{% if a.inline %}, in the text{% endif %}</span>{% icon "down" 16 %}</a></li>{% endfor %}</ul>{% endif %}
+  {% if blocked %}<p class="dim">{{ blocked }} remote image{{ blocked|pluralize }} not loaded, so the sender can't see that you opened this.</p>{% endif %}
+  <iframe src="{% url 'mail_body' message.pk %}" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="Message text"></iframe>
+</article>

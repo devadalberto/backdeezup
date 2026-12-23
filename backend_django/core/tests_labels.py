@@ -64,5 +64,5 @@ def test_recent_items_and_page_render_chips(client, tmp_path):
     html = client.get("/dashboard/cards/").content.decode()
     assert SAFE_TO_DELETE in html and "chip-fail" in html
     page = client.get("/dashboard/").content.decode()
-    assert "/vault/" in page and "/admin/gmail/dashboard/" in page
-    assert "/vault/" in client.get("/health/").content.decode()
+    assert "/photos/" in page and "/admin/gmail/dashboard/" in page
+    assert "/photos/" in client.get("/health/").content.decode()

@@ -1,0 +1,25 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Backup{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Backup</h1><p>A copy of your Google account, kept on your own disk</p></div></div>
+<section class="panel">
+  <div class="big {{ ws.backup.level }}">{% if ws.backup.level == "ok" %}{% icon "ok" 34 %}{% else %}{% icon "warn" 34 %}{% endif %}<div><h2>{{ ws.backup.title }}</h2><p>{{ ws.backup.text }}</p></div>
+    {% if ws.backup.word == "Not connected" %}<a class="btn pri" href="{% url 'dashboard_connect' %}">Connect Google account</a>
+    {% elif paused %}<span class="dim">Jobs are paused. <a href="{% url 'dashboard' %}">Resume them</a></span>
+    {% else %}<form method="post" action="{% url 'backup_now' %}">{% csrf_token %}<button class="btn pri">Back up now</button></form>{% endif %}</div>
+  <dl class="four">
+    <div><dt>Last backup</dt><dd>{% if ws.backup.last %}{{ ws.backup.last|when_full }}{% else %}Never{% endif %}</dd></div>
+    <div><dt>Next backup</dt><dd>{% if next %}{{ next|when_full }}{% else %}Not scheduled{% endif %}</dd></div>
+    <div><dt>Random check of saved items</dt><dd>{% if check %}{{ check.ok|intcomma }} of {{ check.sampled|intcomma }} readable<small>{{ check.finished_at|when_full }}</small>{% else %}Not run yet{% endif %}</dd></div>
+    <div><dt>Backup disk</dt><dd>{{ disk.free|filesizeformat }} free<small>{{ disk.used|filesizeformat }} used</small></dd></div>
+  </dl>
+</section>
+{% if problems %}<section class="panel" id="problems"><div class="ph warn">{% icon "warn" 20 %}<h2>{{ not_saved|intcomma }} file{{ not_saved|pluralize }} couldn't be saved</h2></div>
+  <ul class="todo">{% for p in problems %}<li>{% icon p.icon %}<div><b>{{ p.asset.name }}</b><p>{{ p.text }}</p></div>
+    <a class="btn" href="https://drive.google.com/open?id={{ p.asset.drive_id|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="Open in Drive: {{ p.asset.name }}">{% icon "ext" 16 %}Open in Drive</a></li>{% endfor %}</ul>
+  {% if not_saved > problems|length %}<p class="more"><a href="{% url 'files' %}?only=problems">See all {{ not_saved|intcomma }}</a></p>{% endif %}</section>{% endif %}
+<section class="panel"><div class="ph"><h2>Saved in the last 7 days</h2></div>
+  <div class="scroll" role="region" aria-label="Saved in the last 7 days" tabindex="0"><table class="t plain"><thead><tr><th scope="col">Day</th><th scope="col">Emails</th><th scope="col">Files</th></tr></thead>
+  <tbody>{% for d in days %}<tr><th scope="row">{{ d.day|date:"l, M j" }}</th><td>{{ d.mail|intcomma }}</td><td>{{ d.files|intcomma }}</td></tr>{% endfor %}</tbody></table></div></section>
+<p class="dim">Google My Maps files can't be saved by any app and are not listed here. Export them yourself: in My Maps, choose Export to KML.</p>
+{% endblock %}

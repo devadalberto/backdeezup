@@ -1,0 +1,25 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}{% if q %}Results for "{{ q }}"{% else %}Search{% endif %}{% endblock %}
+{% block body_class %}{% if total %}split search{% endif %}{% endblock %}
+{% block content %}
+{% if not total %}
+<div class="head"><div><h1>{% if q %}Nothing found for "{{ q }}"{% else %}Search{% endif %}</h1>
+  <p>Searches the full text of your mail, attachment names, file names and photo names.</p></div></div>
+<form class="bigfind" role="search"><input type="search" name="q" value="{{ q }}" autofocus aria-label="Search everything" placeholder="Search everything"><button class="btn pri">Search</button></form>
+<p class="dim">Use "quotes" for an exact phrase in mail, and -word to leave a word out.</p>
+{% else %}
+<section class="list" aria-label="Results">
+  <div class="lh"><div class="lt"><h1>Results for "{{ q }}"</h1></div>
+  <form class="bigfind phone" role="search"><input type="search" name="q" value="{{ q }}" aria-label="Search everything"><button class="btn">Search</button></form></div>
+  <div class="scroll">
+  {% if mail_count %}<section class="grp"><div class="ph"><h2>Mail</h2><a href="{% url 'mail_list' %}?q={{ q|urlencode }}">See all {{ mail_count|intcomma }}</a></div>
+    <ul class="rows">{% for m in mail %}{% include "workspace/_mail_row.html" with pane=1 %}{% endfor %}</ul></section>{% endif %}
+  {% if file_count %}<section class="grp"><div class="ph"><h2>Files</h2><a href="{% url 'files' %}?q={{ q|urlencode }}">See all {{ file_count|intcomma }}</a></div>
+    <ul class="rows">{% for f in files %}<li><a class="row" href="{% url 'file' f.pk %}" data-pane><span class="line"><b>{{ f.name }}</b><time>{% if f.downloaded_at %}{{ f.downloaded_at|when }}{% endif %}</time></span><span class="line"><span>{{ f.mime_type|file_kind }}{% if f.size_bytes %}, {{ f.size_bytes|filesizeformat }}{% endif %}</span></span></a></li>{% endfor %}</ul></section>{% endif %}
+  {% if photo_count %}<section class="grp"><div class="ph"><h2>Photos</h2><a href="{% url 'photos' %}?q={{ q|urlencode }}">See all {{ photo_count|intcomma }}</a></div>
+    <div class="photos five">{% for item in photos %}{% include "workspace/_photo.html" %}{% endfor %}</div></section>{% endif %}
+  </div>
+</section>
+<section class="pane" id="pane" aria-label="Preview" aria-live="polite"><p class="pick">{% icon "search" 28 %}Pick a result to see it here</p></section>
+{% endif %}
+{% endblock %}

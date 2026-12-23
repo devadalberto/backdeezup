@@ -1,59 +1,24 @@
-{% extends "media_vault/base.html" %}
-{% block title %}Gallery{% endblock %}
-{% block extra_css %}<style>
-.filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
-.filters select, .filters input, .filters button { background:var(--g2); color:var(--fw); border:1px solid var(--gd); border-radius:3px; padding:6px 8px; font:inherit; font-size:13px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
-.grid figure { background:var(--g1); border:1px solid var(--ga); border-radius:4px; overflow:hidden; }
-.grid img, .grid video, .grid .none { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:var(--g2); }
-.grid .none { display:flex; align-items:center; justify-content:center; font-size:12px; }
-.grid figcaption { padding:6px 8px; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.grid time { display:block; color:var(--gm); }
-.pager { display:flex; gap:16px; justify-content:center; margin-top:20px; font-size:13px; }
-</style>{% endblock %}
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Photos{% endblock %}
 {% block content %}
-<h1>Gallery</h1>
-<form class="filters" method="get">
+<div class="head"><div><h1>Photos</h1><p>{{ total|intcomma }} item{{ total|pluralize }}, newest first</p></div>
+  <nav class="seg" aria-label="Type"><a href="?{{ query_type }}"{% if not kind %} aria-current="true"{% endif %}>All</a><a href="?{% if query_type %}{{ query_type }}&amp;{% endif %}type=image"{% if kind == "image" %} aria-current="true"{% endif %}>Photos</a><a href="?{% if query_type %}{{ query_type }}&amp;{% endif %}type=video"{% if kind == "video" %} aria-current="true"{% endif %}>Videos</a></nav></div>
+<details class="morefilters"{% if q or source or collection %} open{% endif %}><summary>Filter</summary>
+<form class="filters" method="get" data-auto>
   <input type="search" name="q" value="{{ q }}" placeholder="File name" aria-label="File name">
-  <select name="type" aria-label="Type">
-    <option value="">Photos and videos</option>
-    <option value="image"{% if kind == "image" %} selected{% endif %}>Photos</option>
-    <option value="video"{% if kind == "video" %} selected{% endif %}>Videos and audio</option>
-  </select>
-  <select name="source" aria-label="Source">
-    <option value="">All sources</option>
-    {% for value, label in sources %}<option value="{{ value }}"{% if source == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-  </select>
-  <select name="year" aria-label="Year">
-    <option value="">All years</option>
-    {% for y in years %}<option value="{{ y }}"{% if year == y|stringformat:"d" %} selected{% endif %}>{{ y }}</option>{% endfor %}
-    {% if undated %}<option value="none"{% if year == "none" %} selected{% endif %}>No date ({{ undated }})</option>{% endif %}
-  </select>
-  {% if collections|length > 1 %}<select name="collection" aria-label="Collection">
-    <option value="">All collections</option>
-    {% for c in collections %}<option value="{{ c.pk }}"{% if collection == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
-  </select>{% endif %}
-  <button>Show</button>
-  <span>{{ total }} item{{ total|pluralize }}</span>
-  {% if hidden %}<a href="?collection={{ hidden_collection.pk }}">{{ hidden }} small Mac thumbnails hidden</a>{% endif %}
-</form>
-<div class="grid">
-  {% for item in items %}
-  <figure>
-    {% if item.kind == "image" %}
-    <a href="{{ item.obj.file.url }}" target="_blank" rel="noopener">{% if item.thumb %}<img src="{{ item.thumb }}" alt="{{ item.obj.title }}" loading="lazy">{% else %}<span class="none">No preview</span>{% endif %}</a>
-    {% else %}
-    <video src="{% url 'vault_stream' item.obj.pk %}#t=0.1" controls preload="metadata" title="{{ item.obj.title }}"></video>
-    {% endif %}
-    <figcaption title="{{ item.obj.title }}"><time>{% if item.obj.taken_at %}{{ item.obj.taken_at|date:"M j, Y" }}{% else %}No date{% endif %}</time>{{ item.obj.title }}</figcaption>
-  </figure>
-  {% empty %}<p>Nothing matches.</p>{% endfor %}
+  <select name="source" aria-label="Source"><option value="">From anywhere</option>
+    {% for value, label in sources %}<option value="{{ value }}"{% if source == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  {% if collections|length > 1 %}<select name="collection" aria-label="Collection"><option value="">All collections</option>
+    {% for c in collections %}<option value="{{ c.pk }}"{% if collection == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>{% endif %}
+  {% if kind %}<input type="hidden" name="type" value="{{ kind }}">{% endif %}{% if year %}<input type="hidden" name="year" value="{{ year }}">{% endif %}
+  <button class="btn">Show</button></form></details>
+<div class="album">
+  <div>{% regroup items by month as months %}{% for m in months %}<section><h2>{{ m.grouper }}</h2>
+    <div class="photos">{% for item in m.list %}{% include "workspace/_photo.html" %}{% endfor %}</div></section>{% empty %}<p class="empty">No photos match. <a href="{% url 'photos' %}">Show all photos</a></p>{% endfor %}
+    {% include "workspace/_pager.html" %}
+    {% if hidden %}<p class="dim">{{ hidden|intcomma }} small Mac thumbnail{{ hidden|pluralize }} not shown. <a href="?collection={{ hidden_collection.pk }}">Show them</a></p>{% endif %}</div>
+  <nav class="years" aria-label="Year"><p>Year</p><a href="?{{ query_year }}"{% if not year %} aria-current="true"{% endif %}>All</a>
+    {% for y in years %}<a href="?{% if query_year %}{{ query_year }}&amp;{% endif %}year={{ y }}"{% if year == y|stringformat:"d" %} aria-current="true"{% endif %}>{{ y }}</a>{% endfor %}
+    {% if undated %}<a href="?{% if query_year %}{{ query_year }}&amp;{% endif %}year=none"{% if year == "none" %} aria-current="true"{% endif %}>No date</a>{% endif %}</nav>
 </div>
-{% if page_obj.paginator.num_pages > 1 %}
-<nav class="pager" aria-label="Pages">
-  {% if page_obj.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Newer</a>{% endif %}
-  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-  {% if page_obj.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Older</a>{% endif %}
-</nav>
-{% endif %}
 {% endblock %}

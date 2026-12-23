@@ -92,12 +92,13 @@ jobs:
             backend_django/google_gmail_backup/tests_labels.py \
             backend_django/google_gmail_backup/tests_removals.py \
             backend_django/core/tests_cleanup_pause.py \
+            backend_django/core/tests_workspace.py \
             -v
 
       - name: Run search and label tests (PostgreSQL)
         env:
           DATABASE_URL: postgres://postgres:ci@postgres:5432/postgres
-        run: uv run pytest backend_django/google_gmail_backup/tests_search.py backend_django/google_gmail_backup/tests_labels.py backend_django/google_gmail_backup/tests_removals.py -v
+        run: uv run pytest backend_django/google_gmail_backup/tests_search.py backend_django/google_gmail_backup/tests_labels.py backend_django/google_gmail_backup/tests_removals.py backend_django/core/tests_workspace.py -v
 
   # ── 3. sast-bandit ────────────────────────────────────────────────────────
   sast-bandit:

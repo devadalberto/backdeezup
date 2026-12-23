@@ -1,0 +1,7 @@
+{% load workspace humanize %}<nav class="pager" aria-label="Pages">
+  <span>{% if page_obj.paginator.count %}{{ page_obj.start_index|intcomma }} to {{ page_obj.end_index|intcomma }} of {{ page_obj.paginator.count|intcomma }}{% else %}Nothing to show{% endif %}</span>
+  {% if page_obj.paginator.num_pages > 1 %}<span>
+    {% if page_obj.has_previous %}<a class="btn sq" aria-label="Previous page" href="{{ base }}?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">{% icon "left" 17 %}</a>{% else %}<span class="btn sq off">{% icon "left" 17 %}</span>{% endif %}
+    {% if page_obj.has_next %}<a class="btn sq" aria-label="Next page" href="{{ base }}?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% icon "right" 17 %}</a>{% else %}<span class="btn sq off">{% icon "right" 17 %}</span>{% endif %}
+  </span>{% endif %}
+</nav>

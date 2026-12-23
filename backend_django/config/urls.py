@@ -15,9 +15,11 @@ from wagtail.admin import urls as wagtailadmin_urls
 from wagtail import urls as wagtail_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
-# Landing page
+# Home, Files, Search, Backup, Free up space, Settings
+from core import workspace_views
+
 from core.views import (
-    landing_page, htmx_stats, health_page, health_json,
+    htmx_stats, health_page, health_json,
     dashboard_page, dashboard_cards, dashboard_action,
     dashboard_connect, dashboard_connect_start, dashboard_disconnect,
     dashboard_verification, dashboard_export, dashboard_export_status,
@@ -42,7 +44,7 @@ from google_media_backup.admin_views import reports_view, ops_console
 # Admin custom pages — Gmail
 from google_gmail_backup.admin_views import gmail_dashboard, gmail_ops, gmail_rule_builder
 from google_gmail_backup.reader_views import (
-    attachment_list, mail_attachment, mail_body, mail_detail, mail_list, removed_list,
+    attachment_list, mail_attachment, mail_body, mail_detail, mail_download, mail_list, removed_list,
 )
 from google_gmail_backup.htmx_views import htmx_audit_log, htmx_cleanup_status, htmx_gmail_progress
 
@@ -54,8 +56,17 @@ from media_vault.api import vault_api
 from media_vault.views import document_by_id, gallery_view, review_view, stream_view, vault_ops
 
 urlpatterns = [
-    # Landing page
-    path("", landing_page, name="landing"),
+    # The pages in the side menu (staff only). Mail and Photos are further down.
+    path("", workspace_views.home, name="home"),
+    path("files/", workspace_views.file_list, name="files"),
+    path("files/<int:file_id>/", workspace_views.file_list, name="file"),
+    path("files/<int:file_id>/download/", workspace_views.file_download, name="file_download"),
+    path("search/", workspace_views.search, name="search"),
+    path("backup/", workspace_views.backup, name="backup"),
+    path("backup/now/", workspace_views.backup_now, name="backup_now"),
+    path("space/", workspace_views.space, name="space"),
+    path("settings/", workspace_views.settings_page, name="settings"),
+
     path("htmx/stats/", htmx_stats, name="htmx_stats"),
 
     # Unified dashboard (staff only, read-only)
@@ -100,6 +111,7 @@ urlpatterns = [
     path("mail/removed/", removed_list, name="mail_removed"),
     path("mail/attachments/", attachment_list, name="mail_attachments"),
     path("mail/<int:message_id>/", mail_detail, name="mail_detail"),
+    path("mail/<int:message_id>/download/", mail_download, name="mail_download"),
     path("mail/<int:message_id>/body/", mail_body, name="mail_body"),
     path("mail/<int:message_id>/attachments/<slug:part_id>/", mail_attachment, name="mail_attachment"),
 
@@ -118,6 +130,7 @@ urlpatterns = [
     # Media Vault API + review UI + ops
     path("api/vault/", vault_api.urls),
     path("vault/review/", review_view, name="vault_review"),
+    path("photos/", gallery_view, name="photos"),
     path("vault/gallery/", gallery_view, name="vault_gallery"),
     path("vault/stream/<int:media_id>/", stream_view, name="vault_stream"),
     path("documents/<int:document_id>/", document_by_id, name="vault_document"),

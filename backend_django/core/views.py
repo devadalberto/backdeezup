@@ -6,10 +6,14 @@ from django.views.decorators.http import require_GET, require_POST
 log = logging.getLogger(__name__)
 
 
-def landing_page(request):
-    return render(request, "core/landing.html")
+def _staff_only(view):
+    """Staff-only: the page redirects to the admin login, the JSON endpoint answers 403."""
+    from django.contrib.admin.views.decorators import staff_member_required
+
+    return staff_member_required(view, login_url="admin:login")
 
 
+@_staff_only
 @require_GET
 def htmx_stats(request):
     """HTMX partial — returns live stats cards. Polled every 10s."""
@@ -53,13 +57,6 @@ def htmx_stats(request):
         ctx = {}
 
     return render(request, "core/partials/stats.html", ctx)
-
-
-def _staff_only(view):
-    """Staff-only: the page redirects to the admin login, the JSON endpoint answers 403."""
-    from django.contrib.admin.views.decorators import staff_member_required
-
-    return staff_member_required(view, login_url="admin:login")
 
 
 @_staff_only

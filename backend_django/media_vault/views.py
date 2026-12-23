@@ -7,6 +7,8 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.cache import patch_cache_control
 
 GALLERY_PAGE_SIZE = 60
 GALLERY_THUMB = "fill-300x300"
@@ -15,16 +17,11 @@ GALLERY_HIDDEN_COLLECTIONS = ["Mac Photos thumbnails"]
 STREAM_CHUNK = 256 * 1024
 
 
-@staff_member_required
-def gallery_view(request):
-    """All vault photos and videos, newest first; undated items come last."""
-    from wagtail.models import Collection
-
+def _photo_rows(kind="", source="", q="", collection=""):
+    """([(taken timestamp, pk, "image" or "video", taken)] newest first with undated last, how many are hidden)."""
     from .models import VaultImage, VaultMedia
 
-    kind, source, year, q, collection = (
-        request.GET.get(k, "").strip() for k in ("type", "source", "year", "q", "collection"))
-    rows, years, undated, hidden = [], set(), 0, 0
+    rows, hidden = [], 0
     for name, model in (("image", VaultImage), ("video", VaultMedia)):
         qs = model.objects.all()
         if source:
@@ -39,21 +36,19 @@ def gallery_view(request):
             unwanted = Q(collection__name__in=GALLERY_HIDDEN_COLLECTIONS)
             hidden += qs.filter(unwanted).count()
             qs = qs.exclude(unwanted)
-        for pk, taken in qs.values_list("pk", "taken_at"):
-            if taken:
-                years.add(taken.year)
-            else:
-                undated += 1
-            if not year or (year == "none" and not taken) or (taken and str(taken.year) == year):
-                rows.append((taken.timestamp() if taken else float("-inf"), pk, name))
-    rows.sort(reverse=True)
-    page = Paginator(rows, GALLERY_PAGE_SIZE).get_page(request.GET.get("page"))
+        rows += [(taken.timestamp() if taken else float("-inf"), pk, name, taken)
+                 for pk, taken in qs.values_list("pk", "taken_at")]
+    rows.sort(key=lambda row: row[:3], reverse=True)
+    return rows, hidden
 
-    images = VaultImage.objects.prefetch_renditions(GALLERY_THUMB).in_bulk(
-        [pk for _, pk, name in page if name == "image"])
-    videos = VaultMedia.objects.in_bulk([pk for _, pk, name in page if name == "video"])
+
+def _photo_items(rows):
+    from .models import VaultImage, VaultMedia
+
+    images = VaultImage.objects.prefetch_renditions(GALLERY_THUMB).in_bulk([r[1] for r in rows if r[2] == "image"])
+    videos = VaultMedia.objects.in_bulk([r[1] for r in rows if r[2] == "video"])
     items = []
-    for _, pk, name in page:
+    for _, pk, name, taken in rows:
         obj = (images if name == "image" else videos).get(pk)
         if obj is None:
             continue
@@ -63,19 +58,54 @@ def gallery_view(request):
                 thumb = obj.get_rendition(GALLERY_THUMB).url
             except Exception:  # one unreadable picture must not take the page down
                 thumb = ""
-        items.append({"obj": obj, "kind": name, "thumb": thumb})
+        items.append({"obj": obj, "kind": name, "thumb": thumb,
+                      "month": timezone.localtime(taken).strftime("%B %Y") if taken else "No date"})
+    return items
 
-    params = request.GET.copy()
-    params.pop("page", None)
-    return render(request, "media_vault/gallery.html", {
-        "title": "Gallery", "items": items, "page_obj": page, "total": len(rows),
+
+def newest_photos(limit):
+    return _photo_items(_photo_rows()[0][:limit])
+
+
+def find_photos(q, limit):
+    """(the newest matches, how many there are). Matches file names only."""
+    rows = _photo_rows(q=q)[0]
+    return _photo_items(rows[:limit]), len(rows)
+
+
+@staff_member_required
+def gallery_view(request):
+    """All vault photos and videos, newest first; undated items come last."""
+    from wagtail.models import Collection
+
+    from .models import VaultImage
+
+    kind, source, year, q, collection = (
+        request.GET.get(k, "").strip().replace("\x00", "") for k in ("type", "source", "year", "q", "collection"))
+    rows, hidden = _photo_rows(kind, source, q, collection)
+    years = {row[3].year for row in rows if row[3]}
+    undated = sum(1 for row in rows if not row[3])
+    if year:
+        rows = [row for row in rows if (str(row[3].year) == year if row[3] else year == "none")]
+    page = Paginator(rows, GALLERY_PAGE_SIZE).get_page(request.GET.get("page"))
+
+    def query(*drop):
+        params = request.GET.copy()
+        for name in ("page", *drop):
+            params.pop(name, None)
+        return params.urlencode()
+
+    response = render(request, "media_vault/gallery.html", {
+        "title": "Photos", "items": _photo_items(list(page)), "page_obj": page, "total": len(rows),
         "years": sorted(years, reverse=True), "undated": undated, "hidden": hidden,
         "hidden_collection": Collection.objects.filter(name__in=GALLERY_HIDDEN_COLLECTIONS).first(),
         "kind": kind, "source": source, "year": year, "q": q,
         "sources": VaultImage._meta.get_field("source_type").choices,
         "collections": Collection.objects.order_by("path"), "collection": collection,
-        "query": params.urlencode(),
+        "query": query(), "query_type": query("type"), "query_year": query("year"),
     })
+    patch_cache_control(response, private=True, no_store=True)
+    return response
 
 
 @staff_member_required

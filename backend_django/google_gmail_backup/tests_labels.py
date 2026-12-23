@@ -549,6 +549,6 @@ def test_labels_in_the_command_and_the_pages(gmail, save, client, django_user_mo
     client.force_login(django_user_model.objects.create_user("s", password="x", is_staff=True))
     page = client.get("/mail/?folder=Label_1")
     assert {m.gmail_id for m in page.context["page_obj"]} == {"a", "b"}
-    assert '<span class="tag">4-Work/Jobs</span>' in page.content.decode()
+    assert '4-Work/Jobs' in page.content.decode()
     assert "5-Records (deleted in Gmail)" in page.content.decode()
     assert '<span class="tag">Inbox</span>' in client.get(f"/mail/{a.pk}/").content.decode()

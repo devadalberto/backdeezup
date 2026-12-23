@@ -105,7 +105,7 @@ Direct web (WSL2 bug — avoid): `http://localhost:8845`
 
 | URL | Description |
 |-----|-------------|
-| `/htmx/stats/` | Landing page stats fragment |
+| `/htmx/stats/` | Job dashboard stats fragment (staff only) |
 | `/htmx/gmail/cleanup-status/` | Gmail cleanup status fragment |
 | `/htmx/gmail/audit-log/` | Gmail audit log fragment |
 | `/htmx/gmail/progress/` | Gmail progress fragment |

@@ -178,7 +178,11 @@ dashboard to run it on demand.
 
 | URL | What |
 |---|---|
-| `/vault/gallery/` | Photos and videos, imported into the Wagtail media vault |
+| `/` | Home: backup status, newest mail and photos. The side menu leads to everything else |
+| `/search/` | Search mail, files and photos together |
+| `/files/` | Files saved from Google Drive |
+| `/backup/` | Is the backup healthy, and what could not be saved |
+| `/photos/` | Photos and videos by month |
 | `/vault/review/` | Keep/delete triage queue |
 | `/documents/<id>/` | Read a backed-up document inline |
 | `/cms/` | Wagtail CMS admin |

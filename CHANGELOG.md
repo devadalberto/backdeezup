@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- New web interface: one side menu on every page (Home, Mail, Photos, Files, Backup, Free up space,
+  Settings), a dark theme, and a bottom bar on phones. `/` is now Home and needs sign-in; it and
+  `/htmx/stats/` used to show counts to anyone. Django admin, Wagtail, API docs and the operations pages
+  moved to Settings > Advanced. All old addresses still work.
+- `/mail/` shows the open message next to the list, with labels and counts in the menu.
+- `/photos/` (also `/vault/gallery/`) groups by month and opens photos and videos on the page.
+
 ### Fixed
 - Label changes made in Gmail now reach the backup with the normal sync, with label names,
   including nested, renamed and deleted labels. Labels that changed earlier are corrected once, at the
@@ -26,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- `/search/` searches mail, Drive files and photos together. `/files/` lists the Drive files, with their
+  saved copy to download and the ones that could not be saved. `/backup/` says in words whether the
+  backup is healthy. `/space/` shows old and large mail that could go. It is for looking only.
+- Download a saved message as an `.eml` file.
 - Mail in Gmail's trash is now saved in full, even when a filter trashed it on arrival. Spam is only
   logged (sender, subject, date, Message-ID), and saved in full if it leaves spam.
 - A record of what went to the trash or spam, was put back or was deleted for good, when, and whether
