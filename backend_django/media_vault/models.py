@@ -1,10 +1,17 @@
+import os
+
 from django.db import models
+from django.urls import reverse
 # Page models imported here so Django/Wagtail discover them
 from .pages import MediaGalleryPage, PhotoReviewPage, VaultHomePage, VideoReviewPage  # noqa: F401
 from django.utils import timezone
 from wagtail.images.models import AbstractImage, AbstractRendition
 from wagtail.documents.models import AbstractDocument
 from wagtailmedia.models import AbstractMedia
+
+
+# Formats every current browser can show. Others, such as HEIC and TIFF, are shown as a JPEG made on request.
+BROWSER_FORMATS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".svg"}
 
 
 class VaultImage(AbstractImage):
@@ -30,6 +37,13 @@ class VaultImage(AbstractImage):
         "focal_point_width", "focal_point_height",
         "source_type", "keep", "notes",
     )
+
+    @property
+    def view_url(self):
+        """Where a browser can show this picture full size: the file itself, or a JPEG of it."""
+        if os.path.splitext(self.file.name)[1].lower() in BROWSER_FORMATS:
+            return self.file.url
+        return reverse("photo_view", args=[self.pk])
 
     class Meta(AbstractImage.Meta):
         verbose_name = "Vault Image"

@@ -85,7 +85,7 @@ def next_undecided(request, item_type: str = "image", after: int = 0):
         return {"done": True, "left": left}
     found = {"done": False, "left": left, "id": item.id, "title": item.title, "source_type": item.source_type}
     if item_type == "image":
-        return {**found, "type": "image", "url": item.file.url if item.file else None, "source_id": item.source_id}
+        return {**found, "type": "image", "url": item.view_url if item.file else None, "source_id": item.source_id}
     return {**found, "type": "video", "sources": [{"src": s["src"], "type": s["type"]} for s in item.sources]}
 
 

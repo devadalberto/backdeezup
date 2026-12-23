@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/photos/` (also `/vault/gallery/`) groups by month and opens photos and videos on the page.
 
 ### Fixed
+- HEIC pictures from an iPhone open full size on the Photos and photo review pages. Chrome can't show HEIC, so
+  the page stayed empty or the file was downloaded. The app now makes a JPEG when you open one, also for other
+  formats browsers can't show, such as TIFF. It doesn't save the JPEG, and the original file stays as it is.
 - Jobs started from a web page, such as Back up now and Free up space, never reached the worker: the web
   app looked for a queue on localhost instead of `REDIS_URL`. Scheduled jobs were not affected.
 - Free up space asks the worker for an answer before it starts, leaves the list as it was if there is none, and
