@@ -17,7 +17,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 
 # Home, Files, Search, Backup, Free up space, Settings
 from core import workspace_views
-from google_gmail_backup import space_views
+from google_gmail_backup import space_views, spam_views
 
 from core.views import (
     htmx_stats, health_page, health_json,
@@ -106,6 +106,9 @@ urlpatterns = [
     # Saved mail, read-only (staff only)
     path("mail/", mail_list, name="mail_list"),
     path("mail/removed/", removed_list, name="mail_removed"),
+    path("mail/spam/", spam_views.spam_senders, name="mail_spam"),
+    path("mail/spam/lists/", spam_views.spam_lists, name="mail_spam_lists"),
+    path("mail/spam/<slug:action>/", spam_views.spam_action, name="mail_spam_action"),
     path("mail/attachments/", attachment_list, name="mail_attachments"),
     path("mail/<int:message_id>/", mail_detail, name="mail_detail"),
     path("mail/<int:message_id>/download/", mail_download, name="mail_download"),

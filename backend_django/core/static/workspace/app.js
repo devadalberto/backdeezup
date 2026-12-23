@@ -178,9 +178,10 @@ if (picks) {
     for (const sender of elsewhere.keys()) picks.append(Object.assign(document.createElement("input"), { type: "hidden", name: "sender", value: sender }));
     const status = picks.querySelector("[data-picked]");
     if (!status) return;
+    status.dataset.none ??= status.textContent;
     status.textContent = on.length
-      ? `${count(on.length, "sender")}, ${count(on.reduce((n, [, mail]) => n + mail, 0), "email")}. ${elsewhere.size ? `${elsewhere.size.toLocaleString("en-US")} of these senders ${elsewhere.size === 1 ? "is" : "are"} on another page. ` : ""}Nothing moves yet.`
-      : "Pick one or more senders. You see the full list before anything moves.";
+      ? `${count(on.length, "sender")}, ${count(on.reduce((n, [, mail]) => n + mail, 0), "email")}. ${elsewhere.size ? `${elsewhere.size.toLocaleString("en-US")} of these senders ${elsewhere.size === 1 ? "is" : "are"} on another page. ` : ""}${status.dataset.picked}`
+      : status.dataset.none;
     picks.querySelector("[data-clear]").hidden = !on.length;
   };
 

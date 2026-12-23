@@ -168,6 +168,13 @@ INTEGRITY_CHECK_SAMPLE_SIZE = config('INTEGRITY_CHECK_SAMPLE_SIZE', cast=int, de
 # Hourly text recognition for scanned attachments
 RECOGNIZE_SCANS = config('RECOGNIZE_SCANS', cast=bool, default=True)
 
+# Public lists of spam senders: downloaded and compared with the saved mail on this machine
+SPAM_LISTS = config('SPAM_LISTS', cast=bool, default=True)
+# Lets backdeezup put a label in Gmail on mail from the senders the owner marked as spam. It never
+# moves or deletes anything.
+SPAM_TAG_ENABLED = config('SPAM_TAG_ENABLED', cast=bool, default=False)
+SPAM_TAG_LABEL = config('SPAM_TAG_LABEL', default='Spam senders')
+
 # ── Storage guard (Phase 32) — warn/pause thresholds, off switch below ────────
 STORAGE_WARN_PCT = config('STORAGE_WARN_PCT', cast=int, default=85)
 STORAGE_PAUSE_PCT = config('STORAGE_PAUSE_PCT', cast=int, default=95)

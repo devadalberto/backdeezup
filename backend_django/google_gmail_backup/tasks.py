@@ -221,6 +221,19 @@ def task_recognize_scans(minutes: float = 20):
     return {"started": True, "waiting": waiting}
 
 
+@shared_task(name="google_gmail_backup.tasks.task_spam_senders")
+def task_spam_senders():
+    """Update the spam sender lists, look for their senders in the saved mail, and label what the owner confirmed."""
+    from django.conf import settings
+
+    from . import spam
+
+    if not settings.SPAM_LISTS:  # the scheduler keeps a job it once had, so check here as well
+        return {"skipped": True, "reason": "SPAM_LISTS=0"}
+    spam.update()
+    return {**spam.find(), "labelled": spam.tag()}
+
+
 @shared_task(name="google_gmail_backup.tasks.task_gmail_download_batch")
 @storage_guard
 def task_gmail_download_batch(limit: int = 500, workers: int = 10):

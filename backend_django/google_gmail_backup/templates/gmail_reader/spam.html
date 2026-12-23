@@ -1,0 +1,19 @@
+{% extends "workspace/base.html" %}{% load workspace humanize %}
+{% block title %}Spam senders{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Spam senders</h1><p>Senders in your mail that a public spam list, Gmail's spam folder or your own list names. Lists can be wrong, so you decide.</p></div><a class="btn" href="{% url 'mail_spam_lists' %}">Lists</a></div>
+{% if not enabled %}<section class="panel info">{% icon "eye" 22 %}<div><h2>Labelling in Gmail is turned off</h2><p>Your choices are kept, but Gmail isn't changed. To label this mail “{{ label }}” in Gmail, set <code>SPAM_TAG_ENABLED=1</code> in the server's settings file and restart backdeezup.</p></div></section>{% endif %}
+<div class="filters"><nav class="seg" aria-label="Senders">{% for value, name, n in tabs %}<a href="?show={{ value }}"{% if value == shown %} aria-current="true"{% endif %}>{{ name }} {{ n|intcomma }}</a>{% endfor %}</nav></div>
+<form class="filters" data-auto><input type="hidden" name="show" value="{{ shown }}">{% include "workspace/_table_options.html" %}<button class="btn">Show</button></form>
+<form method="post" class="panel" data-pick>{% csrf_token %}
+  {% if page_obj.object_list %}<div class="scroll" role="region" aria-label="Senders" tabindex="0"><table class="t senders"><thead><tr>{% include "workspace/_heads.html" with pick="Pick every sender on this page" %}<th scope="col"><span class="sr">Look</span></th></tr></thead>
+  <tbody>{% for s in page_obj %}<tr><th scope="row"><label class="check"><input type="checkbox" name="sender" value="{{ s.email }}"><span><b>{{ s.name|person }}</b><small>{{ s.email }}</small></span></label></th>
+    <td>{{ s.count|intcomma }}</td><td>{{ s.newest|when }}</td>
+    <td>{% for l in s.lists %}<span class="tag" title="{{ l.entry }}">{{ l.name }}</span> {% endfor %}{% if s.reason %}<small>{{ s.reason }}</small>{% endif %}</td>
+    <td><a href="{% url 'mail_list' %}?q={{ s.email|urlencode }}" aria-label="See mail from {{ s.name|person }}">See mail</a></td></tr>{% endfor %}</tbody></table></div>
+  <div class="go"><p data-picked="Nothing is moved or deleted." role="status">Pick one or more senders. Nothing is moved or deleted.</p><span><button type="button" class="btn" data-clear hidden>Clear</button> 
+    {% if shown != "NOT_SPAM" %}<button class="btn" formaction="{% url 'mail_spam_action' 'not-spam' %}">Not spam</button>{% endif %}
+    {% if shown != "SPAM" %}<button class="btn pri" formaction="{% url 'mail_spam_action' 'spam' %}">Mark as spam</button>{% endif %}</span></div>
+  {% else %}<p class="empty">Nobody here.</p>{% endif %}
+  {% include "workspace/_pager.html" %}</form>
+{% endblock %}

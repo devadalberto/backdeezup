@@ -61,6 +61,14 @@ if getattr(django_settings, "RECOGNIZE_SCANS", True):
         "options": {"expires": 1800},
     }
 
+# Spam sender lists: 45 minutes after each mail sync. Each list is downloaded at most once in 20 hours.
+if getattr(django_settings, "SPAM_LISTS", True):
+    app.conf.beat_schedule["spam-senders"] = {
+        "task": "google_gmail_backup.tasks.task_spam_senders",
+        "schedule": crontab(minute=45, hour="*/6"),
+        "options": {"expires": 3600},
+    }
+
 # Phase 33 — stale-backup notification. Off by default (NOTIFY_STALE_BACKUP_HOURS=0).
 if getattr(django_settings, "NOTIFY_STALE_BACKUP_HOURS", 0):
     app.conf.beat_schedule["check-backup-freshness"] = {

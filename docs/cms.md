@@ -217,6 +217,8 @@ Sync follows label changes made in Gmail and only reads. Filtering by a label in
 
 `/mail/removed/` lists what went to the trash or spam, was put back, or was deleted for good. A message's page shows its own history. Nothing here removes a saved copy.
 
+`/mail/spam/` shows the senders in your mail that a public spam list or your own list names, and those with at least half of their mail of the last 60 days in Gmail's spam folder. Choose "Mark as spam" or "Not spam"; your choice survives every update. Senders you labelled, starred, protected or wrote to are left alone. `/mail/spam/lists/` has your own list (an address, a domain, or a `/pattern/` checked against the address and the display name) and a switch for each public list. Nothing changes in Gmail unless `SPAM_TAG_ENABLED=1`; then mail from the senders you marked gets the label `SPAM_TAG_LABEL`, and "Not spam" takes it back from the mail that backdeezup labelled. The public lists are downloaded from their own sites and are not part of this repository. They are GPL 3.0.
+
 - Mail in the trash is saved in full, like other mail.
 - Spam is only logged, because it can carry harmful files: sender, subject, date and Message-ID. If it leaves spam, it is saved in full. Mail that was saved before it went to spam keeps its file.
 - "By backdeezup" means the app did it. "By You or Gmail" is everything else, including other apps, filters, and Gmail emptying the trash or spam after about 30 days. Gmail does not say which.

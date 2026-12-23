@@ -66,6 +66,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- Spam senders (`/mail/spam/`) compares your saved mail with two public lists of scam domains and abused
+  domain endings, with Gmail's spam folder, and with your own list of addresses, domains and patterns. You review what they
+  find. The lists are downloaded about once a day and compared on this machine. `SPAM_TAG_ENABLED=1` puts a
+  label in Gmail on mail from the senders you marked; nothing is moved or deleted. `SPAM_LISTS=0` turns it
+  all off. Needs `python manage.py migrate`.
 - `show_hidden_photos` shows chosen pictures from the hidden Mac Photos collection with the normal photos, for
   those that have no other copy. `--hide` puts them back.
 - Search also finds mail by the text in scanned PDF files and in pictures inside `.docx` files. A
