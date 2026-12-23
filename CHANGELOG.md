@@ -53,9 +53,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- Search also finds mail by the text in scanned PDF files and in pictures inside `.docx` files. A
+  scheduled job reads them with Tesseract (English, Spanish, Portuguese) on your own machine, for about
+  20 minutes of each hour; `python manage.py recognize_mail_documents` gets through them sooner.
+  Results say when text was read from a scan, because it can contain mistakes. `RECOGNIZE_SCANS=0`
+  turns the job off. This adds system packages (`poppler-utils`, `tesseract-ocr` and its language
+  data), so the image must be rebuilt.
 - Search also finds mail by the text inside its PDF and Word attachments (`.pdf`, `.docx`, `.doc`), and
   shows which file matched. New mail is covered as it is saved. For older mail, run
-  `python manage.py index_mail_documents` once. Scans without text are not covered. This adds two
+  `python manage.py index_mail_documents` once. This adds two
   packages, `pypdf` and `olefile`, so the image must be rebuilt.
 - Free up space (`/space/`) can move mail to Gmail's trash: pick senders, review the exact list, move it,
   stop it, put it back. No limit of 100, and attachments are fine. It leaves out starred, sent,

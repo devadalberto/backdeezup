@@ -259,12 +259,17 @@ class GmailAttachment(models.Model):
 class GmailAttachmentText(models.Model):
     """The text inside a PDF or Word attachment. Its own table, so listing attachments never loads it.
 
-    A row without text says why in `error`; no row means the file was not read yet.
+    A row without text says why in `error`; no row means the file was not read yet. NO_TEXT means it is
+    probably a scan, still waiting for text recognition.
     """
 
     attachment = models.OneToOneField(GmailAttachment, on_delete=models.CASCADE, primary_key=True, related_name="text")
     text       = models.TextField(blank=True, default="")
     error      = models.CharField(max_length=60, blank=True, default="")
+    recognized = models.BooleanField(default=False, help_text="read from a picture, so it can contain mistakes")
+
+    NO_TEXT = "no text"
+    PARTLY = "partly read from a scan"  # has text, but some pages failed
 
     class Meta:
         verbose_name        = "Gmail Attachment Text"

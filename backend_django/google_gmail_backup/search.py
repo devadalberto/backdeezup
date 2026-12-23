@@ -39,7 +39,7 @@ def saved():
 
 # ── Indexing ─────────────────────────────────────────────────────────────────
 
-def _storable(text: str) -> str:
+def storable(text: str) -> str:
     return text.replace("\x00", " ").encode("utf-8", "ignore").decode()
 
 
@@ -51,8 +51,8 @@ def extract(raw_path: str) -> tuple[str, str, str, str] | None:
     msg = reader.load(path)
     people = " ".join(reader.header(msg, name) for name in ("From", "To", "Cc", "Bcc", "Reply-To"))
     files = " ".join(a.filename for a in reader.attachments(msg) if not a.inline)
-    return (_storable(reader.header(msg, "Subject"))[:MAX_HEADER], _storable(people)[:MAX_HEADER],
-            _storable(files)[:MAX_HEADER], _storable(reader.plain_text(msg))[:MAX_BODY])
+    return (storable(reader.header(msg, "Subject"))[:MAX_HEADER], storable(people)[:MAX_HEADER],
+            storable(files)[:MAX_HEADER], storable(reader.plain_text(msg))[:MAX_BODY])
 
 
 def store(found: list[tuple[int, tuple[str, str, str, str]]]) -> None:
@@ -125,8 +125,8 @@ def read_documents(raw_path: str, wanted: list[tuple[int, str]], source: documen
             break
         text = error = ""
         try:
-            text = _storable(source.read(reader.attachment_data(msg, part_id) or b""))
-            error = "" if text else "no text"
+            text = storable(source.read(reader.attachment_data(msg, part_id) or b""))
+            error = "" if text else GmailAttachmentText.NO_TEXT
         except documents.Unreadable as exc:
             error = str(exc)
         except OSError:
@@ -254,10 +254,10 @@ def add_documents(messages, q: str):
         either |= Q(text__icontains=word)
     by_pk, found = {m.pk: m for m in messages}, defaultdict(list)
     rows = GmailAttachmentText.objects.filter(either, attachment__message__in=by_pk).order_by("attachment_id")
-    for pk, name, text in rows.values_list("attachment__message_id", "attachment__filename", "text"):
+    for pk, name, text, recognized in rows.values_list("attachment__message_id", "attachment__filename", "text", "recognized"):
         count = sum(1 for word in wanted if _at(text, word))
         if count:
-            found[pk].append((count, {"name": name, "excerpt": excerpt(text, wanted)}))
+            found[pk].append((count, {"name": name, "excerpt": excerpt(text, wanted), "recognized": recognized}))
     for pk, documents_found in found.items():
         best = max(count for count, _ in documents_found)
         by_pk[pk].found_in = [d for count, d in documents_found if count == best][:3]

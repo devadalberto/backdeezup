@@ -18,7 +18,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends build-essential libpq-dev postgresql-client procps && \
+    apt-get install -y --no-install-recommends build-essential libpq-dev postgresql-client procps \
+        poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd tesseract-ocr-spa tesseract-ocr-por && \
     rm -rf /var/lib/apt/lists/*
 
 # Fixed uid/gid so bind/named volumes chowned by `make fix-perms` stay stable

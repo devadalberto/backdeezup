@@ -165,6 +165,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 INTEGRITY_CHECK_ENABLED = config('INTEGRITY_CHECK_ENABLED', cast=bool, default=True)
 INTEGRITY_CHECK_SAMPLE_SIZE = config('INTEGRITY_CHECK_SAMPLE_SIZE', cast=int, default=200)
 
+# Hourly text recognition for scanned attachments
+RECOGNIZE_SCANS = config('RECOGNIZE_SCANS', cast=bool, default=True)
+
 # ── Storage guard (Phase 32) — warn/pause thresholds, off switch below ────────
 STORAGE_WARN_PCT = config('STORAGE_WARN_PCT', cast=int, default=85)
 STORAGE_PAUSE_PCT = config('STORAGE_PAUSE_PCT', cast=int, default=95)

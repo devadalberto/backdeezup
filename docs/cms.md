@@ -198,7 +198,16 @@ python manage.py index_mail_text
 python manage.py index_mail_documents
 ```
 
-The second command reads the PDF and Word attachments (`.pdf`, `.docx`, `.doc`) listed by `index_mail_attachments`. Results show the file that matched. Each file is read in a separate process, which is stopped after 30 seconds or 384 MB of memory. `scripts/mail status` counts the files without readable text, such as scans and files that need a password, and `index_mail_documents --retry` tries them again. Not covered: other formats, and files inside a forwarded message that is itself attached. Only the first 200,000 characters of a file are searchable.
+The second command reads the PDF and Word attachments (`.pdf`, `.docx`, `.doc`) listed by `index_mail_attachments`. Results show the file that matched. Each file is read in a separate process, which is stopped after 30 seconds or 384 MB of memory. `scripts/mail status` counts the files without readable text, such as files that need a password, and `index_mail_documents --retry` tries them again. Not covered: other formats, and files inside a forwarded message that is itself attached. Only the first 200,000 characters of a file are searchable.
+
+PDF files without any text are usually scans. A scheduled job, `recognize-scans`, reads the text in them, and in pictures inside `.docx` files, with Tesseract. It runs on your own machine, uses one processor core at the lowest priority, and works for about 20 minutes of each hour, newest mail first. It runs beside the background worker, so mail sync, downloads and moves never wait for it; its progress is in the worker's log. To get through them sooner, run this; it can be stopped at any time and continues where it left off:
+
+```
+python manage.py recognize_mail_documents
+python manage.py recognize_mail_documents --minutes 60
+```
+
+Results show "read from a scan" next to the file name, because recognized text can contain mistakes. It knows English, Spanish and Portuguese, and reads the first 50 pages. Each page may take 60 seconds per step, each file about 5 minutes, and each program 512 MB of memory. When something other than the file goes wrong, such as the computer running out of memory, the file stays in line and is tried again. Not covered: handwriting, pictures attached on their own, pictures in old `.doc` files, and scanned pages in a PDF that also has real text. Set `RECOGNIZE_SCANS=0` to turn the job off.
 
 ### Labels
 

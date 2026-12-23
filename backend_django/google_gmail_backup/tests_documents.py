@@ -158,7 +158,8 @@ def test_results_say_which_document_matched(old, staff):  # noqa: F811
     assert "Agreement.PDF: " in out.getvalue()
     out = io.StringIO()
     call_command("mail", "status", "--json", stdout=out)
-    assert json.loads(out.getvalue())["documents"] == {"searchable": 1, "waiting": 0, "password": 1, "damaged": 1}
+    assert json.loads(out.getvalue())["documents"] == {
+        "searchable": 1, "read from a scan": 0, "waiting": 0, "waiting for text recognition": 0, "password": 1, "damaged": 1}
     for page in ("/mail/?q=lighthouse", "/search/?q=lighthouse"):
         assert "In Agreement.PDF" in staff.get(page).content.decode()
     assert "In Agreement.PDF" not in staff.get("/mail/?q=papers").content.decode()

@@ -52,6 +52,15 @@ if getattr(django_settings, "INTEGRITY_CHECK_ENABLED", True):
         "options": {"expires": 3600},
     }
 
+# Text recognition for scanned attachments: saved files only, one processor core, about 20 minutes of
+# each hour. Default ON; set RECOGNIZE_SCANS=0 to disable.
+if getattr(django_settings, "RECOGNIZE_SCANS", True):
+    app.conf.beat_schedule["recognize-scans"] = {
+        "task": "google_gmail_backup.tasks.task_recognize_scans",
+        "schedule": crontab(minute=10),
+        "options": {"expires": 1800},
+    }
+
 # Phase 33 — stale-backup notification. Off by default (NOTIFY_STALE_BACKUP_HOURS=0).
 if getattr(django_settings, "NOTIFY_STALE_BACKUP_HOURS", 0):
     app.conf.beat_schedule["check-backup-freshness"] = {

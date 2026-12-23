@@ -10,6 +10,7 @@ from itertools import groupby
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
 
 from google_gmail_backup import documents, search
 from google_gmail_backup.models import GmailAttachmentText
@@ -23,11 +24,11 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--workers", type=int, default=2,
                             help="each can use up to 384 MB of memory (default: 2)")
-        parser.add_argument("--retry", action="store_true", help="try the documents without readable text again")
+        parser.add_argument("--retry", action="store_true", help="try the documents without readable text, or read only partly, again")
 
     def handle(self, *args, **options):
         if options["retry"]:
-            GmailAttachmentText.objects.filter(text="").delete()
+            GmailAttachmentText.objects.filter(Q(text="") | Q(error=GmailAttachmentText.PARTLY)).delete()
         rows = search.unread_documents().order_by("message_id", "pk") \
             .values_list("message_id", "message__raw_path", "pk", "attachment_id")
         jobs = [(pk, path, [row[2:] for row in group])
