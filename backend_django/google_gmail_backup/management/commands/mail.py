@@ -22,7 +22,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count, F, Max, Min, Q, Sum
 
 from google_gmail_backup import labels, reader, removals, search
-from google_gmail_backup.models import GmailEvent, GmailLabel, GmailMessage, GmailSyncState
+from google_gmail_backup.models import GmailAttachmentText, GmailEvent, GmailLabel, GmailMessage, GmailSyncState
 
 # Control characters could drive the terminal; direction overrides could disguise text.
 _UNSAFE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
@@ -34,17 +34,6 @@ def _day(value):
         return date.fromisoformat(value)
     except ValueError:
         raise CommandError(f"'{value}' is not a date; use YYYY-MM-DD") from None
-
-
-def _excerpt(body, q, width=160):
-    """The text around the first search word found in the body."""
-    low = body.lower()
-    for word in re.findall(r"\w+", q.lower()):
-        at = low.find(word)
-        if at >= 0:
-            start = max(0, at - width // 3)
-            return " ".join(body[start:start + width].split())
-    return ""
 
 
 def _summary(m, names):
@@ -138,9 +127,10 @@ class Command(BaseCommand):
         found, q = self._find(o), " ".join(o["query"])
         total, names = found.count(), labels.names()
         results = []
-        for m in found.select_related("text")[o["offset"]:o["offset"] + o["limit"]]:
+        words = search.words(q)
+        for m in search.add_documents(found.select_related("text")[o["offset"]:o["offset"] + o["limit"]], q):
             body = m.text.body if hasattr(m, "text") else ""
-            results.append({**_summary(m, names), "excerpt": _excerpt(body, q)})
+            results.append({**_summary(m, names), "excerpt": search.excerpt(body, words), "found_in": m.found_in})
         if o["json"]:
             return self._json({"total": total, "offset": o["offset"], "results": results})
         for r in results:
@@ -148,6 +138,8 @@ class Command(BaseCommand):
             self._line(f"    {r['subject'] or '(no subject)'}")
             if r["excerpt"]:
                 self._line(f"    {r['excerpt']}")
+            for document in r["found_in"]:
+                self._line(f"    {document['name']}: {document['excerpt']}")
         self._line(f"{len(results)} of {total} shown")
 
     def _read(self, o):
@@ -246,6 +238,9 @@ class Command(BaseCommand):
             bytes=Sum("size_estimate", filter=~Q(raw_path="")),
             oldest=Min("date", filter=~Q(raw_path="")), newest=Max("date", filter=~Q(raw_path="")))
         counts["searchable"] = search.saved().filter(text__isnull=False).count()
+        read = GmailAttachmentText.objects.exclude(text="").count()
+        reasons = GmailAttachmentText.objects.filter(text="").values_list("error").annotate(n=Count("pk")).order_by("error")
+        counts["documents"] = {"searchable": read, "waiting": search.unread_documents().count(), **dict(reasons)}
         accounts = [{"email": s.email, "last_sync": s.last_incremental_at, "last_full_sync": s.last_full_sync_at,
                      "last_label_check": s.labels_synced_at, "last_error": s.last_error} for s in GmailSyncState.objects.all()]
         data = json.loads(json.dumps({**counts, "accounts": accounts},
@@ -253,7 +248,9 @@ class Command(BaseCommand):
         if o["json"]:
             return self._json(data)
         for name, value in data.items():
-            if name != "accounts":
+            if name == "documents":
+                self._line("PDF and Word files: " + ", ".join(f"{n} {what}" for what, n in value.items()))
+            elif name != "accounts":
                 self._line(f"{name.replace('_', ' ')}: {value}")
         for account in data["accounts"]:
             self._line(f"{account['email']}: last sync {account['last_sync'] or 'never'}"

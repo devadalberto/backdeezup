@@ -1,4 +1,5 @@
 {% load workspace %}<li><a class="row" href="{% url 'mail_detail' m.pk %}{% if list_query %}?{{ list_query }}{% endif %}"{% if pane %} data-pane{% endif %}{% if message.pk == m.pk %} aria-current="true"{% endif %}>
   <span class="line"><b title="{{ m.from_address }}">{{ m|who }}</b><time>{{ m.date|when }}</time></span>
   <span class="line"><span>{{ m.subject|default:"(no subject)" }}</span><small>{% if m.has_attachments %}<span role="img" aria-label="Has attachments">{% icon "clip" 14 %}</span>{% endif %}{% if m.state in gone_states %}No longer in Gmail{% elif m.own_labels %}{{ m.own_labels.0 }}{% if m.own_labels|length > 1 %} +{{ m.own_labels|length|add:"-1" }}{% endif %}{% endif %}</small></span>
+  {% for d in m.found_in %}<span class="found" title="{{ d.name }}">In {{ d.name|truncatechars:32 }}: {{ d.excerpt }}</span>{% endfor %}
 </a></li>

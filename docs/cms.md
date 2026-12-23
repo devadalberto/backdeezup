@@ -183,11 +183,14 @@ python manage.py index_mail_attachments
 
 ### Search
 
-Search covers the message text, sender, recipients, subject and attachment names (not what is inside attachments). On PostgreSQL it also matches word forms (`invoice` finds "invoices") and understands `"exact phrase"`, `-word` and `OR`. New mail is indexed as it is saved. For mail saved earlier, run once; it can be stopped and continues where it left off:
+Search covers the message text, sender, recipients, subject, attachment names, and the text inside PDF and Word attachments. On PostgreSQL it also matches word forms (`invoice` finds "invoices") and understands `"exact phrase"`, `-word` and `OR`. New mail is indexed as it is saved. For mail saved earlier, run once; it can be stopped and continues where it left off:
 
 ```
 python manage.py index_mail_text
+python manage.py index_mail_documents
 ```
+
+The second command reads the PDF and Word attachments (`.pdf`, `.docx`, `.doc`) listed by `index_mail_attachments`. Results show the file that matched. Each file is read in a separate process, which is stopped after 30 seconds or 384 MB of memory. `scripts/mail status` counts the files without readable text, such as scans and files that need a password, and `index_mail_documents --retry` tries them again. Not covered: other formats, and files inside a forwarded message that is itself attached. Only the first 200,000 characters of a file are searchable.
 
 ### Labels
 

@@ -256,6 +256,21 @@ class GmailAttachment(models.Model):
         verbose_name_plural = "Gmail Attachments"
 
 
+class GmailAttachmentText(models.Model):
+    """The text inside a PDF or Word attachment. Its own table, so listing attachments never loads it.
+
+    A row without text says why in `error`; no row means the file was not read yet.
+    """
+
+    attachment = models.OneToOneField(GmailAttachment, on_delete=models.CASCADE, primary_key=True, related_name="text")
+    text       = models.TextField(blank=True, default="")
+    error      = models.CharField(max_length=60, blank=True, default="")
+
+    class Meta:
+        verbose_name        = "Gmail Attachment Text"
+        verbose_name_plural = "Gmail Attachment Texts"
+
+
 # ── Protected Senders ─────────────────────────────────────────────────────────
 
 class ProtectedSender(models.Model):

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_safe
 
 from . import labels, reader, removals
 from .models import GmailAttachment, GmailEvent, GmailLabel
-from .search import FOLDERS, GONE, find, saved
+from .search import FOLDERS, GONE, add_documents, find, saved
 
 PAGE_SIZE = 50
 BODY_CSP = (
@@ -69,6 +69,7 @@ def _list(request):
         gone={"yes": True, "no": False}.get(gone), attached=bool(attached))
     page = Paginator(qs.order_by(F("date").desc(nulls_last=True), "-pk"), PAGE_SIZE).get_page(request.GET.get("page"))
     add_labels(page, names)
+    add_documents(page, q)
     return {
         "page_obj": page, "q": q, "folder": folder, "folder_name": names.get(folder, ""), "year": year, "gone": gone,
         "attached": attached, "folders": FOLDERS, "own_labels": own_labels,

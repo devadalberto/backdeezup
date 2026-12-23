@@ -126,7 +126,7 @@ def file_download(request, file_id):
 @staff_member_required
 def search(request):
     from google_gmail_backup.reader_views import add_labels
-    from google_gmail_backup.search import GONE, find
+    from google_gmail_backup.search import GONE, add_documents, find
     from media_vault.views import find_photos
 
     q = _text(request, "q")
@@ -137,7 +137,7 @@ def search(request):
             files = files.filter(name__icontains=word)
         photos, total = find_photos(q, 10)
         context.update({
-            "mail": add_labels(mail.order_by(F("date").desc(nulls_last=True), "-pk")[:6]), "gone_states": GONE,
+            "mail": add_labels(add_documents(mail.order_by(F("date").desc(nulls_last=True), "-pk")[:6], q)), "gone_states": GONE,
             "mail_count": mail.count(),
             "files": files.order_by(F("downloaded_at").desc(nulls_last=True), "pk")[:6], "file_count": files.count(),
             "photos": photos, "photo_count": total,
