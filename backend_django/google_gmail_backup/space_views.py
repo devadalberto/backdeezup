@@ -81,7 +81,7 @@ def run_page(request, run_id):
     items = run.items.filter(outcome=LISTS[shown]).select_related("message") \
         .order_by(F("message__date").desc(nulls_last=True), "pk")
     return _page(request, "workspace/space_run.html", {
-        "run": run, "now": now, "what": run.rule_name.removeprefix(service.RUN_PREFIX), "tabs": tabs, "shown": shown,
+        "run": run, "now": now, "heading": service.heading(run, now), "what": run.rule_name.removeprefix(service.RUN_PREFIX), "tabs": tabs, "shown": shown,
         "reasons": service.kept_reasons(run) if shown == "kept" else [],
         "page_obj": Paginator(items, PAGE_SIZE).get_page(request.GET.get("page")), "query": page_query(request),
     })

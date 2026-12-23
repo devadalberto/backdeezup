@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/photos/` (also `/vault/gallery/`) groups by month and opens photos and videos on the page.
 
 ### Fixed
+- Jobs started from a web page, such as Back up now and Free up space, never reached the worker: the web
+  app looked for a queue on localhost instead of `REDIS_URL`. Scheduled jobs were not affected.
+- Free up space asks the worker for an answer before it starts, leaves the list as it was if there is none, and
+  no longer says "Moved" or "the other 162" when nothing has moved.
 - The rule builder failed on every rule with conditions: it saved the rule without them and showed an error.
 - The rule builder left out conditions Gmail can't search for, such as "category contains" or an empty value, without
   saying so. A rule with only such conditions matched all mail. They are now refused when you preview or save (also

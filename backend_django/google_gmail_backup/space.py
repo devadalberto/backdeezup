@@ -32,11 +32,14 @@ READY, RUNNING, UNDOING, STOPPED, ERROR, DONE, UNDONE = (
     "READY", "RUNNING", "UNDOING", "STOPPED", "ERROR", "OK", "UNDONE")
 WORKING = (RUNNING, UNDOING)
 CHUNK = 200  # messages per background job; far below the job time limit
+WORKER_TIMEOUT = 3  # seconds to wait for the worker to answer
 STALLED_AFTER = timedelta(minutes=10)
 TRASH_DAYS = 30
 BIG_EMAIL = 10 * 1024 * 1024
 IN_GMAIL = (State.DOWNLOADED, State.VERIFIED)  # saved here, and in Gmail as far as we know
 
+NO_WORKER = ("The background worker didn't answer, so nothing was changed. Try again in a minute. If it keeps "
+             "happening, open System health under Settings, Advanced.")
 MOVING = "Moving"  # noted just before asking Gmail, in case the answer never arrives
 IMPORTANT = "Marked important by Gmail"
 KEPT_LABELS = {"STARRED": "Starred", "SENT": "Sent by you", "DRAFT": "A draft", "CHAT": "A chat",
@@ -192,6 +195,19 @@ def summary(run) -> dict:
     }
 
 
+def heading(run, now) -> str:
+    """What has happened to the mail so far, for the top of the page."""
+    if run.status == READY:
+        return "Review before moving"
+    if now["working"]:
+        return "Putting mail back in Gmail" if run.status == UNDOING else "Moving to Gmail's trash"
+    if now["back"]["count"]:
+        return "Partly put back in Gmail" if now["in_trash"] else "Put back in Gmail"
+    if now["waiting"]["count"]:
+        return "Partly moved to Gmail's trash" if now["in_trash"] else "Not moved yet"
+    return "Moved to Gmail's trash" if now["in_trash"] else "Nothing was moved"
+
+
 def kept_reasons(run):
     return run.items.filter(outcome=Outcome.KEPT).values("reason").annotate(n=Count("pk")).order_by("-n", "reason")
 
@@ -203,20 +219,35 @@ def _require_switch():
         raise SpaceError("Moving mail from this page is turned off. Nothing was changed.")
 
 
+def _worker_answers() -> bool:
+    from celery import current_app
+
+    try:
+        return bool(current_app.control.ping(timeout=WORKER_TIMEOUT, limit=1))
+    except Exception:
+        log.exception("Could not ask the worker for an answer")
+        return False
+
+
 def _queue(run, status, **fields):
-    """Hand the run to the worker. Only one of two quick clicks gets through."""
+    """Hand the run to the worker. Only one of two quick clicks gets through.
+
+    If the worker can't take it, the run stays exactly as it was.
+    """
     from .tasks import task_free_space
 
-    before = run.status
-    if not runs().filter(pk=run.pk, status=before, started_at=run.started_at).update(
+    if not _worker_answers():
+        raise SpaceError(NO_WORKER)
+    before = {name: getattr(run, name) for name in ("status", "started_at", "error_text", *fields)}
+    if not runs().filter(pk=run.pk, status=run.status, started_at=run.started_at).update(
             status=status, error_text="", started_at=timezone.now(), **fields):
         raise SpaceError("This was already started.")
     try:
         task_free_space.delay(run.pk)
     except Exception as exc:
         log.exception("Could not queue run %s", run.pk)
-        runs().filter(pk=run.pk).update(status=STOPPED)
-        raise SpaceError("The background worker can't be reached, so nothing was changed. Check System health.") from exc
+        runs().filter(pk=run.pk).update(**before)
+        raise SpaceError(NO_WORKER) from exc
 
 
 def start(run):
