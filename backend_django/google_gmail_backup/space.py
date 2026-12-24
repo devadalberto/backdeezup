@@ -14,12 +14,12 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, F, Max, Min, Q, Sum, TextField
-from django.db.models.functions import Cast
+from django.db.models import Case, Count, F, Max, Min, Q, Sum, TextField, Value, When
+from django.db.models.functions import Cast, Replace
 from django.utils import timezone
 
 from . import reader, removals, services_gmail
-from .models import CleanupAuditLog, CleanupItem, CleanupRule, GmailMessage, ProtectedSender
+from .models import CleanupAuditLog, CleanupItem, CleanupRule, GmailLabel, GmailMessage, ProtectedSender
 from .restore import RETRIES, _get, restore_to_gmail
 from .schemas import snapshot_from_message
 from .search import saved
@@ -68,8 +68,17 @@ def protected_senders() -> set:
     return {e.strip().lower() for e in ProtectedSender.objects.values_list("email", flat=True)}
 
 
-def keep_reason(message, labels, protected, important=False) -> str:
-    """Why this message stays in Gmail, or "" when it may go. `important`: the owner included those."""
+def spam_labels() -> set:
+    """{(account, label id)} of the label spam.tag() puts on mail. Ids are only unique within an account."""
+    return {(account.lower(), label_id) for account, label_id in GmailLabel.objects.filter(
+        name__iexact=settings.SPAM_TAG_LABEL).values_list("account_email", "label_id")}
+
+
+def keep_reason(message, labels, protected, important=False, spam=frozenset()) -> str:
+    """Why this message stays in Gmail, or "" when it may go. `important`: the owner included those.
+
+    `spam`: spam_labels(), which don't count as the owner's. Without it every label keeps the message.
+    """
     sender = message.from_email_normalized
     if not sender:
         return "Sender unknown"
@@ -80,7 +89,8 @@ def keep_reason(message, labels, protected, important=False) -> str:
     for label in labels:
         if label in KEPT_LABELS or label.endswith("_STAR"):
             return KEPT_LABELS.get(label, KEPT_LABELS["STARRED"])
-    if any(x not in GMAIL_LABELS and not x.startswith("CATEGORY_") for x in labels):
+    account = message.account_email.lower()
+    if any(x not in GMAIL_LABELS and not x.startswith("CATEGORY_") and (account, x) not in spam for x in labels):
         return "Has one of your labels"
     if _account_subject.search(message.subject):
         return "Looks like account, security or purchase mail"
@@ -95,7 +105,12 @@ def _in_gmail():
 
 def could_go(important=False):
     """The messages keep_reason() lets go, as a query. Labels made by the owner have ids like Label_7."""
-    qs = (_in_gmail().exclude(from_email_normalized="").exclude(from_email_normalized__in=protected_senders())
+    mail = _in_gmail()
+    for account, label_id in spam_labels():
+        mail = mail.annotate(label_text=Case(
+            When(account_email__iexact=account, then=Replace("label_text", Value(f'"{label_id}"'), Value('""'))),
+            default=F("label_text"), output_field=TextField()))
+    qs = (mail.exclude(from_email_normalized="").exclude(from_email_normalized__in=protected_senders())
           .exclude(from_email_normalized__iexact=F("account_email")).exclude(subject__iregex=ACCOUNT_SUBJECT))
     for text in (*(f'"{x}"' for x in KEPT_LABELS), '_STAR"', '"Label_', *(() if important else ('"IMPORTANT"',))):
         qs = qs.exclude(label_text__contains=text)
@@ -144,10 +159,10 @@ def prepare(group, picked, important=False, user=None) -> CleanupAuditLog:
     # Lists that were never used
     runs().filter(status=READY, started_at__lt=timezone.now() - timedelta(days=1)).delete()
 
-    protected, items = protected_senders(), []
+    protected, spam, items = protected_senders(), spam_labels(), []
     rows = _in_gmail().filter(match, from_email_normalized__in=picked).order_by("pk")
     for m in rows.only("subject", "labels", "from_email_normalized", "account_email").iterator():
-        reason = keep_reason(m, m.labels, protected, important)
+        reason = keep_reason(m, m.labels, protected, important, spam)
         items.append(CleanupItem(message=m, important="IMPORTANT" in m.labels, reason=reason,
                                  outcome=Outcome.KEPT if reason else Outcome.WAITING))
     going = sum(i.outcome == Outcome.WAITING for i in items)
@@ -285,7 +300,7 @@ def work(run_id) -> bool:
         if not svc:
             raise SpaceError("Your Google account isn't connected. Connect it in Settings, then continue.")
         account = svc.users().getProfile(userId="me").execute(num_retries=RETRIES)["emailAddress"].lower()
-        protected = protected_senders()
+        protected, spam = protected_senders(), spam_labels()
         for pk in list(todo.order_by("pk").values_list("pk", flat=True)[:CHUNK]):
             if not runs().filter(pk=run.pk, status=run.status).exists():
                 break  # stopped by the owner
@@ -293,7 +308,7 @@ def work(run_id) -> bool:
             if undoing:
                 _put_back(item)
             else:
-                _move(svc, account, protected, item)
+                _move(svc, account, protected, spam, item)
     except Exception as exc:
         log.exception("Free up space run %s stopped", run.pk)
         runs().filter(pk=run.pk, status=run.status).update(status=ERROR, error_text=_explain(exc))
@@ -335,7 +350,7 @@ def _copy_problem(message) -> str:
     return "" if same else "The saved copy has changed"
 
 
-def _move(svc, account, protected, item):
+def _move(svc, account, protected, spam, item):
     message = item.message
 
     def keep(reason):
@@ -354,7 +369,7 @@ def _move(svc, account, protected, item):
     if problem := _copy_problem(message):
         return keep(problem)
     # Mail that became important after the review was not part of what was approved.
-    if reason := keep_reason(message, labels, protected, important=item.important):
+    if reason := keep_reason(message, labels, protected, important=item.important, spam=spam):
         return keep(reason)
 
     # Kept first, because Gmail drops some labels on the way to the trash and an undo needs them.

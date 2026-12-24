@@ -12,7 +12,8 @@ from django.utils import timezone
 from googleapiclient.errors import HttpError
 
 from google_gmail_backup import space, tasks
-from google_gmail_backup.models import CleanupItem, CleanupRule, GmailEvent, GmailMessage, ProtectedSender
+from google_gmail_backup.models import (
+    CleanupItem, CleanupRule, GmailEvent, GmailLabel, GmailMessage, ProtectedSender)
 from google_gmail_backup.services_rules import run_all_enabled_rules
 from google_media_backup.services_google import CleanupPaused, ensure_not_paused
 
@@ -143,6 +144,26 @@ def test_important_mail_goes_only_when_asked_for(box):
     space.start(run)
     box.work()
     assert box.trashed() == {"a"} and outcomes(run)["b"] == ("KEPT", space.IMPORTANT)
+
+
+def test_the_spam_senders_label_does_not_keep_mail(box):
+    GmailLabel.objects.create(account_email="Me@example.com", label_id="Label_9", name="Spam senders", is_user=True)
+    ours = [*PROMO, "Label_9"]
+    box.add("spam", labels=ours)
+    box.add("mine", labels=[*ours, "Label_7"])
+    box.add("longer id", labels=[*PROMO, "Label_99"])
+    box.add("starred", labels=[*ours, "STARRED"])
+    box.add("order", labels=ours, subject="Your order")
+    # The same id is someone else's own label in another account.
+    box.add("elsewhere", labels=ours, account_email="other@example.com")
+    box.add("tagged later")
+    assert set(space.could_go().values_list("gmail_id", flat=True)) == {"spam", "tagged later"}
+    run = ready()
+    assert {k for k, (outcome, _) in outcomes(run).items() if outcome == "WAITING"} == {"spam", "tagged later"}
+    box.mail["tagged later"].add("Label_9")
+    space.start(run)
+    box.work()
+    assert box.trashed() == {"spam", "tagged later"}
 
 
 def test_groups_and_senders(box):

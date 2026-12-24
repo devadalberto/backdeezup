@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/photos/` (also `/vault/gallery/`) groups by month and opens photos and videos on the page.
 
 ### Fixed
+- Free up space kept all mail with the "Spam senders" label, because it counted as one of your own labels.
+  It now ignores that label. Every other reason to keep mail still applies.
 - HEIC pictures from an iPhone open full size on the Photos and photo review pages. Chrome can't show HEIC, so
   the page stayed empty or the file was downloaded. The app now makes a JPEG when you open one, also for other
   formats browsers can't show, such as TIFF. It doesn't save the JPEG, and the original file stays as it is.
