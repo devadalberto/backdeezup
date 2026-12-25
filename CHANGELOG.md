@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Opening or reloading an address that only a button may open, such as Review on Free up space, goes back to its page
+  with a short note. It was a bare "HTTP ERROR 405" page. Picked senders are still picked if the review didn't open.
 - Free up space and Spam senders have "Select all" with the number of senders, for every page at once. With a search
   on, it means every sender that matches. Nothing moves before the review, as before.
 - Trash, spam and deletions, and Attachments, take less time to show all rows.

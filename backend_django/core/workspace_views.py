@@ -6,9 +6,10 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_cache_control
-from django.views.decorators.http import require_POST, require_safe
+from django.views.decorators.http import require_safe
 
 from core import workspace
+from core.buttons import button_only
 from core.models import is_first_run
 from core.tables import Table, date, number, text
 
@@ -148,7 +149,7 @@ def backup(request):
     })
 
 
-@require_POST
+@button_only("backup")
 @staff_member_required
 def backup_now(request):
     """Queue the mail and Drive backups. Both only read from Google."""

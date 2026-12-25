@@ -5,9 +5,11 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.cache import patch_cache_control
-from django.views.decorators.http import require_POST, require_safe
+from django.views.decorators.http import require_safe
 
+from core.buttons import button_only
 from core.tables import Table, by_person, date, number, page_query, text
 
 from . import space as service
@@ -46,7 +48,13 @@ def space(request):
     })
 
 
-@require_POST
+def _senders(request):
+    """The list of senders as it was: the form sends its filters along in the address."""
+    query = page_query(request, "picks")
+    return reverse("space") + (f"?{query}" if query else "")
+
+
+@button_only(_senders)
 @staff_member_required
 def review(request):
     group = request.POST.get("group")
@@ -82,7 +90,7 @@ def run_page(request, run_id):
     })
 
 
-@require_POST
+@button_only(lambda request, run_id, action: reverse("space_run", args=[run_id]))
 @staff_member_required
 def run_action(request, run_id, action):
     run = get_object_or_404(service.runs(), pk=run_id)
