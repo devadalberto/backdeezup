@@ -202,9 +202,17 @@ def test_search_covers_mail_and_files(staff):
 def test_back_up_now_queues_only_the_two_backups(staff, monkeypatch):
     ran = []
     monkeypatch.setattr("core.actions.run_action", lambda name: ran.append(name) or (202, {"ok": True, "message": ""}))
-    assert staff.get("/backup/now/").status_code == 405
+    assert staff.get("/backup/now/")["Location"] == "/backup/" and not ran
     assert "Backing up mail and files now" in staff.post("/backup/now/", follow=True).content.decode()
     assert ran == ["gmail-backup", "drive-backup"]
+
+
+def test_addresses_for_buttons_go_back_to_their_page_and_do_nothing(staff, client):
+    pages = {"/backup/now/": "/backup/", "/dashboard/export/": "/settings/", "/dashboard/disconnect/": "/dashboard/connect/",
+             "/dashboard/connect/start/": "/dashboard/connect/", "/mail/spam/spam/": "/mail/spam/",
+             "/mail/spam/add/": "/mail/spam/lists/"}
+    assert {url: staff.get(url).headers.get("Location") for url in pages} == pages
+    assert all(staff.put(url).status_code == 405 for url in pages)
 
 
 def test_message_opens_next_to_the_list(staff, tmp_path):

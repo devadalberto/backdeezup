@@ -367,7 +367,9 @@ def test_pages_from_picking_to_putting_back(box, staff):
     assert "Move 1 to Gmail" in html and not box.calls
     assert "Starred: 1" in staff.get(url + "?show=kept").content.decode()
     for action in ("start", "undo", "stop", "discard"):
-        assert staff.get(f"{url}{action}/").status_code == 405
+        opened = staff.get(f"{url}{action}/")
+        assert (opened.status_code, opened["Location"]) == (302, url) and staff.put(f"{url}{action}/").status_code == 405
+    assert space.runs().get().status == space.READY and not box.queued
     staff.post(url + "start/")
     assert "data-live" in staff.get(url).content.decode() and "Moving, 0 of 1" in staff.get("/space/").content.decode()
     box.work()
@@ -414,6 +416,15 @@ def test_select_all_covers_every_page_and_follows_the_filters(box, staff):
     assert "Select all" not in staff.get("/space/?q=red").content.decode()  # one page: the box in the heading does it
     staff.logout()
     assert staff.get("/space/?picks=1").status_code == 302
+
+
+def test_review_opened_as_a_page_goes_back_to_the_same_senders(box, staff):
+    box.add("a")
+    assert 'action="/space/review/?group=all&amp;important=1&amp;q=shop"' in \
+        staff.get("/space/?group=all&important=1&q=shop&page=1").content.decode()
+    opened = staff.get("/space/review/?group=all&important=1&q=shop&picks=1", follow=True)
+    assert opened.redirect_chain == [("/space/?group=all&important=1&q=shop", 302)]
+    assert "only works from its button" in opened.content.decode() and not space.runs().exists()
 
 
 def test_thousands_of_senders_can_be_picked_at_once(box, staff):

@@ -3,6 +3,8 @@ import os
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
+from core.buttons import button_only
+
 log = logging.getLogger(__name__)
 
 
@@ -138,8 +140,8 @@ def dashboard_connect(request):
     })
 
 
+@button_only("dashboard_connect")
 @_staff_only
-@require_POST
 def dashboard_connect_start(request):
     """Redirects to Google's consent screen. POST-only + CSRF (this is state-changing: it
     starts a new OAuth session and, on Reconnect, will replace the saved token)."""
@@ -164,8 +166,8 @@ def dashboard_verification(request):
     return render(request, "core/verification.html", build_report())
 
 
+@button_only("settings")
 @_staff_only
-@require_POST
 def dashboard_export(request):
     """Phase 36 -- export backed-up files to ZIP/TAR. scope=source|everything
     (scope=selection is only exposed via the admin "Export selected" actions,
@@ -256,8 +258,8 @@ def dashboard_export_status(request, job_id):
     })
 
 
+@button_only("dashboard_connect")
 @_staff_only
-@require_POST
 def dashboard_disconnect(request):
     """Deletes the stored token after an explicit confirm. Never touches backed-up data."""
     from core.oauth import disconnect
