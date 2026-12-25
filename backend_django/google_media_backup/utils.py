@@ -12,17 +12,23 @@ from decouple import config
 MEDIA_ROOT = Path(config('MEDIA_ROOT', default='media')).resolve()
 
 
-def sha256_file(path: str, chunk_size: int = 1024 * 1024) -> str:
-    h = hashlib.sha256()
+def file_hash(path: str, algorithm: str, chunk_size: int = 1024 * 1024) -> str:
+    h = hashlib.new(algorithm, usedforsecurity=False)
     with open(path, 'rb') as f:
         for chunk in iter(lambda: f.read(chunk_size), b''):
             h.update(chunk)
     return h.hexdigest()
 
 
+def sha256_file(path: str) -> str:
+    return file_hash(path, 'sha256')
+
+
 def deterministic_path(file_name: str, digest_hint: str, kind: str = 'file') -> str:
     sub = digest_hint[:2] if digest_hint else 'xx'
     ext = (os.path.splitext(file_name)[1] or '').lower().strip('.') or 'bin'
+    if len(ext) > 10 or not ext.isalnum():  # "Dr. Smith's letter" has no real extension
+        ext = 'bin'
     rel = Path(kind) / Path(digest_hint[:4] or 'xxxx') / sub / f"{digest_hint}.{ext}"
     abs_path = MEDIA_ROOT / rel
     abs_path.parent.mkdir(parents=True, exist_ok=True)

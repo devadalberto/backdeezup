@@ -142,7 +142,8 @@ def backup(request):
     except Exception:  # the cache is down; the rest of the page still helps
         paused = False
     return _page(request, "workspace/backup.html", {
-        "next": workspace.next_sync(), "check": workspace.last_check(), "disk": workspace.disk(), "paused": paused,
+        "next": workspace.next_sync(), "check": workspace.last_check(), "drive": workspace.last_drive_check(),
+        "disk": workspace.disk(), "paused": paused,
         "days": workspace.saved_per_day(), "problems": workspace.problems(), "not_saved": workspace.not_saved().count(),
     })
 

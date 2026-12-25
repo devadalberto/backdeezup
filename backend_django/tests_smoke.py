@@ -25,10 +25,10 @@ def test_celery_media_tasks_importable():
     """Media Celery tasks can be imported without error."""
     from google_media_backup.tasks import (
         task_photos_discover,
-        task_docs_discover,
+        task_drive_backup,
     )
     assert callable(task_photos_discover)
-    assert callable(task_docs_discover)
+    assert callable(task_drive_backup)
 
 
 @pytest.mark.smoke

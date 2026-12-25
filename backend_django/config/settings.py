@@ -165,6 +165,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 INTEGRITY_CHECK_ENABLED = config('INTEGRITY_CHECK_ENABLED', cast=bool, default=True)
 INTEGRITY_CHECK_SAMPLE_SIZE = config('INTEGRITY_CHECK_SAMPLE_SIZE', cast=int, default=200)
 
+# Scheduled backup of new Google Drive files. It only reads from Drive; Back up now works either way
+DRIVE_BACKUP = config('DRIVE_BACKUP', cast=bool, default=True)
+
 # Hourly text recognition for scanned attachments
 RECOGNIZE_SCANS = config('RECOGNIZE_SCANS', cast=bool, default=True)
 

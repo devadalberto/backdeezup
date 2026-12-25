@@ -8,7 +8,7 @@
     {% elif paused %}<span class="dim">Jobs are paused. <a href="{% url 'dashboard' %}">Resume them</a></span>
     {% else %}<form method="post" action="{% url 'backup_now' %}">{% csrf_token %}<button class="btn pri">Back up now</button></form>{% endif %}</div>
   <dl class="four">
-    <div><dt>Last backup</dt><dd>{% if ws.backup.last %}{{ ws.backup.last|when_full }}{% else %}Never{% endif %}</dd></div>
+    <div><dt>Last backup</dt><dd>{% if ws.backup.last %}{{ ws.backup.last|when_full }}{% else %}Never{% endif %}<small>Drive files: {% if drive %}{{ drive.finished_at|when_full }}, {% if drive.status == "OK" %}{{ drive.totals.downloaded|intcomma }} saved{% if drive.totals.failed %}, {{ drive.totals.failed|intcomma }} failed{% endif %}{% else %}failed{% endif %}{% else %}not checked yet{% endif %}</small></dd></div>
     <div><dt>Next backup</dt><dd>{% if next %}{{ next|when_full }}{% else %}Not scheduled{% endif %}</dd></div>
     <div><dt>Random check of saved items</dt><dd>{% if check %}{{ check.ok|intcomma }} of {{ check.sampled|intcomma }} readable<small>{{ check.finished_at|when_full }}</small>{% else %}Not run yet{% endif %}</dd></div>
     <div><dt>Backup disk</dt><dd>{{ disk.free|filesizeformat }} free<small>{{ disk.used|filesizeformat }} used</small></dd></div>
@@ -21,5 +21,6 @@
 <section class="panel"><div class="ph"><h2>Saved in the last 7 days</h2></div>
   <div class="scroll" role="region" aria-label="Saved in the last 7 days" tabindex="0"><table class="t plain"><thead><tr><th scope="col">Day</th><th scope="col">Emails</th><th scope="col">Files</th></tr></thead>
   <tbody>{% for d in days %}<tr><th scope="row" data-sort="{{ d.day|date:'Ymd' }}">{{ d.day|date:"l, M j" }}</th><td>{{ d.mail|intcomma }}</td><td>{{ d.files|intcomma }}</td></tr>{% endfor %}</tbody></table></div></section>
+<p class="dim">New Drive files are found by themselves. A file that is already saved is not saved again when you edit it.</p>
 <p class="dim">Google My Maps files can't be saved by any app and are not listed here. Export them yourself: in My Maps, choose Export to KML.</p>
 {% endblock %}

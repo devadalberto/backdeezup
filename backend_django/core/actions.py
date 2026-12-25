@@ -25,8 +25,8 @@ def _gmail_backup():
 
 
 def _drive_backup():
-    from google_media_backup.tasks import task_docs_discover, task_docs_download_batch
-    return chain(task_docs_discover.si(), task_docs_download_batch.si()).delay()
+    from google_media_backup.tasks import task_drive_backup
+    return task_drive_backup.delay(asked=True)
 
 
 def _photos_backup():
@@ -53,9 +53,9 @@ def _retry_failed():
     """Failed items keep their pre-failure state, so re-running download + verify retries them."""
     from core.tasks import task_verify_files
     from google_gmail_backup.tasks import task_gmail_download_batch
-    from google_media_backup.tasks import task_docs_download_batch, task_photos_download_batch
+    from google_media_backup.tasks import task_drive_backup, task_photos_download_batch
     return chain(
-        task_photos_download_batch.si(), task_docs_download_batch.si(),
+        task_photos_download_batch.si(), task_drive_backup.si(asked=True),
         task_gmail_download_batch.si(), task_verify_files.si(),
     ).delay()
 

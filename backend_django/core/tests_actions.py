@@ -143,9 +143,8 @@ def test_chains_build_from_existing_tasks():
         pass  # construction-only: building the signatures must not raise
     from core.tasks import task_verify_files
     from google_gmail_backup.tasks import task_gmail_download_batch, task_gmail_incremental_sync
-    from google_media_backup.tasks import task_docs_discover, task_docs_download_batch, task_photos_discover, task_photos_download_batch
+    from google_media_backup.tasks import task_drive_backup, task_photos_discover, task_photos_download_batch
     for sigs in ((task_gmail_incremental_sync, task_gmail_download_batch),
-                 (task_docs_discover, task_docs_download_batch),
                  (task_photos_discover, task_photos_download_batch),
-                 (task_photos_download_batch, task_docs_download_batch, task_gmail_download_batch, task_verify_files)):
+                 (task_photos_download_batch, task_drive_backup, task_gmail_download_batch, task_verify_files)):
         assert len(chain(*[t.si() for t in sigs]).tasks) == len(sigs)

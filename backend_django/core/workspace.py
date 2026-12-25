@@ -139,6 +139,13 @@ def last_check():
     return IntegrityRun.objects.filter(finished_at__isnull=False).order_by("-started_at").first()
 
 
+def last_drive_check():
+    """The latest finished look for new Drive files, or None."""
+    from google_media_backup.drive_backup import last_run
+
+    return last_run()
+
+
 def next_sync():
     """When the mail backup runs next, or None if it is not scheduled."""
     from django_celery_beat.models import PeriodicTask
@@ -161,7 +168,7 @@ def backup_state():
     accounts = list(GmailSyncState.objects.all())
     last = max((t for a in accounts for t in (a.last_incremental_at, a.last_full_sync_at) if t), default=None)
     failed = next((a.last_error for a in accounts if a.last_error), "")
-    check = last_check()
+    check, drive = last_check(), last_drive_check()
 
     def state(word, title, text, level="warn"):
         return {"level": level, "word": word, "title": title, "text": text, "last": last}
@@ -172,6 +179,9 @@ def backup_state():
     if failed:
         info = humanize_error(failed)
         return state("Needs attention", "The last mail backup failed", f"{info['title']}. {info['hint']}")
+    if drive and drive.status == "FAILED":
+        info = humanize_error(drive.error_log[0]["error"])
+        return state("Needs attention", "The last check for new Drive files failed", f"{info['title']}. {info['hint']}")
     if storage.guard_block_reason():
         return state("Disk full", "The backup disk is almost full", "Nothing new is downloaded until you free up space on it.")
     if check and check.missing + check.mismatched:

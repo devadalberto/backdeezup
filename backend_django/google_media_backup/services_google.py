@@ -275,6 +275,31 @@ def list_common_files(page_size: int = 200, page_token: str | None = None):
     return (res.get("files", []), res.get("nextPageToken"))
 
 
+def list_all_files():
+    """Yield every Drive file that can be saved, with size and checksum where Google has them.
+
+    Left out: the trash, folders, shortcuts, and Google's own formats that have no export (Forms, Sites, My Maps).
+    Raises when Google can't be asked, so that a failed listing never looks like an empty Drive.
+    """
+    svc = drive_service()
+    if not svc:
+        raise RuntimeError("Not signed in to Google")
+    token = None
+    while True:
+        page = svc.files().list(
+            pageSize=1000, pageToken=token, q="trashed = false", corpora="user", spaces="drive",
+            includeItemsFromAllDrives=True, supportsAllDrives=True,
+            fields="nextPageToken, files(id,name,mimeType,size,md5Checksum)",
+        ).execute(num_retries=4)
+        for file in page.get("files", []):
+            mime = file.get("mimeType", "")
+            if mime in GOOGLE_EXPORT_MAP or not mime.startswith("application/vnd.google-apps."):
+                yield file
+        token = page.get("nextPageToken")
+        if not token:
+            return
+
+
 def _cleanup_partial(path: str) -> None:
     try:
         if os.path.exists(path):
