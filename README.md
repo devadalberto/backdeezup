@@ -23,7 +23,7 @@ This README walks through the same ground step by step.
 |---|---|---|
 | Gmail | Every message, as a raw `.eml` file | Gmail API |
 | Google Drive | Every file you can download, of any type, yours or shared with you. Google Docs, Sheets and Slides are exported to PDF/xlsx/csv. New files are picked up every 6 hours | Drive API |
-| Google Photos | Photos and videos | Drive API (Google blocks the Photos Library API for unverified apps, so Photos items are fetched as Drive file IDs instead) |
+| Google Photos | Only photos and videos that are also in Google Drive | Drive API (Google blocks the Photos Library API for unverified apps). For the rest, download a Google Takeout export: see [Clean up Google Photos](docs/google-photos-cleanup.md) |
 
 **Not backed up:** Calendar, Contacts, Tasks, Keep, or any other Google Workspace
 data — nothing in this codebase talks to those APIs. Google Forms, Sites and My Maps

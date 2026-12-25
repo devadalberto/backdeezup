@@ -24,7 +24,7 @@ BackDeezUp downloads everything to a server you control, organizes it, and gives
 |--------|------|-------|
 | Gmail | Every email as `.eml` (full RFC822) | `media/gmail/<account>/<year>/<month>/` |
 | Google Drive | Images, videos, PDFs, Office docs, Google Docs exported as PDF | `media/` |
-| Google Photos | All photos and videos via Drive API | `media/image/` and `media/video/` |
+| Google Photos | Only photos and videos that are also in Google Drive. For the rest, see [Clean Up Google Photos](google-photos-cleanup.md) | `media/image/` and `media/video/` |
 
 Everything is stored on disk in your Docker volume. The database tracks state (downloaded, verified, deleted, etc.) but never replaces the actual files.
 
