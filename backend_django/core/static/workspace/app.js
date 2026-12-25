@@ -159,6 +159,8 @@ new MutationObserver(makeSortable).observe(document.getElementById("main"), { ch
 
 // Lists with boxes: pick all senders on the page or on every page, and say how much is picked. Picks stay when the list is sorted,
 // filtered or turned to another page. They are handed over only by those clicks, so an old pick never comes back.
+// With data-pick="keep" they are also there again when the next page didn't open. When it did, it drops them.
+if (/^\/space\/\d+\/$/.test(location.pathname)) sessionStorage.removeItem("backdeezup-picks");
 const picks = document.querySelector("form[data-pick]");
 if (picks) {
   const HANDOVER = "backdeezup-picks", all = picks.querySelector("[data-all]"), elsewhere = new Map();
@@ -196,7 +198,7 @@ if (picks) {
     const link = e.target.closest("a[href]");
     if (picks.contains(link) && link.pathname === location.pathname && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) handOver();
   });
-  document.addEventListener("submit", (e) => { if (e.target.matches("[data-auto]")) handOver(); });
+  document.addEventListener("submit", (e) => { if (e.target.matches("[data-auto], [data-pick=keep]")) handOver(); });
 
   // Asked for when needed: the exact senders are listed, so what is counted here is what gets sent.
   async function pickEvery(on) {

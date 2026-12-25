@@ -7,8 +7,9 @@ from django.db.models.functions import Cast
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.cache import patch_cache_control
-from django.views.decorators.http import require_POST, require_safe
+from django.views.decorators.http import require_safe
 
+from core.buttons import button_only
 from core.tables import Table, by_person, date, number, text
 
 from . import spam
@@ -47,7 +48,11 @@ def spam_lists(request):
     return _page(request, "gmail_reader/spam_lists.html", {"lists": spam.lists(), "own": spam.own_entries()})
 
 
-@require_POST
+def _page_of(action):
+    return "mail_spam" if action in ("spam", "not-spam") else "mail_spam_lists"
+
+
+@button_only(lambda request, action: _page_of(action))
 @staff_member_required
 def spam_action(request, action):
     post = request.POST
@@ -65,4 +70,4 @@ def spam_action(request, action):
             raise Http404("No such action")
     except spam.ListError as exc:
         messages.warning(request, str(exc))
-    return redirect("mail_spam" if action in ("spam", "not-spam") else "mail_spam_lists")
+    return redirect(_page_of(action))
