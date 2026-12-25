@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from core import workspace
 from google_gmail_backup.models import GmailAttachment, GmailEvent, GmailLabel, GmailMessage, GmailSyncState
-from google_media_backup.models import DriveAsset
+from google_media_backup.models import DriveAsset, RunLog
 
 pytestmark = pytest.mark.django_db
 PAGES = ["/", "/files/", "/search/", "/search/?q=hello", "/backup/", "/space/", "/settings/", "/mail/", "/mail/attachments/",
@@ -91,6 +91,18 @@ def test_backup_verdict(staff, signed_in):
     state.save()
     found = workspace.backup_state()
     assert found["level"] == "warn" and "Reconnect" in found["text"]
+
+
+def test_the_backup_page_says_when_drive_was_checked_and_if_that_failed(staff, signed_in):
+    GmailSyncState.objects.create(email="me@example.com", last_incremental_at=timezone.now())
+    assert staff.get("/backup/").context["drive"] is None
+    run = RunLog.objects.create(run_id="drive-1", status="OK", finished_at=timezone.now(),
+                                totals={"discovered": 3, "downloaded": 2, "failed": 1})
+    assert "2 saved, 1 failed" in staff.get("/backup/").content.decode() and workspace.backup_state()["level"] == "ok"
+    run.status, run.error_log = "FAILED", [{"step": "drive-backup", "error": "invalid_grant: expired"}]
+    run.save()
+    found = workspace.backup_state()
+    assert found["title"] == "The last check for new Drive files failed" and "Reconnect" in found["text"]
 
 
 def test_not_connected_is_said_first(staff, monkeypatch):

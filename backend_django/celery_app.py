@@ -52,6 +52,15 @@ if getattr(django_settings, "INTEGRITY_CHECK_ENABLED", True):
         "options": {"expires": 3600},
     }
 
+# New Google Drive files: 20 minutes after each mail sync, for at most about 20 minutes. It only reads from
+# Drive. Default ON; set DRIVE_BACKUP=0 to disable.
+if getattr(django_settings, "DRIVE_BACKUP", True):
+    app.conf.beat_schedule["drive-backup"] = {
+        "task": "google_media_backup.tasks.task_drive_backup",
+        "schedule": crontab(minute=20, hour="*/6"),
+        "options": {"expires": 3600},
+    }
+
 # Text recognition for scanned attachments: saved files only, one processor core, about 20 minutes of
 # each hour. Default ON; set RECOGNIZE_SCANS=0 to disable.
 if getattr(django_settings, "RECOGNIZE_SCANS", True):

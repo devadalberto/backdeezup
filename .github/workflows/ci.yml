@@ -81,6 +81,7 @@ jobs:
         run: |
           uv run pytest \
             backend_django/google_media_backup/tests_resumable_download.py \
+            backend_django/google_media_backup/tests_drive_backup.py \
             backend_django/google_media_backup/tests_unit.py \
             backend_django/google_gmail_backup/tests_cleanup_safeguards.py \
             backend_django/google_gmail_backup/tests_notify_wiring.py \

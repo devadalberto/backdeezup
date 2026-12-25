@@ -125,70 +125,71 @@ Do not hand-edit between these markers; rerun the script instead.
 
 | Variable | Cast | Default | Required | Read in |
 |---|---|---|---|---|
-| `ADMIN_INDEX_TITLE` | `str` | `'Dashboard'` | no | `backend_django/config/settings.py:264` |
-| `ADMIN_SITE_HEADER` | `str` | `'BackDeezUp Admin'` | no | `backend_django/config/settings.py:262` |
-| `ADMIN_SITE_TITLE` | `str` | `'BackDeezUp'` | no | `backend_django/config/settings.py:263` |
+| `ADMIN_INDEX_TITLE` | `str` | `'Dashboard'` | no | `backend_django/config/settings.py:267` |
+| `ADMIN_SITE_HEADER` | `str` | `'BackDeezUp Admin'` | no | `backend_django/config/settings.py:265` |
+| `ADMIN_SITE_TITLE` | `str` | `'BackDeezUp'` | no | `backend_django/config/settings.py:266` |
 | `ALLOWED_HOSTS` | `str` | `'localhost,127.0.0.1'` | no | `backend_django/config/settings.py:25` |
-| `CLEANUP_DRY_RUN_MAX_AGE_HOURS` | `int` | `24` | no | `backend_django/config/settings.py:212` |
-| `CLEANUP_PAUSED` | `bool` | `False` | no | `backend_django/config/settings.py:203` |
-| `CLEANUP_REQUIRE_DRY_RUN` | `bool` | `True` | no | `backend_django/config/settings.py:211` |
+| `CLEANUP_DRY_RUN_MAX_AGE_HOURS` | `int` | `24` | no | `backend_django/config/settings.py:215` |
+| `CLEANUP_PAUSED` | `bool` | `False` | no | `backend_django/config/settings.py:206` |
+| `CLEANUP_REQUIRE_DRY_RUN` | `bool` | `True` | no | `backend_django/config/settings.py:214` |
 | `CORS_ALLOWED_ORIGINS` | `str` | `''` | no | `backend_django/config/settings.py:29` |
 | `CSRF_TRUSTED_ORIGINS` | `str` | `''` | no | `backend_django/config/settings.py:41` |
 | `DATABASE_URL` | `str` | `''` | no | `backend_django/config/settings.py:139` |
-| `DB_BACKUP_DIR` | `str` | `'/app/backups'` | no | `backend_django/config/settings.py:235` |
-| `DB_BACKUP_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:233` |
-| `DB_BACKUP_KEEP_LAST` | `int` | `14` | no | `backend_django/config/settings.py:234` |
+| `DB_BACKUP_DIR` | `str` | `'/app/backups'` | no | `backend_django/config/settings.py:238` |
+| `DB_BACKUP_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:236` |
+| `DB_BACKUP_KEEP_LAST` | `int` | `14` | no | `backend_django/config/settings.py:237` |
 | `DEBUG` | `bool` | `False` | no | `backend_django/config/settings.py:22` |
-| `DEFAULT_FROM_EMAIL` | `str` | `'backdeezup@localhost'` | no | `backend_django/config/settings.py:198` |
+| `DEFAULT_FROM_EMAIL` | `str` | `'backdeezup@localhost'` | no | `backend_django/config/settings.py:201` |
 | `DJANGO_SECRET_KEY` | `str` | *(none)* | **yes** | `backend_django/config/settings.py:11` |
-| `DRIVE_DELETE_MODE` | `str` | `'trash'` | no | `backend_django/google_media_backup/management/commands/drive_pipeline.py:293`, `backend_django/google_media_backup/tasks.py:123` |
-| `EMAIL_BACKEND` | `str` | `'django.core.mail.backends.smtp.EmailBackend'` | no | `backend_django/config/settings.py:192` |
-| `EMAIL_HOST` | `str` | `''` | no | `backend_django/config/settings.py:193` |
-| `EMAIL_HOST_PASSWORD` | `str` | `''` | no | `backend_django/config/settings.py:196` |
-| `EMAIL_HOST_USER` | `str` | `''` | no | `backend_django/config/settings.py:195` |
-| `EMAIL_PORT` | `int` | `587` | no | `backend_django/config/settings.py:194` |
-| `EMAIL_USE_TLS` | `bool` | `True` | no | `backend_django/config/settings.py:197` |
-| `EXPORT_ASYNC_THRESHOLD` | `int` | `200` | no | `backend_django/config/settings.py:218` |
+| `DRIVE_BACKUP` | `bool` | `True` | no | `backend_django/config/settings.py:169` |
+| `DRIVE_DELETE_MODE` | `str` | `'trash'` | no | `backend_django/google_media_backup/management/commands/drive_pipeline.py:294`, `backend_django/google_media_backup/tasks.py:124` |
+| `EMAIL_BACKEND` | `str` | `'django.core.mail.backends.smtp.EmailBackend'` | no | `backend_django/config/settings.py:195` |
+| `EMAIL_HOST` | `str` | `''` | no | `backend_django/config/settings.py:196` |
+| `EMAIL_HOST_PASSWORD` | `str` | `''` | no | `backend_django/config/settings.py:199` |
+| `EMAIL_HOST_USER` | `str` | `''` | no | `backend_django/config/settings.py:198` |
+| `EMAIL_PORT` | `int` | `587` | no | `backend_django/config/settings.py:197` |
+| `EMAIL_USE_TLS` | `bool` | `True` | no | `backend_django/config/settings.py:200` |
+| `EXPORT_ASYNC_THRESHOLD` | `int` | `200` | no | `backend_django/config/settings.py:221` |
 | `GMAIL_PUBSUB_TOPIC` | `str` | `''` | no | `backend_django/google_gmail_backup/management/commands/setup_gmail_watch.py:39`, `backend_django/google_gmail_backup/tasks.py:406` |
 | `GOOGLE_API_MAX_RPS` | `int` | `0` | no | `backend_django/core/ratelimit.py:22` |
 | `GOOGLE_CLIENT_SECRETS` | `str` | `'secrets/google_client.json'` | no | `backend_django/google_gmail_backup/services_gmail.py:16`, `backend_django/google_media_backup/services_google.py:52` |
-| `GOOGLE_ENCRYPTION_KEY` | `str` | `''` | no | `backend_django/google_media_backup/utils.py:42` |
+| `GOOGLE_ENCRYPTION_KEY` | `str` | `''` | no | `backend_django/google_media_backup/utils.py:48` |
 | `GOOGLE_MIME_ALLOWLIST` | `str` | `'image/jpeg'` | no | `backend_django/google_media_backup/services_google.py:56` |
 | `GOOGLE_TOKEN_FILE` | `str` | `'secrets/google_token.json'` | no | `backend_django/google_gmail_backup/services_gmail.py:17`, `backend_django/google_media_backup/services_google.py:53` |
 | `INTEGRITY_CHECK_ENABLED` | `bool` | `True` | no | `backend_django/config/settings.py:165` |
 | `INTEGRITY_CHECK_SAMPLE_SIZE` | `int` | `200` | no | `backend_django/config/settings.py:166` |
 | `MAX_CONCURRENT_DOWNLOADS` | `int` | `2` | no | `backend_django/core/ratelimit.py:21` |
 | `MEDIA_ROOT` | `str` | `'media'`; `str(BASE_DIR / 'media')` | no | `backend_django/config/settings.py:160`, `backend_django/google_media_backup/utils.py:12` |
-| `MIN_RETENTION_DAYS` | `str` | `'3'` | no | `backend_django/google_media_backup/management/commands/drive_pipeline.py:292`, `backend_django/google_media_backup/tasks.py:122` |
-| `NOTIFY_DISCORD_URL` | `str` | `''` | no | `backend_django/config/settings.py:186` |
-| `NOTIFY_EMAIL_TO` | `str` | `''` | no | `backend_django/config/settings.py:187` |
-| `NOTIFY_SLACK_URL` | `str` | `''` | no | `backend_django/config/settings.py:185` |
-| `NOTIFY_STALE_BACKUP_HOURS` | `int` | `0` | no | `backend_django/config/settings.py:189` |
-| `NOTIFY_WEBHOOK_URL` | `str` | `''` | no | `backend_django/config/settings.py:184` |
-| `RECOGNIZE_SCANS` | `bool` | `True` | no | `backend_django/config/settings.py:169` |
-| `REDIS_URL` | `str` | `'redis://redis:6379/0'` | no | `backend_django/config/settings.py:288`, `backend_django/config/settings.py:300` |
-| `RESTORE_ROOT` | `str` | `str(Path(MEDIA_ROOT) / 'restores')` | no | `backend_django/config/settings.py:223` |
-| `RESTORE_SMOKE_TEST_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:226` |
+| `MIN_RETENTION_DAYS` | `str` | `'3'` | no | `backend_django/google_media_backup/management/commands/drive_pipeline.py:293`, `backend_django/google_media_backup/tasks.py:123` |
+| `NOTIFY_DISCORD_URL` | `str` | `''` | no | `backend_django/config/settings.py:189` |
+| `NOTIFY_EMAIL_TO` | `str` | `''` | no | `backend_django/config/settings.py:190` |
+| `NOTIFY_SLACK_URL` | `str` | `''` | no | `backend_django/config/settings.py:188` |
+| `NOTIFY_STALE_BACKUP_HOURS` | `int` | `0` | no | `backend_django/config/settings.py:192` |
+| `NOTIFY_WEBHOOK_URL` | `str` | `''` | no | `backend_django/config/settings.py:187` |
+| `RECOGNIZE_SCANS` | `bool` | `True` | no | `backend_django/config/settings.py:172` |
+| `REDIS_URL` | `str` | `'redis://redis:6379/0'` | no | `backend_django/config/settings.py:291`, `backend_django/config/settings.py:303` |
+| `RESTORE_ROOT` | `str` | `str(Path(MEDIA_ROOT) / 'restores')` | no | `backend_django/config/settings.py:226` |
+| `RESTORE_SMOKE_TEST_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:229` |
 | `RESUME_MIN_MB` | `int` | `50` | no | `backend_django/google_media_backup/services_google.py:39` |
 | `SECURE_HSTS_SECONDS` | `int` | `0` | no | `backend_django/config/settings.py:101` |
 | `SECURE_SSL_REDIRECT` | `bool` | `False` | no | `backend_django/config/settings.py:100` |
-| `SENTRY_DSN` | `str` | `''` | no | `backend_django/config/settings.py:314` |
-| `SENTRY_ENVIRONMENT` | `str` | `'production'` | no | `backend_django/config/settings.py:325` |
-| `SENTRY_RELEASE` | `str` | `''` | no | `backend_django/config/settings.py:326` |
-| `SPACE_TRASH_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:206` |
-| `SPAM_LISTS` | `bool` | `True` | no | `backend_django/config/settings.py:172` |
-| `SPAM_TAG_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:175` |
-| `SPAM_TAG_LABEL` | `str` | `'Spam senders'` | no | `backend_django/config/settings.py:176` |
+| `SENTRY_DSN` | `str` | `''` | no | `backend_django/config/settings.py:317` |
+| `SENTRY_ENVIRONMENT` | `str` | `'production'` | no | `backend_django/config/settings.py:328` |
+| `SENTRY_RELEASE` | `str` | `''` | no | `backend_django/config/settings.py:329` |
+| `SPACE_TRASH_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:209` |
+| `SPAM_LISTS` | `bool` | `True` | no | `backend_django/config/settings.py:175` |
+| `SPAM_TAG_ENABLED` | `bool` | `False` | no | `backend_django/config/settings.py:178` |
+| `SPAM_TAG_LABEL` | `str` | `'Spam senders'` | no | `backend_django/config/settings.py:179` |
 | `STATIC_ROOT` | `str` | `str(BASE_DIR / 'staticfiles')` | no | `backend_django/config/settings.py:157` |
-| `STORAGE_GUARD_ENABLED` | `bool` | `True` | no | `backend_django/config/settings.py:181` |
-| `STORAGE_PAUSE_PCT` | `int` | `95` | no | `backend_django/config/settings.py:180` |
-| `STORAGE_WARN_PCT` | `int` | `85` | no | `backend_django/config/settings.py:179` |
-| `SWAGGER_DESCRIPTION` | `str` | `''` | no | `backend_django/config/settings.py:267`, `backend_django/google_media_backup/api.py:28` |
-| `SWAGGER_TITLE` | `str` | `'API'`; `'BackDeezUp API'` | no | `backend_django/config/settings.py:266`, `backend_django/google_media_backup/api.py:27` |
-| `SWAGGER_VERSION` | `str` | `'0.1.0'` | no | `backend_django/config/settings.py:268`, `backend_django/google_media_backup/api.py:29` |
+| `STORAGE_GUARD_ENABLED` | `bool` | `True` | no | `backend_django/config/settings.py:184` |
+| `STORAGE_PAUSE_PCT` | `int` | `95` | no | `backend_django/config/settings.py:183` |
+| `STORAGE_WARN_PCT` | `int` | `85` | no | `backend_django/config/settings.py:182` |
+| `SWAGGER_DESCRIPTION` | `str` | `''` | no | `backend_django/config/settings.py:270`, `backend_django/google_media_backup/api.py:29` |
+| `SWAGGER_TITLE` | `str` | `'API'`; `'BackDeezUp API'` | no | `backend_django/config/settings.py:269`, `backend_django/google_media_backup/api.py:28` |
+| `SWAGGER_VERSION` | `str` | `'0.1.0'` | no | `backend_django/config/settings.py:271`, `backend_django/google_media_backup/api.py:30` |
 | `TIME_ZONE` | `str` | `'America/Los_Angeles'` | no | `backend_django/config/settings.py:152` |
-| `WAGTAILADMIN_BASE_URL` | `str` | `'http://localhost:8844'` | no | `backend_django/config/settings.py:272` |
-| `WAGTAIL_SITE_NAME` | `str` | `'BackDeezUp Media Vault'` | no | `backend_django/config/settings.py:271` |
+| `WAGTAILADMIN_BASE_URL` | `str` | `'http://localhost:8844'` | no | `backend_django/config/settings.py:275` |
+| `WAGTAIL_SITE_NAME` | `str` | `'BackDeezUp Media Vault'` | no | `backend_django/config/settings.py:274` |
 
 ### Docker Compose (`docker-compose.yml` — read by containers directly, not Django)
 

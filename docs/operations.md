@@ -13,18 +13,19 @@ standard defaults (8445/8844/8845) if `.env` isn't found or doesn't set them.
 
 ## Daily Operations (Celery handles automatically)
 
-Only these three run on schedule via Celery Beat (`backend_django/celery_app.py` is
+These run on schedule via Celery Beat (`backend_django/celery_app.py` is
 the source of truth — everything else below needs a manual command or a dashboard
 button):
 
 | Task | Schedule | Manual command |
 |------|----------|----------------|
 | Gmail incremental sync | Every 6h | `make gmail-incremental` |
+| New Drive files | Every 6h (offset 20m) | **Back up now** on `/backup/` |
 | Apply protected senders | Every 6h (offset 30m) | (runs with sync) |
 | Cleanup rules (all enabled) | 3x/day (06/12/18 UTC) | `make cleanup-run` |
 
 **Not automatic today** (run manually, or via the dashboard's action buttons —
-`/dashboard/`): Drive/Photos/Documents discovery and download, Gmail reconciliation,
+`/dashboard/`): Google Photos discovery and download, Gmail reconciliation,
 soft-delete purge. See the command list below.
 
 ---
@@ -286,12 +287,13 @@ both, and how far you can get back.
 
 Source of truth: `backend_django/celery_app.py`. The static entries get seeded into
 `/admin/django_celery_beat/` as `PeriodicTask` rows on first Beat startup, and can be
-edited there afterward (the setup wizard's Schedule step re-points the same three rows
+edited there afterward (the setup wizard's Schedule step re-points the first four rows
 to a daily/weekly preset — it doesn't add new ones):
 
 | Task | Frequency | On by default? |
 |------|-----------|-----------------|
 | `task_gmail_incremental_sync` | Every 6 hours | Yes |
+| `task_drive_backup` | Every 6 hours (offset 20m), for about 20 minutes at most | Yes (`DRIVE_BACKUP`) |
 | `task_apply_protected_senders` | Every 6 hours (offset 30m) | Yes |
 | `task_run_cleanup_rules` | 3x/day (06:00, 12:00, 18:00 UTC) | Yes |
 | `task_integrity_check` (Phase 31) | Weekly Monday 03:00 UTC | Yes (`INTEGRITY_CHECK_ENABLED`) |
@@ -302,8 +304,14 @@ to a daily/weekly preset — it doesn't add new ones):
 | `task_db_backup` (Phase 38) | Weekly Sunday 04:00 UTC | No (`DB_BACKUP_ENABLED=0`) |
 
 **Not scheduled at all today** — always manual (`make ...` or a dashboard button):
-Drive/Photos/Documents discovery and download, Gmail reconciliation
-(`task_gmail_reconcile`), soft-delete purge (`task_purge_expired_soft_deletes`).
+Google Photos discovery and download, Gmail reconciliation (`task_gmail_reconcile`),
+soft-delete purge (`task_purge_expired_soft_deletes`).
+
+`task_drive_backup` lists the whole Drive (yours and shared with you), and saves every file
+that has no copy here: any type, with Google Docs, Sheets and Slides exported. It checks size
+and checksum, tries failed files again on the next run, and only reads from Drive. A saved
+file is not downloaded again when it is edited or renamed in Drive. Forms, Sites and My Maps
+have no export and are left out.
 
 ---
 

@@ -3,13 +3,14 @@
 ``celery_app.py``'s static ``beat_schedule`` dict is what django-celery-beat's
 ``DatabaseScheduler`` (CELERY_BEAT_SCHEDULER, config/settings.py) seeds into
 the database on first Beat startup, as PeriodicTask rows with these same
-names. This just re-points those same three rows at a simpler daily/weekly
+names. This just re-points those same rows at a simpler daily/weekly
 preset chosen in the wizard, in TIME_ZONE, instead of writing new entries.
 """
 from django.conf import settings
 
 BEAT_TASK_NAMES = {
     "gmail-incremental-sync": "google_gmail_backup.tasks.task_gmail_incremental_sync",
+    "drive-backup": "google_media_backup.tasks.task_drive_backup",
     "apply-protected-senders": "google_gmail_backup.tasks.task_apply_protected_senders",
     "run-cleanup-rules": "google_gmail_backup.tasks.task_run_cleanup_rules",
 }

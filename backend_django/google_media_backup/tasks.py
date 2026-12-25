@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 def task_photos_discover(self, max_pages=50, page_size=100):
     """Discover new Google Photos items."""
     try:
+        from .drive_backup import is_known
         from .models import DriveAsset
         from .services_google import list_photos_items
 
@@ -29,7 +30,7 @@ def task_photos_discover(self, max_pages=50, page_size=100):
                 break
             for it in items:
                 pid = it.get("id")
-                if not pid:
+                if not pid or is_known(pid):
                     continue
                 _, created = DriveAsset.objects.get_or_create(
                     drive_id=f"photos:{pid}",
@@ -144,108 +145,23 @@ def task_drive_commit_delete(limit=50, source="all"):
     return {"deleted": deleted, "errors": errors, "mode": mode}
 
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=120,
-             name="google_media_backup.tasks.task_docs_discover")
-def task_docs_discover(self, max_pages=50, page_size=200):
-    """Discover Drive documents (PDF, Office, Google native formats)."""
-    try:
-        from .models import DriveAsset
-        from .services_google import list_drive_files
-
-        discovered = 0
-        token = None
-        pages = 0
-
-        while pages < max_pages:
-            items, token = list_drive_files(page_size=page_size, page_token=token, media_only=False)
-            if not items:
-                break
-            for it in items:
-                fid = it.get("id")
-                if not fid:
-                    continue
-                _, created = DriveAsset.objects.get_or_create(
-                    drive_id=fid,
-                    defaults=dict(
-                        name=it.get("name", ""),
-                        mime_type=it.get("mimeType", ""),
-                        size_bytes=int(it.get("size", 0)),
-                        md5_checksum=it.get("md5Checksum", ""),
-                    ),
-                )
-                if created:
-                    discovered += 1
-            pages += 1
-            if not token:
-                break
-
-        log.info("task_docs_discover: %d new documents in %d pages", discovered, pages)
-        return {"discovered": discovered, "pages": pages}
-    except Exception as exc:
-        log.error("task_docs_discover failed: %s", exc)
-        raise self.retry(exc=exc)
-
-
-@shared_task(bind=True, max_retries=2, default_retry_delay=60,
-             name="google_media_backup.tasks.task_docs_download_batch")
+@shared_task(name="google_media_backup.tasks.task_drive_backup")
 @storage_guard
-def task_docs_download_batch(self, limit=100):
-    """Download a batch of DISCOVERED documents (exports Google native formats)."""
-    import os
+def task_drive_backup(minutes=20, asked=False):
+    """Save the Drive files that have no copy here yet. Reads from Drive only. `asked`: started with a button."""
+    from django.conf import settings
+    from django.core.cache import cache
+
+    from . import drive_backup
+
+    if not (asked or settings.DRIVE_BACKUP):  # the scheduler keeps a job it once had, so check here as well
+        return {"skipped": True, "reason": "DRIVE_BACKUP=0"}
+    if not cache.add("backdeezup:drive_backup", 1, 3600):  # as long as a job may take
+        return {"skipped": True, "reason": "already running"}
     try:
-        from django.utils import timezone
-        from .models import DriveAsset
-        from .services_google import download_or_export_file, GOOGLE_EXPORT_MAP
-        from .utils import deterministic_path
-
-        qs = list(
-            DriveAsset.objects.filter(state="DISCOVERED")
-            .exclude(drive_id__startswith="photos:")
-            .exclude(mime_type__startswith="image/")
-            .exclude(mime_type__startswith="video/")
-            .order_by("discovered_at")[:limit]
-        )
-        if not qs:
-            return {"downloaded": 0, "skipped": True}
-
-        downloaded = errors = 0
-        for asset in qs:
-            if asset.mime_type in GOOGLE_EXPORT_MAP:
-                _, ext = GOOGLE_EXPORT_MAP[asset.mime_type]
-            else:
-                ext = os.path.splitext(asset.name)[1] or ".bin"
-
-            hint = asset.drive_id[:32]
-            final = deterministic_path(asset.name, hint, kind="document")
-            if asset.mime_type in GOOGLE_EXPORT_MAP:
-                base = os.path.splitext(final)[0]
-                final = base + ext
-            tmp = final + ".part"
-            try:
-                if download_or_export_file(asset.drive_id, asset.mime_type, tmp, size_hint=asset.size_bytes) and os.path.exists(tmp):
-                    os.replace(tmp, final)
-                    asset.download_path = final
-                    asset.downloaded_at = timezone.now()
-                    asset.state = "DOWNLOADED"
-                    asset.error = ""
-                    asset.save(update_fields=["download_path", "downloaded_at", "state", "error"])
-                    downloaded += 1
-                else:
-                    asset.error = "Download/export failed"
-                    asset.last_attempt_at = timezone.now()
-                    asset.save(update_fields=["error", "last_attempt_at"])
-                    errors += 1
-            except Exception as exc:
-                asset.error = str(exc)[:500]
-                asset.last_attempt_at = timezone.now()
-                asset.save(update_fields=["error", "last_attempt_at"])
-                errors += 1
-
-        log.info("task_docs_download_batch: %d downloaded, %d errors", downloaded, errors)
-        return {"downloaded": downloaded, "errors": errors}
-    except Exception as exc:
-        log.error("task_docs_download_batch failed: %s", exc)
-        raise self.retry(exc=exc)
+        return drive_backup.run(minutes)
+    finally:
+        cache.delete("backdeezup:drive_backup")
 
 
 @shared_task(name="google_media_backup.tasks.task_docs_import_vault")

@@ -22,14 +22,12 @@ This README walks through the same ground step by step.
 | Source | What | How |
 |---|---|---|
 | Gmail | Every message, as a raw `.eml` file | Gmail API |
-| Google Drive | Media (images/videos matching `GOOGLE_MIME_ALLOWLIST` — defaults to `image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/x-msvideo`) | Drive API |
-| Google Drive | Documents (PDF, Office formats, Google Docs/Sheets/Slides — exported to PDF/xlsx/csv) | Drive API |
+| Google Drive | Every file you can download, of any type, yours or shared with you. Google Docs, Sheets and Slides are exported to PDF/xlsx/csv. New files are picked up every 6 hours | Drive API |
 | Google Photos | Photos and videos | Drive API (Google blocks the Photos Library API for unverified apps, so Photos items are fetched as Drive file IDs instead) |
 
 **Not backed up:** Calendar, Contacts, Tasks, Keep, or any other Google Workspace
-data — nothing in this codebase talks to those APIs. Drive media outside the mime
-allowlist above is skipped by the media pipeline (documents are covered by the
-separate documents pipeline).
+data — nothing in this codebase talks to those APIs. Google Forms, Sites and My Maps
+can't be exported, so they are left out too.
 
 **One Google account at a time.** There's no multi-account UI yet — connecting a
 second account isn't supported today. It's planned (see `docs/ai-dev/GOALS_TODOS.md`,
@@ -215,18 +213,19 @@ built — this restores to a local directory only.
 
 ## Schedules
 
-Only three things run automatically via Celery Beat, defined in
+These run automatically via Celery Beat, defined in
 `backend_django/celery_app.py`:
 
 | Task | When |
 |---|---|
 | Gmail incremental sync | Every 6 hours |
+| Save new Google Drive files (off with `DRIVE_BACKUP=0`) | Every 6 hours |
 | Apply protected-sender rules | Every 6 hours |
 | Run enabled cleanup rules | 3x/day (06:00, 12:00, 18:00 UTC) |
 
-The setup wizard's Schedule step re-points those same three to a simpler
-daily/weekly preset you choose, in your `TIME_ZONE`. Everything else — Drive
-documents, Google Photos, Gmail reconciliation, soft-delete purge — is **manual
+The setup wizard's Schedule step re-points those same four to a simpler
+daily/weekly preset you choose, in your `TIME_ZONE`. Everything else —
+Google Photos, Gmail reconciliation, soft-delete purge — is **manual
 only** today: a `make ...` target or a dashboard button. A few more Celery Beat
 entries exist but are off unless you opt in: a weekly integrity re-hash (on by
 default), an hourly stale-backup notification check, a weekly restore smoke test,

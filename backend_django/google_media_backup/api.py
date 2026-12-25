@@ -7,6 +7,7 @@ from ninja import NinjaAPI, Schema, Query
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.conf import settings
+from .drive_backup import is_known
 from .models import DriveAsset, MediaItem, RunLog
 from .utils import sha256_file, deterministic_path, copy_into_media
 from .services_google import (
@@ -147,7 +148,7 @@ def sync_discover_photos(request, page_size: int = 200, max_pages: int = 20):
         items, token = list_photos_items(page_size=page_size, page_token=token)
         for it in items:
             pid = it.get("id")
-            if not pid:
+            if not pid or is_known(pid):
                 continue
             name = it.get("filename") or it.get("id")
             mime = it.get("mimeType") or ""

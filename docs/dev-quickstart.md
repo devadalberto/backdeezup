@@ -18,10 +18,10 @@ make gmail-loop LIMIT=500     # downloads everything, go make coffee
 ```
 
 Everything else that runs on a schedule (Gmail incremental sync, protected senders,
-cleanup rules) runs via Celery Beat automatically from here. Drive documents and
-Google Photos are **not** on a schedule yet — run `make docs-run` / `make
-photos-run` yourself (or use the dashboard's action buttons), or see the main
-README's "First backup" and "Schedules" sections.
+cleanup rules, new Drive files) runs via Celery Beat automatically from here. Google
+Photos are **not** on a schedule — run `make photos-run` yourself (or use the
+dashboard's action buttons), or see the main README's "First backup" and "Schedules"
+sections.
 
 ## Make targets
 

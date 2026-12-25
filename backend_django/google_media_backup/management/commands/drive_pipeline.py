@@ -102,6 +102,7 @@ class Command(BaseCommand):
         import uuid
         from django.utils import timezone
         from google_media_backup.models import DriveAsset, RunLog
+        from google_media_backup.drive_backup import is_known
         from google_media_backup.services_google import list_photos_items
 
         run = RunLog.objects.create(run_id=str(uuid.uuid4()), totals={"discovered": 0})
@@ -116,7 +117,7 @@ class Command(BaseCommand):
                 break
             for it in items:
                 pid = it.get("id")
-                if not pid:
+                if not pid or is_known(pid):
                     continue
                 drive_id = f"photos:{pid}"
                 _, created = DriveAsset.objects.get_or_create(

@@ -116,7 +116,7 @@ class RunLog(models.Model):
     """
     One row per pipeline run.
 
-    totals schema:   {"discovered": int, "downloaded": int, "imported": int, "verified": int}
+    totals schema:   {"discovered": int, "downloaded": int, "imported": int, "verified": int, "failed": int}
     error_log schema: [{"step": str, "error": str, "ts": ISO8601}, ...]
     """
 

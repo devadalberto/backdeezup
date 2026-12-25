@@ -415,7 +415,7 @@ python manage.py export_audit_log --start=2024-01-01 --format=csv
 
 ### Step 5: Advanced Features (Week 4-5)
 - [ ] Implement SHA-256 duplicate detection
-- [ ] Add incremental sync with Drive `changes.list()`
+- [x] Pick up new Drive files on a schedule (full listing each run, not `changes.list()`)
 - [ ] Add proxy generation (Pillow for images, ffmpeg for video)
 - [ ] Add quota tracking API integration
 
