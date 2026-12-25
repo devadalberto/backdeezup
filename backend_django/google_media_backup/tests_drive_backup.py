@@ -23,7 +23,7 @@ class FakeDrive:
         self.content[file_id] = content
         self.meta[file_id] = {"id": file_id, "name": name, "mimeType": mime}
         if not mime.startswith("application/vnd.google-apps."):
-            self.meta[file_id].update(size=str(len(content)), md5Checksum=hashlib.md5(content).hexdigest())
+            self.meta[file_id].update(size=str(len(content)), md5Checksum=hashlib.md5(content, usedforsecurity=False).hexdigest())
         self.meta[file_id].update(meta)
 
     def files(self):
