@@ -73,6 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cleanup also clears the labels recorded for it, so a later restore can't use old ones.
 
 ### Added
+- A guide to delete photos from Google Photos by hand without losing them: `docs/google-photos-cleanup.md`. The docs no
+  longer say that the Photos pipeline saves all of Google Photos: it only reaches pictures and videos in Google Drive.
 - New Google Drive files are saved by themselves every 6 hours, and with Back up now. Every file type counts, not
   only documents, and each download is checked against Google's size and checksum. It only reads from Drive.
   The Backup page shows when Drive was last checked and warns if it failed. `DRIVE_BACKUP=0` turns the schedule off.

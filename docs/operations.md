@@ -120,8 +120,10 @@ make progress           # Drive/Photos pipeline stats (media only, not Gmail)
 
 ### Delete from Google (after backup verified)
 ```bash
-make photos-delete LIMIT=100    # trash Photos from Google
+make photos-delete LIMIT=100    # move saved pictures and videos in Google Drive to Drive's trash
 ```
+This can't delete anything from Google Photos, because Google doesn't let apps do that. To do it by hand, follow
+[Clean Up Google Photos](google-photos-cleanup.md).
 
 ---
 
